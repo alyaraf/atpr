@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { storyAt, SCRIPTS, WORLDS } from './facility.js'
+import { storyAt, routeAt, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 
@@ -29,15 +29,21 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
   const C = { A: new THREE.Color('#17675f'), DIM: new THREE.Color('#ddd'), MID: new THREE.Color('#666'), BG: new THREE.Color('#fff'), INK: new THREE.Color('#222') }
   const scene = new THREE.Scene(), update = WORLDS[name](scene, C)
   for (let f = 0; f <= 80; f++) {
-    const { layers } = storyAt(name, -0.5 + (f / 80) * (n + 1))
+    const k = -0.5 + (f / 80) * (n + 1), { layers } = storyAt(name, k)
     for (const L of steps.flatMap(st => st.on.split(' '))) assert.ok(L in layers, `${name}: layer ${L} reaches the world`)
-    update(layers, f * 997, 1 / 60)
+    update(layers, f * 997, 1 / 60, k)
   }
   scene.traverse(o => {
     for (const a of Object.values(o.geometry?.attributes ?? {})) assert.ok(!a.array.some(Number.isNaN), `${name}: NaN in a geometry`)
     assert.ok(!Number.isNaN(o.position.x + o.position.y + o.position.z), `${name}: NaN position`)
   })
 }
+
+// AMR-07 ends its job docked in charging bay 2, facing the charger
+const end = routeAt(9)
+assert.deepEqual([end.x, end.z], [9, -8.2])
+assert.ok(Math.abs(Math.cos(end.heading) + 1) < 1e-9)
+assert.ok([0, 0.45, 1.2, 2].every(k => !Number.isNaN(routeAt(k).heading)))
 
 // halfway between chapter centres: a layer turning on is half drawn
 assert.equal(storyAt('home', 1).layers.power, 0.5)

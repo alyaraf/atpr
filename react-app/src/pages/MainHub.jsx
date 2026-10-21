@@ -52,12 +52,20 @@ function Hero() {
   )
 }
 
+// the home story follows one robot's job; each chapter is where a service comes in
+const STORY = {
+  'robotics-logistics': 'An order lands. AMR-07 goes down aisle B for the tote.',
+  'mobility-energy': 'Order picked, battery at 18%. It docks to charge.',
+  'software-digital': 'Every robot, charger and order on one live screen.',
+  'engineering-consultancy': 'Then phase two, designed before it is built.',
+}
+
 export default function MainHub() {
   return (<div className="home-page">
     <Hero />
 
-    <FacilityStory script="home" kicker="One facility, four services" chapters={SERVICES.map(s => (
-      { label: s.short, title: s.name, text: s.blurb, to: '/' + s.slug, cta: 'Explore ' + s.short }))} />
+    <FacilityStory script="home" kicker="One order, four services" chapters={SERVICES.map(s => (
+      { label: s.short, title: STORY[s.slug], text: s.blurb, to: '/' + s.slug, cta: 'Explore ' + s.short }))} />
 
     <Section id="pillars">
       <div className="sec-head">

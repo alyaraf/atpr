@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 /* Scroll stories: a blueprint-style 3D world per page, driven by a camera script.
    Everything is drawn as lines, so there are no model files to load.
@@ -7,13 +9,12 @@ import * as THREE from 'three'
 
 // Each chapter: a camera shot [position, look-at] and the world's layers drawn
 // in it. Layer names belong to the world of the same key in WORLDS below.
-const WIDE = [[3, 36, 42], [1, 4, -1]]
 export const SCRIPTS = {
-  home: [
-    { shot: [[-4, 10, 16], [-7, 0.5, -1]], on: 'routes' },
-    { shot: [[19, 8, 15], [11, 0.5, -1]], on: 'routes power' },
-    { shot: [[4, 12, 24], [1, 5, -3]], on: 'routes power data' },
-    { shot: WIDE, on: 'routes power data drawing explode' },
+  home: [   // one robot's job, followed through the four services
+    { shot: [[-3.4, 2.3, -3.2], [-8.4, 0.6, -4.8]], on: 'task' },                   // AMR-07 fetches a tote
+    { shot: [[12.8, 3, -3.4], [9.2, 0.7, -8.4]], on: 'task power' },                // it docks to charge
+    { shot: [[2.5, 3.6, 3.2], [2.5, 3.5, -9.5]], on: 'task power data' },          // the live view of it all
+    { shot: [[13, 34, 36], [15, 0, -1]], on: 'task power data plan' },              // phase two, planned
   ],
   'robotics-logistics': [
     { shot: [[4.5, 3.2, 6], [0, 1, 0]], on: 'explode' },          // one robot, in parts
@@ -59,7 +60,7 @@ export function storyAt(script, k) {
   const has = (s, L) => (s.on.split(' ').includes(L) ? 1 : 0)
   const names = [...new Set(steps.flatMap(s => s.on.split(' ')))]
   const look = mix(a.shot[1], b.shot[1])
-  const pos = mix(a.shot[0], b.shot[0]).map((v, j) => look[j] + (v - look[j]) * (1 + 0.5 * pull) + (j === 1 ? 4 * pull : 0))
+  const pos = mix(a.shot[0], b.shot[0]).map((v, j) => !pull ? v : look[j] + (v - look[j]) * (1 + 0.5 * pull) + (j === 1 ? 4 * pull : 0))
   return {
     chapter: Math.min(Math.max(Math.floor(k), 0), n - 1),
     pos, look,
@@ -128,83 +129,207 @@ function stream(pts, curves, t0) {
   a.needsUpdate = true
 }
 
-/* ---------- worlds: build(scene, colours) => update(layers, now, dt) ---------- */
+/* ---------- worlds: build(scene, colours, { renderer, grid }) => update(layers, now, dt, k) ---------- */
 
-// Home: one facility, the four services as zones of it
-function home(scene, C) {
-  const warehouse = new THREE.Group(), depot = new THREE.Group(), dash = new THREE.Group(), drawing = new THREE.Group()
-  scene.add(warehouse, depot, dash, drawing)
-  dash.position.set(1, 9, -7)
+// Home: a solid, lit warehouse, and one robot's job through it. Scroll drives
+// AMR-07 along ROUTE as [k, x, z]: down aisle B to its tote, to the pick
+// station, then into charging bay 2. Each leg eases to a stop.
+const ROUTE = [[-0.5, 0, -4], [0.3, -8.15, -4], [0.6, -8.15, -4], [0.95, 1.6, -4], [1.05, 1.6, -4], [1.3, 9, -4.4], [1.45, 9, -8.2]]
+const turnTo = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
+export function routeAt(k) {
+  let j = 0
+  while (j < ROUTE.length - 2 && k >= ROUTE[j + 1][0]) j++
+  const [k0, x0, z0] = ROUTE[j], [k1, x1, z1] = ROUTE[j + 1], raw = clamp01((k - k0) / (k1 - k0)), t = ease(raw)
+  const moving = s => ROUTE[s + 1][1] !== ROUTE[s][1] || ROUTE[s + 1][2] !== ROUTE[s][2]
+  const dir = s => Math.atan2(ROUTE[s + 1][1] - ROUTE[s][1], ROUTE[s + 1][2] - ROUTE[s][2])
+  let s = j; while (s > 0 && !moving(s)) s--           // a stop keeps the heading it arrived with
+  let p = s - 1; while (p > 0 && !moving(p)) p--
+  const h1 = dir(s), h0 = p >= 0 && moving(p) ? dir(p) : h1
+  return { x: lerp(x0, x1, t), z: lerp(z0, z1, t), heading: s === j ? turnTo(h0, h1, clamp01(raw / 0.3)) : h1 }
+}
+const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
+// canvases exist only in the browser; the tests build worlds without them
+const paper = (w, h) => (typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: w, height: h }))
+function instances(geo, m, list) {   // list of [x, y, z, sx, sy, sz]
+  const im = new THREE.InstancedMesh(geo, m, list.length), o = new THREE.Object3D()
+  list.forEach(([x, y, z, sx = 1, sy = 1, sz = 1], i) => { o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix) })
+  im.castShadow = im.receiveShadow = true
+  return im
+}
 
-  const rackMat = mat(C.MID, 0.55)
-  for (const x of [-14, -10, -6, -2]) for (const z of [-5, -1, 3]) {
-    warehouse.add(box(3, 2.6, 1.2, rackMat, [x, 1.3, z]), slab(3, 1.2, rackMat, [x, 0.9, z]), slab(3, 1.2, rackMat, [x, 1.8, z]))
+function home(scene, C, { renderer, grid } = {}) {
+  if (renderer) {
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    const pm = new THREE.PMREMGenerator(renderer)
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
   }
-  const routes = new THREE.Group(); warehouse.add(routes)
-  const routeMat = mat(C.A, 0.7)
-  const loops = [[-7.1, -2.9], [-3.1, 1.1], [0.9, 5.1]].map(([a, b]) => {
-    const pts = [[-16.2, 0.05, a], [0.2, 0.05, a], [0.2, 0.05, b], [-16.2, 0.05, b]]
-    routes.add(polyline([...pts, pts[0]], routeMat)); return path(pts, true)
+  if (grid) grid.visible = false
+  const std = (color, roughness = 0.7, metalness = 0, envMapIntensity = 0.35) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity })
+  const M = {
+    floor: std(C.BG.clone().multiplyScalar(0.95), 0.9), wall: std(0xe9e6dc, 0.95), tape: std(0xe2b23a, 0.8),
+    upright: std(0x2f5d8a, 0.5, 0.3), beam: std(0xdf7a2c, 0.5, 0.2), card: std(0xffffff, 0.9),
+    shell: std(0xf2f3ef, 0.4, 0, 0.6), dark: std(0x2a302e, 0.6), tote: std(0x2f6fb3, 0.45),
+    bench: std(0xc8ccc5, 0.6, 0.2), bay: std(C.A, 0.8), glow: new THREE.MeshBasicMaterial({ color: C.A }),
+  }
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0bf, 0.9))
+  const sun = new THREE.DirectionalLight(0xfff3df, 2.4)
+  sun.position.set(14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
+  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 24, bottom: -24, far: 80 }); sun.shadow.normalBias = 0.03
+  scene.add(sun)
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), M.floor)
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(35, 6.5, 0.3), M.wall)
+  wall.position.set(-1.5, 3.25, -9.65); wall.receiveShadow = true; scene.add(wall)
+
+  // pallet racking: four rows, six bays, cartons on every level
+  const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
+  const ROWS = [-6, -2, 2, 6], X0 = -17.6, BAY = 2.7, LEVELS = [0, 1.05, 2.15, 3.25]
+  const ups = [], beams = [], cartons = []
+  ROWS.forEach((z, r) => {
+    for (let b = 0; b <= 6; b++) for (const dz of [-0.5, 0.5]) ups.push([X0 + b * BAY, 0, z + dz, 0.09, 4.3, 0.09])
+    for (let b = 0; b < 6; b++) {
+      const x = X0 + (b + 0.5) * BAY
+      for (const y of LEVELS.slice(1)) for (const dz of [-0.5, 0.5]) beams.push([x, y - 0.11, z + dz, BAY, 0.11, 0.07])
+      LEVELS.forEach((y, l) => {
+        if (r === 0 && b === 3 && l === 0) return   // AMR-07's tote shelf goes here
+        for (const dx of [-0.66, 0.66]) {
+          const i = r * 100 + b * 10 + l * 2 + (dx > 0), v = rnd(i)
+          if (v < 0.12) continue
+          cartons.push([x + dx, y, z, 1.05 + 0.1 * rnd(i + 7), 0.45 + 0.4 * v, 0.85 + 0.1 * rnd(i + 3)])
+        }
+      })
+    }
   })
-  const robotMat = mat(C.A)
-  const robots = Array.from({ length: 9 }, (_, n) => {
+  const cartonMesh = instances(unit, M.card, cartons)
+  cartons.forEach((_, i) => cartonMesh.setColorAt(i, new THREE.Color().setHSL(0.08 + 0.02 * rnd(i), 0.38, 0.5 + 0.12 * rnd(i + 1))))
+  scene.add(instances(unit, M.upright, ups), instances(unit, M.beam, beams), cartonMesh)
+
+  // painted aisle edges, the pick station, charging bays
+  const lines = []
+  for (const z of [-4, 0, 4]) for (const dz of [-1.32, 1.32]) lines.push([-8.9, 0.005, z + dz, 17.4, 0.01, 0.08])
+  scene.add(instances(unit, M.tape, lines))
+  const bench = new THREE.Mesh(unit, M.bench); bench.scale.set(1.9, 0.92, 0.8); bench.position.set(1.6, 0, -5.3)
+  const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.04), M.dark); monitor.position.set(2.2, 1.25, -5.6)
+  const shelf = new THREE.Mesh(unit, M.beam); shelf.scale.set(1.5, 0.06, 0.65); shelf.position.set(-8.15, 0.46, -5.25)
+  for (const o of [bench, monitor, shelf]) { o.castShadow = o.receiveShadow = true; scene.add(o) }
+
+  const DOCKS = [7, 9, 11, 13], chargers = DOCKS.map(x => {
+    const box = new THREE.Mesh(new RoundedBoxGeometry(0.7, 1.1, 0.26, 2, 0.05), M.shell); box.position.set(x, 1, -9.36)
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.02), M.glow.clone()); led.position.set(x, 1.38, -9.22)
+    const bar = new THREE.Mesh(unit, M.glow); bar.scale.set(0.08, 0.5, 0.02); bar.position.set(x + 0.22, 0.7, -9.22)
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.03, 0.3), M.dark); pad.position.set(x, 0.015, -8.95)
+    box.castShadow = true
+    scene.add(box, led, bar, pad, ...[[-0.8, 0], [0.8, 0], [0, -1]].map(([dx, dz]) => {   // painted bay outline
+      const s = new THREE.Mesh(unit, M.bay); s.scale.set(dz ? 1.68 : 0.08, 0.01, dz ? 0.08 : 2.2); s.position.set(x + dx, 0.004, dz ? -7.1 : -8.2); return s
+    }))
+    return { led, bar }
+  })
+
+  // the robots: one shared shape, a light strip at the front
+  const G = {
+    body: new RoundedBoxGeometry(0.95, 0.34, 1.25, 3, 0.08), skirt: new THREE.BoxGeometry(0.97, 0.08, 1.27),
+    strip: new THREE.BoxGeometry(0.6, 0.04, 0.02), lidar: new THREE.CylinderGeometry(0.09, 0.1, 0.1, 20),
+    plate: new THREE.BoxGeometry(0.8, 0.03, 0.8), tote: new RoundedBoxGeometry(0.6, 0.32, 0.42, 2, 0.03),
+  }
+  const part = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o }
+  const amr = (load) => {
     const g = new THREE.Group()
-    g.add(box(0.8, 0.35, 1, robotMat, [0, 0.25, 0]), box(0.55, 0.12, 0.6, robotMat, [0, 0.5, 0]))
-    g.userData = { loop: loops[n % 3], t: (n / 9 + (n % 3) * 0.17) % 1, speed: 0.018 + (n % 4) * 0.004 }
-    warehouse.add(g); return g
-  })
+    g.add(part(G.body, M.shell, 0, 0.27, 0), part(G.skirt, M.dark, 0, 0.13, 0), part(G.strip, M.glow, 0, 0.3, 0.63),
+      part(G.lidar, M.dark, 0, 0.49, 0.42), part(G.plate, M.dark, 0, 0.455, -0.08))
+    if (load) g.add(part(G.tote, M.tote, 0, 0.63, -0.08))
+    scene.add(g); return g
+  }
+  const hero = amr(false), tote = part(G.tote, M.tote, 0, 0, 0); scene.add(tote)
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.85, 0.97, 48), keep(new THREE.MeshBasicMaterial({ color: C.A, transparent: true }), 0.9))
+  marker.rotation.x = -Math.PI / 2; scene.add(marker)
+  for (const x of [11, 13]) { const r = amr(x === 11); r.position.set(x, 0, -8.2); r.rotation.y = Math.PI }   // already charging
+  const loops = [[[-18.6, 0.003, 0], [0.4, 0.003, 0], [0.4, 0.003, 4], [-18.6, 0.003, 4]], [[3.5, 0.003, -2], [14.5, 0.003, -2], [14.5, 0.003, 6], [3.5, 0.003, 6]]].map(p => path(p, true))
+  const fleet = [0, 1, 2, 3, 4].map(n => Object.assign(amr(n % 2 === 0), { userData: { loop: loops[n < 3 ? 0 : 1], t: n * 0.31, speed: n < 3 ? 0.012 : 0.02 } }))
 
-  const kitMat = mat(C.MID, 0.6), powerMat = mat(C.A, 0.15), fillMat = solid(C.A)
-  const BAYS = [7, 9.6, 12.2, 14.8]
-  const gauges = BAYS.map((x, n) => {
-    depot.add(box(0.6, 1.8, 0.5, kitMat, [x, 0.9, -3]), box(1.8, 0.6, 3.6, kitMat, [x, 0.45, 0.6]), box(1.5, 0.5, 1.8, kitMat, [x, 1, 0.9]))
-    depot.add(polyline([[x, 1.2, -2.75], [x, 1.2, -1.9], [x, 0.75, -1.2]], powerMat), box(0.28, 1.6, 0.28, kitMat, [x + 1.3, 0.8, 0.6]))
-    const fill = gauge(fillMat, [x + 1.3, 0.04, 0.6], 0.2, 1.52); depot.add(fill)
-    return { fill, base: [0.22, 0.48, 0.15, 0.35][n] }
-  })
-  depot.add(box(1.6, 2, 1.6, kitMat, [18, 1, -4.6]))
-  const feederPts = [[17.2, 1.6, -4.6], [6, 1.6, -4.6]]
-  depot.add(polyline(feederPts, powerMat))
-  for (const x of BAYS) depot.add(polyline([[x, 1.6, -4.6], [x, 1.6, -3.25]], powerMat))
-  const feeder = [path(feederPts)], powerDots = dots(6, C.A, 5); depot.add(powerDots)
-
-  const dashMat = mat(C.A)
-  dash.add(edges(new THREE.PlaneGeometry(12, 6.4), dashMat), polyline([[-6, 2.4, 0], [6, 2.4, 0]], dashMat),
-    polyline([[-5.4, -1.6, 0], [-3.8, -0.4, 0], [-2.4, -0.9, 0], [-0.9, 0.8, 0], [0.4, 0.2, 0]], dashMat))
-  ;[1.1, 1.8, 0.9, 2.4, 1.5].forEach((h, n) => dash.add(place(edges(new THREE.PlaneGeometry(0.6, h), dashMat), [1.6 + n * 0.9, -2.6 + h / 2, 0])))
-  // a line from every robot and charger up to the dashboard, with a dot riding each
-  const sources = [...robots, ...gauges.map(g => g.fill)]
-  const linkGeo = new THREE.BufferGeometry()
-  linkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sources.length * 6), 3))
-  const linkMat = mat(C.A, 0.45), dataDots = dots(sources.length, C.INK, 4)
-  scene.add(new THREE.LineSegments(linkGeo, linkMat), dataDots)
-
-  const shell = box(38, 6, 17, dashed(C.MID, 0.8), [1, 3, -1])
-  const dimMat = mat(C.A)
-  drawing.add(shell, dimension([-18, 0.05, 10], [20, 0.05, 10], [0, 0, 0.5], dimMat),
-    dimension([22, 0.05, -9.5], [22, 0.05, 7.5], [0.5, 0, 0], dimMat), dimension([-20, 0, 7.5], [-20, 6, 7.5], [0.5, 0, 0], dimMat))
-
-  const src = new THREE.Vector3(), dst = new THREE.Vector3()
-  return (L, now, dt) => {
-    fadeGroup(routes, L.routes)
-    for (const r of robots) { r.userData.t += r.userData.speed * dt; ride(r, r.userData.loop, r.userData.t) }
-    powerMat.opacity = 0.15 + 0.85 * L.power; powerDots.material.opacity = L.power
-    stream(powerDots, feeder, now / 4000)
-    for (const g of gauges) g.fill.scale.y = g.base + (1 - g.base) * L.power * 0.75
-    // explode: zones part, the dashboard lifts
-    warehouse.position.x = -2.5 * L.explode; depot.position.x = 2.5 * L.explode; dash.position.y = 9 + 2 * L.explode
-    fadeGroup(dash, L.data); linkMat.opacity = 0.45 * L.data; dataDots.material.opacity = L.data
-    const lp = linkGeo.attributes.position, dp = dataDots.geometry.attributes.position
-    sources.forEach((s, n) => {
-      s.getWorldPosition(src); src.y += 0.6
-      dash.localToWorld(dst.set(-5.4 + (10.8 * n) / (sources.length - 1), -3.2, 0))
-      dst.lerpVectors(src, dst, L.data)
-      lp.setXYZ(n * 2, src.x, src.y, src.z); lp.setXYZ(n * 2 + 1, dst.x, dst.y, dst.z)
-      const t = (now / 1600 + n * 0.37) % 1
-      dp.setXYZ(n, lerp(src.x, dst.x, t), lerp(src.y, dst.y, t), lerp(src.z, dst.z, t))
+  // the live view: a wall display drawn from the scene's own state
+  const W = 1280, H = 720, cv = paper(W, H), ctx = cv?.getContext('2d')
+  const tex = cv ? new THREE.CanvasTexture(cv) : null
+  if (tex) tex.colorSpace = THREE.SRGBColorSpace
+  const screenMat = new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, toneMapped: false })
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), screenMat); screen.position.set(2.5, 3.6, -9.48)
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.8, 0.1), M.dark); bezel.position.set(2.5, 3.6, -9.54)
+  scene.add(screen, bezel)
+  const mapX = x => 600 + ((x + 19) / 48) * 640, mapZ = z => 130 + ((z + 10) / 18) * 540
+  function draw(now, status, L) {
+    ctx.fillStyle = '#0e1715'; ctx.fillRect(0, 0, W, H)
+    ctx.font = '600 28px "Segoe UI", sans-serif'; ctx.fillStyle = '#7fd1c5'; ctx.fillText('SITE OVERVIEW  ·  LIVE', 48, 70)
+    const kpis = [['Orders this hour', String(1240 + Math.floor(now / 4000) % 40)], ['Robots available', '7 of 8'], ['Site load', `${212 + Math.round(6 * Math.sin(now / 1300))} / 250 kW`], ['AMR-07', status]]
+    kpis.forEach(([label, value], i) => {
+      ctx.fillStyle = '#16241f'; ctx.fillRect(48, 110 + i * 140, 500, 120)
+      ctx.font = '24px "Segoe UI", sans-serif'; ctx.fillStyle = '#8fa39b'; ctx.fillText(label, 72, 150 + i * 140)
+      ctx.font = '600 44px "Segoe UI", sans-serif'; ctx.fillStyle = i === 3 ? '#7fd1c5' : '#f2f3ef'; ctx.fillText(value, 72, 205 + i * 140)
     })
-    lp.needsUpdate = true; dp.needsUpdate = true
-    fadeGroup(drawing, L.drawing)
+    ctx.fillStyle = '#16241f'; ctx.fillRect(590, 110, 650, 580)
+    ctx.fillStyle = '#2d3d38'
+    for (const z of ROWS) ctx.fillRect(mapX(X0), mapZ(z - 0.5), mapX(-1.4) - mapX(X0), mapZ(z + 0.5) - mapZ(z - 0.5))
+    if (L.plan > 0.01) {
+      ctx.setLineDash([10, 8]); ctx.strokeStyle = `rgba(127,209,197,${L.plan})`; ctx.lineWidth = 3
+      ctx.strokeRect(mapX(16.5), mapZ(-9), mapX(27) - mapX(16.5), mapZ(7) - mapZ(-9)); ctx.setLineDash([])
+    }
+    ctx.fillStyle = '#f2f3ef'
+    for (const r of fleet) { ctx.beginPath(); ctx.arc(mapX(r.position.x), mapZ(r.position.z), 8, 0, 7); ctx.fill() }
+    for (const x of [11, 13]) { ctx.beginPath(); ctx.arc(mapX(x), mapZ(-8.2), 8, 0, 7); ctx.fill() }
+    ctx.fillStyle = '#7fd1c5'; ctx.strokeStyle = '#7fd1c5'; ctx.lineWidth = 3
+    const hx = mapX(hero.position.x), hz = mapZ(hero.position.z)
+    ctx.beginPath(); ctx.arc(hx, hz, 10, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(hx, hz, 20 + 4 * Math.sin(now / 300), 0, 7); ctx.stroke()
+    tex.needsUpdate = true
+  }
+
+  // phase two: the extension, marked out and ghosted in before it is built
+  const plan = new THREE.Group(); scene.add(plan)
+  const tapeMat = keep(new THREE.MeshBasicMaterial({ color: C.A, transparent: true }), 1), dashes = []
+  const edge = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < len - 0.5; d += 1.3) { const t = (d + 0.4) / len; dashes.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t), a[0] === b[0]]) } }
+  const Z = [[16.5, -9], [27, -9], [27, 7], [16.5, 7]]; Z.forEach((p, i) => edge(p, Z[(i + 1) % 4]))
+  for (const [x, z, vertical] of dashes) { const d = new THREE.Mesh(unit, tapeMat); d.scale.set(vertical ? 0.12 : 0.8, 0.01, vertical ? 0.8 : 0.12); d.position.set(x, 0.006, z); plan.add(d) }
+  const ghostMat = keep(new THREE.MeshStandardMaterial({ color: C.A, transparent: true, depthWrite: false }), 0.16), ghostEdge = mat(C.A, 0.8)
+  for (const z of [-5, -1, 3]) {
+    const g = new THREE.Mesh(unit, ghostMat); g.scale.set(8.6, 4.3, 1.1); g.position.set(21.75, 0, z)
+    plan.add(g, place(edges(new THREE.BoxGeometry(8.6, 4.3, 1.1), ghostEdge), [21.75, 2.15, z]))
+  }
+  plan.add(dimension([16.5, 0.05, 8.2], [27, 0.05, 8.2], [0, 0, 0.4], mat(C.A)), dimension([28.2, 0.05, -9], [28.2, 0.05, 7], [0.4, 0, 0], mat(C.A)))
+  const tag = paper(1024, 128)
+  if (tag) {
+    const g = tag.getContext('2d'); g.font = '600 52px "Segoe UI", sans-serif'; g.fillStyle = '#' + C.A.getHexString(); g.textAlign = 'center'; g.fillText('PHASE 2 · PLANNED', 512, 84)
+    const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tag), transparent: true }), 1))
+    sp.scale.set(12, 1.5, 1); sp.position.set(21.75, 6.2, -1); plan.add(sp)
+  }
+
+  let drawn = -1e9
+  const shelfSpot = new THREE.Vector3(-8.15, 0.68, -5.25), benchSpot = new THREE.Vector3(1.6, 1.08, -5.25), top = new THREE.Vector3()
+  return (L, now, dt, k) => {
+    const r = routeAt(k)
+    hero.position.set(r.x, 0, r.z); hero.rotation.y = r.heading
+    top.set(r.x, 0.63, r.z)
+    if (k < 0.3) tote.position.copy(shelfSpot)
+    else if (k < 0.6) { const t = ease((k - 0.3) / 0.3); tote.position.lerpVectors(shelfSpot, top, t); tote.position.y += 0.3 * Math.sin(Math.PI * t) }
+    else if (k < 0.95) tote.position.copy(top)
+    else if (k < 1.05) { const t = ease((k - 0.95) / 0.1); tote.position.lerpVectors(top, benchSpot, t); tote.position.y += 0.3 * Math.sin(Math.PI * t) }
+    else tote.position.copy(benchSpot)
+    tote.rotation.y = k < 0.3 || k > 1.05 ? 0 : hero.rotation.y
+    marker.position.set(r.x, 0.008, r.z); marker.material.opacity = 0.9 * L.task * (0.75 + 0.25 * Math.sin(now / 400))
+    marker.visible = L.task > 0.005
+
+    for (const b of fleet) { b.userData.t += b.userData.speed * dt; ride(b, b.userData.loop, b.userData.t) }
+    const charge = k < 1.45 ? 0.18 : Math.min(0.8, 0.18 + (k - 1.45) * 0.31)
+    chargers.forEach(({ led, bar }, i) => {
+      const level = [0, charge, 0.55, 0.85][i], live = i > 0
+      bar.scale.y = 0.02 + 0.5 * level * (live ? 1 : 0)
+      led.material.color.copy(C.A).multiplyScalar(live ? 0.5 + 0.5 * L.power * (i === 1 ? 0.6 + 0.4 * Math.sin(now / 350) : 1) : 0.15)
+    })
+
+    screenMat.color.setScalar(L.data)
+    if (ctx && L.data > 0.01 && now - drawn > 200) {
+      drawn = now
+      draw(now, k < 0.6 ? 'Fetching tote' : k < 1.05 ? 'To pick station' : k < 1.45 ? 'Going to charge' : `Charging ${Math.round(charge * 100)}%`, L)
+    }
+    fadeGroup(plan, L.plan)
   }
 }
 
@@ -476,7 +601,7 @@ export function mountFacility(host, script = 'home') {
   const grid = new THREE.GridHelper(80, 40, C.DIM, C.DIM)
   grid.material.transparent = true; grid.material.opacity = 0.6
   scene.add(grid)
-  const update = WORLDS[script](scene, C)
+  const update = WORLDS[script](scene, C, { renderer, grid })
 
   // framing: the scene sits right of the text on wide screens, above it on narrow ones
   let wide = true
@@ -501,7 +626,7 @@ export function mountFacility(host, script = 'home') {
     if (!wide) pos.sub(look).multiplyScalar(1.8).add(look)   // narrow screens need more distance
     const dist = pos.distanceTo(look); scene.fog.near = dist * 0.8; scene.fog.far = dist * 2.4   // fog follows the shot
     camera.position.copy(pos); camera.lookAt(look)
-    update(st.layers, now, dt)
+    update(st.layers, now, dt, k)
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)
   }
@@ -517,7 +642,8 @@ export function mountFacility(host, script = 'home') {
     setProgress(v) { target = v },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
-      scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose() })
+      scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose() })
+      scene.environment?.dispose()
       renderer.dispose(); canvas.remove()
     },
   }
