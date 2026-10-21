@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { storyAt, routeAt, along, SCRIPTS, WORLDS } from './facility.js'
+import { storyAt, routeAt, along, agx, unAgx, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 
@@ -49,4 +49,8 @@ assert.equal(along([[0, 7, 4], [3, 7, 4], [3.6, 30, 4]], 1).heading, Math.PI / 2
 
 // halfway between chapter centres: a layer turning on is half drawn
 assert.equal(storyAt('home', 1).layers.power, 0.5)
+// fog and clear go through AgX, so their input must come back out as the page background
+const page = new THREE.Color('#fbfaf3').toArray()
+agx(unAgx(page, 1.6), 1.6).forEach((v, i) => assert.ok(Math.abs(v - page[i]) < 1e-6, 'unAgx inverts AgX'))
+
 console.log('facility ok')

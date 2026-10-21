@@ -1,6 +1,10 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 
 /* Scroll stories: a solid, lit 3D world per page, driven by a camera script.
    Everything is built from primitives, so there are no model files to load.
@@ -70,6 +74,28 @@ export function storyAt(script, k) {
   }
 }
 
+// AgX as three r160's OutputPass applies it (tonemapping_pars_fragment), so a
+// colour can be run through it backwards. GLSL mat3s are listed by column.
+const mul = (m, v) => [0, 1, 2].map(i => m[0][i] * v[0] + m[1][i] * v[1] + m[2][i] * v[2])
+const TO_2020 = [[0.6274, 0.0691, 0.0164], [0.3293, 0.9195, 0.0880], [0.0433, 0.0113, 0.8956]]
+const FROM_2020 = [[1.6605, -0.1246, -0.0182], [-0.5876, 1.1329, -0.1006], [-0.0728, -0.0083, 1.1187]]
+const INSET = [[0.856627153315983, 0.137318972929847, 0.11189821299995], [0.0951212405381588, 0.761241990602591, 0.0767994186031903], [0.0482516061458583, 0.101439036467562, 0.811302368396859]]
+const OUTSET = [[1.1271005818144368, -0.1413297634984383, -0.14132976349843826], [-0.11060664309660323, 1.157823702216272, -0.11060664309660294], [-0.016493938717834573, -0.016493938717834257, 1.2519364065950405]]
+export function agx(rgb, exposure) {   // linear sRGB in and out
+  const c = mul(INSET, mul(TO_2020, rgb).map(v => v * exposure)).map(v => {
+    const x = clamp01((Math.log2(Math.max(v, 1e-10)) + 12.47393) / 16.499999), x2 = x * x, x4 = x2 * x2
+    return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232
+  })
+  return mul(FROM_2020, mul(OUTSET, c).map(v => Math.max(v, 0) ** 2.2))
+}
+// the HDR colour AgX turns into rgb: fog and clear are tone mapped with the
+// scene, so this is what they must be to land on the page background
+export function unAgx(rgb, exposure) {
+  let x = [...rgb]
+  for (let i = 0; i < 200; i++) { const y = agx(x, exposure); x = x.map((v, j) => v * rgb[j] / Math.max(y[j], 1e-9)) }
+  return x
+}
+
 // A scripted move: route is [[k, x, z], ...]. Each leg eases to a stop, a stop
 // keeps the heading it arrived with, and a new leg turns over its first 30%.
 const turnTo = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
@@ -134,6 +160,28 @@ const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math
 const paper = (w, h) => (typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: w, height: h }))
 const face = (size, weight = 400) => `${weight} ${Math.round(size)}px "Segoe UI", sans-serif`
 const INK = { bg: '#0e1715', tile: '#16241f', dim: '#8fa39b', text: '#f2f3ef', hi: '#7fd1c5', warn: '#e2b23a' }
+const EXPOSURE = 1.6, SCREEN = 1.7   // AgX rolls white off to grey; screens are pushed past 1 so they still read as lit
+// wear for walls and floors: soft stains plus fine grain, wrapped so it tiles
+// without seams; it multiplies the colour and the roughness alike
+let wearImage = null
+function wear(repeat) {
+  if (!wearImage) {
+    const S = 512, c = paper(S, S); if (!c) return null
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S)
+    for (let i = 0; i < 700; i++) {
+      const x = S * rnd(i * 4), y = S * rnd(i * 4 + 1), r = 3 + 60 * rnd(i * 4 + 2) ** 3
+      g.fillStyle = `rgba(70,64,52,${0.01 + 0.025 * rnd(i * 4 + 3)})`
+      for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill() }
+    }
+    const d = g.getImageData(0, 0, S, S)
+    for (let i = 0; i < d.data.length; i += 4) { const v = (rnd(i + 0.5) - 0.5) * 8; d.data[i] += v; d.data[i + 1] += v; d.data[i + 2] += v }
+    g.putImageData(d, 0, 0); wearImage = c
+  }
+  const t = new THREE.CanvasTexture(wearImage)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8   // floors are seen at a grazing angle
+  return t
+}
+const worn = (m, repeat) => { const t = wear(repeat); if (t) { m.map = t; m.roughnessMap = t } return m }
 function instances(geo, m, list) {   // list of [x, y, z, sx, sy, sz]
   const im = new THREE.InstancedMesh(geo, m, list.length), o = new THREE.Object3D()
   list.forEach(([x, y, z, sx = 1, sy = 1, sz = 1], i) => { o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix) })
@@ -150,18 +198,19 @@ function stage(scene, C, { renderer } = {}) {
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
   }
   const std = (color, roughness = 0.7, metalness = 0, envMapIntensity = 0.35) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity })
+  // muted, as paint and plastic look after a year on site: nothing pure white, no toy-bright primaries
   const M = {
-    wall: std(0xe9e6dc, 0.95), tape: std(0xe2b23a, 0.8), upright: std(0x2f5d8a, 0.5, 0.3), beam: std(0xdf7a2c, 0.5, 0.2),
-    card: std(0xffffff, 0.9), carton: std(0xc39a6b, 0.9), wood: std(0xb08a5a, 0.85), shell: std(0xf2f3ef, 0.4, 0, 0.6),
-    dark: std(0x2a302e, 0.6), metal: std(0x9aa09d, 0.4, 0.6), glass: std(0x1d2624, 0.1, 0.3, 1.2), tote: std(0x2f6fb3, 0.45),
-    bench: std(0xc8ccc5, 0.6, 0.2), bay: std(C.A, 0.8), glow: new THREE.MeshBasicMaterial({ color: C.A }),
+    wall: worn(std(0xe4e0d4, 0.95), [8, 1.6]), tape: std(0xd3a83f, 0.75), upright: std(0x3a5266, 0.55, 0.35), beam: std(0xbd6a32, 0.55, 0.25),
+    card: std(0xffffff, 0.9), carton: std(0xb8956b, 0.9), wood: std(0xa5845c, 0.85), shell: std(0xe4e5df, 0.45, 0, 0.5),
+    dark: std(0x2a302e, 0.6), metal: std(0x9aa09d, 0.4, 0.6), glass: std(0x1d2624, 0.1, 0.3, 1.2), tote: std(0x3d5f82, 0.5),
+    bench: std(0xc2c5bf, 0.6, 0.2), bay: std(C.A, 0.8), glow: new THREE.MeshBasicMaterial({ color: C.A.clone().multiplyScalar(SCREEN) }),
   }
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0bf, 0.9))
   const sun = new THREE.DirectionalLight(0xfff3df, 2.4)
   sun.position.set(14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 24, bottom: -24, far: 80 }); sun.shadow.normalBias = 0.03
   scene.add(sun)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), std(C.BG.clone().multiplyScalar(0.95), 0.9))
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), worn(std(0xd6d3ca, 0.85), [40, 40]))   // sealed concrete
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
 
   const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)   // scaled into every block; sits on its base
@@ -213,7 +262,7 @@ function racking(K, { rows, x0, bays, empty = () => false }) {
     }
   })
   const boxes = instances(unit, M.card, cartons)
-  cartons.forEach((_, i) => boxes.setColorAt(i, new THREE.Color().setHSL(0.08 + 0.02 * rnd(i), 0.38, 0.5 + 0.12 * rnd(i + 1))))
+  cartons.forEach((_, i) => boxes.setColorAt(i, new THREE.Color().setHSL(0.08 + 0.02 * rnd(i), 0.28, 0.48 + 0.12 * rnd(i + 1))))
   scene.add(instances(unit, M.upright, ups), instances(unit, M.beam, beams), boxes)
   return { full, bayX: b => x0 + (b + 0.5) * BAY }
 }
@@ -232,7 +281,7 @@ function display(K, parent, [w, h], p, ry = 0, px = 1280) {
   return {
     group: g,
     show(now, on, paint) {
-      screen.color.setScalar(on)
+      screen.color.setScalar(on * SCREEN)
       if (ctx && on > 0.01 && now - last > 200) { last = now; paint(ctx, W, H); tex.needsUpdate = true }
     },
   }
@@ -247,23 +296,23 @@ function kpi(ctx, x, y, w, h, label, value, hi) {
   ctx.font = face(h * 0.36, 600); ctx.fillStyle = hi ? INK.hi : INK.text; ctx.fillText(value, x + h * 0.2, y + h * 0.78)
 }
 
-// a floating label; an empty stand-in where there is no canvas
-function tag(parent, text, p, width = 6, color) {
-  const c = paper(1024, 128)
-  if (!c) { const o = new THREE.Object3D(); o.position.set(...p); parent.add(o); return o }
-  const g = c.getContext('2d')
-  const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false }), 1))
-  sp.userData.say = s => {   // relabel; redraws only when the text changes
-    if (s === sp.userData.said) return
-    sp.userData.said = s; g.clearRect(0, 0, 1024, 128)
-    g.font = face(56, 600); g.textAlign = 'center'; g.fillStyle = color; g.fillText(s, 512, 86)
-    sp.material.map.needsUpdate = true
+// text on a real surface, lit like it: paint on the floor, or a printed plate
+// facing +z before ry. Always 4:1, w wide; the text shrinks to fit.
+function sign(parent, text, p, { w = 2, ry = 0, floor = false, ink = '#20262a', plate = null } = {}) {
+  const c = paper(1024, 256), map = c && new THREE.CanvasTexture(c)
+  if (map) map.colorSpace = THREE.SRGBColorSpace
+  const m = keep(new THREE.MeshStandardMaterial({ map, roughness: 0.8, depthWrite: !floor, polygonOffset: floor, polygonOffsetFactor: -2 }), 1)
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), m)
+  o.position.set(...p); o.rotation.set(floor ? -Math.PI / 2 : 0, ry, 0, 'YXZ'); o.receiveShadow = true; o.renderOrder = floor ? 1 : 0
+  if (c) {
+    const g = c.getContext('2d')
+    if (plate) { g.fillStyle = plate; g.fillRect(0, 0, 1024, 256) }
+    g.font = face(150, 700); g.font = face(150 * Math.min(1, 940 / g.measureText(text).width), 700)
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(text, 512, 136)
   }
-  sp.userData.say(text)
-  sp.scale.set(width, width / 8, 1); sp.position.set(...p); parent.add(sp)
-  return sp
+  parent.add(o)
+  return o
 }
-const say = (t, s) => t.userData.say?.(s)
 
 // floor tape along an axis-aligned polyline, as instances in path order so a
 // plan can be "drawn" by raising .count
@@ -350,7 +399,7 @@ function home(scene, C, env) {
     plan.add(g, e)
   }
   plan.add(dimension([16.5, 0.05, 8.2], [27, 0.05, 8.2], [0, 0, 0.4], mat(C.A)), dimension([28.2, 0.05, -9], [28.2, 0.05, 7], [0.4, 0, 0], mat(C.A)))
-  tag(plan, 'PHASE 2 · PLANNED', [21.75, 6.2, -1], 12, '#' + C.A.getHexString())
+  sign(plan, 'PHASE 2 · PLANNED', [21.75, 0.012, 5.6], { w: 7, floor: true, ink: '#' + C.A.getHexString() })   // sprayed inside the taped outline
 
   const shelfSpot = new THREE.Vector3(-8.15, 0.68, -5.25), benchSpot = new THREE.Vector3(1.6, 1.08, -5.25), top = new THREE.Vector3()
   return (L, now, dt, k) => {
@@ -371,7 +420,7 @@ function home(scene, C, env) {
     chargers.forEach(({ led, bar }, i) => {
       const level = [0, charge, 0.55, 0.85][i], live = i > 0
       bar.scale.y = 0.02 + 0.5 * level
-      led.material.color.copy(C.A).multiplyScalar(live ? 0.5 + 0.5 * L.power * (i === 1 ? 0.6 + 0.4 * Math.sin(now / 350) : 1) : 0.15)
+      led.material.color.copy(C.A).multiplyScalar(SCREEN).multiplyScalar(live ? 0.5 + 0.5 * L.power * (i === 1 ? 0.6 + 0.4 * Math.sin(now / 350) : 1) : 0.15)
     })
     const status = k < 0.6 ? 'Fetching tote' : k < 1.05 ? 'To pick station' : k < 1.45 ? 'Going to charge' : `Charging ${Math.round(charge * 100)}%`
     screen.show(now, L.data, paint(now, status, L))
@@ -397,7 +446,6 @@ function robotics(scene, C, env) {
   const VENDOR = [0xd9534f, 0xe2b23a, 0x3f7fd9].map(c => new THREE.Color(c))
   const beacons = VENDOR.map(c => new THREE.MeshBasicMaterial({ color: c.clone() }))
   const loop = path([[-5.5, 0.003, 3], [13.5, 0.003, 3], [13.5, 0.003, 7], [-5.5, 0.003, 7]], true)
-  const tags = []
   const fleet = [0, 1, 2, 3, 4, 5].map(n => {
     const v = n % 3, g = amr(scene, { load: v === 0, beacon: beacons[v] })
     if (v === 1) { block(M.shell, [0, 0.47, -0.08], [0.6, 0.85, 0.6], g); part(G.tote, M.tote, [0, 1.48, -0.08], g) }   // goods-to-person lift
@@ -405,7 +453,7 @@ function robotics(scene, C, env) {
       block(M.dark, [0, 0.22, -0.95], [0.06, 0.04, 0.4], g); block(M.dark, [0, 0.16, -1.75], [0.9, 0.08, 1.2], g)
       block(M.carton, [0, 0.24, -1.75], [0.8, 0.55, 1.0], g)
     }
-    tags.push(tag(g, `VENDOR ${'ABC'[v]}`, [0, 2.1, 0], 3.6, accent))
+    for (const s of [-1, 1]) sign(g, `VENDOR ${'ABC'[v]}`, [s * 0.48, 0.27, 0], { w: 0.72, ry: s * Math.PI / 2, plate: '#2a302e', ink: '#e4e5df' })   // a badge on each flank
     g.userData = { t: n / 6 }
     return g
   })
@@ -427,8 +475,7 @@ function robotics(scene, C, env) {
   ;[-3, 1, 5].forEach((z, r) => { for (let b = 0; b < 6; b++) for (let l = 1; l < 4; l++) if (!(r === 0 && b === 3 && l === 2)) labels.push([rack.bayX(b), LEVELS[l] - 0.1, z + 0.54, 0.5, 0.09, 0.02, rack.full.has(`${r},${b},${l}`)]) })
   const labelMesh = instances(unit, labelMat, labels); labelMesh.castShadow = false
   labels.forEach((l, i) => labelMesh.setColorAt(i, l[6] ? C.A : amber)); stock.add(labelMesh)
-  const slot = block(keep(new THREE.MeshBasicMaterial({ color: amber.clone() }), 1), [rack.bayX(3), LEVELS[2] - 0.1, -2.46], [0.5, 0.09, 0.02], stock)
-  tag(stock, 'SLOT A-04 · STOCKED', [rack.bayX(3) - 1.7, 2.75, -2.3], 3.6, accent)
+  const slot = sign(stock, 'A-04', [rack.bayX(3), LEVELS[2] - 0.06, -2.455], { w: 0.5, plate: '#ffffff' }).material   // the beam label, tinted by its state
 
   // a week of moves as a heatmap on the floor, hottest where robots queue
   const heat = new THREE.Group(); scene.add(heat)
@@ -440,22 +487,21 @@ function robotics(scene, C, env) {
     const v = Math.min(1, 0.5 * Math.exp(-dLoop * dLoop / 1.5) + 0.35 * Math.exp(-dDock * dDock / 1.5) + 0.7 * Math.exp(-((x - 13.5) ** 2 + (z - 3) ** 2) / 5))
     if (v > 0.18) tiles.push([x, z, v])   // cold floor stays bare
   }
-  const tileMesh = instances(new THREE.BoxGeometry(1.5, 0.01, 1.5), keep(new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false }), 0.7), tiles.map(([x, z]) => [x, 0.01, z]))
+  const tileMesh = instances(new THREE.BoxGeometry(1.5, 0.01, 1.5), keep(new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false }), 0.85), tiles.map(([x, z]) => [x, 0.01, z]))
   tileMesh.castShadow = tileMesh.receiveShadow = false
   const cool = new THREE.Color(0x9fdcd2), red = new THREE.Color(0xc0392b)   // light teal through amber to red
   tiles.forEach(([, , v], i) => tileMesh.setColorAt(i, v < 0.55 ? cool.clone().lerp(C.A, (v - 0.18) / 0.37) : v < 0.8 ? C.A.clone().lerp(amber, (v - 0.55) / 0.25) : amber.clone().lerp(red, (v - 0.8) / 0.2)))
   heat.add(tileMesh)
-  tag(heat, 'QUEUE · 14 MIN A DAY', [13.5, 2.6, 3], 9, '#a13848')
-  tag(heat, 'AISLE 2 · 312 MOVES AN HOUR', [3.5, 2.6, 8.6], 10, accent)
+  sign(heat, 'QUEUE · 14 MIN A DAY', [12.7, 0.02, 0.4], { w: 4.4, floor: true, ink: '#a13848' })   // marked on the floor plan, beside what they measure
+  sign(heat, 'AISLE 2 · 312 MOVES AN HOUR', [3.5, 0.02, 8.9], { w: 7, floor: true, ink: accent })
 
   return (L, now, dt, k) => {
     for (const g of fleet) { g.userData.t += dt * 0.012; ride(g, loop, g.userData.t) }
     beacons.forEach((m, i) => m.color.lerpColors(VENDOR[i], C.A, L.task))   // one system: one colour
-    for (const t of tags) fadeGroup(t, L.fleet * (1 - L.task))
     const r = along(FORKLIFT, k)
     fork.position.set(r.x, 0, r.z); fork.rotation.y = r.heading
     carriage.position.y = 0.03 + 2.07 * ease(clamp01((k - 1.6) / 0.4))
-    slot.material.color.lerpColors(amber, C.A, ease(clamp01((k - 2.2) / 0.1)))
+    slot.color.lerpColors(amber, C.A, ease(clamp01((k - 2.2) / 0.1)))
     fadeGroup(stock, L.stock)
     fadeGroup(heat, L.heat)
   }
@@ -465,8 +511,8 @@ function robotics(scene, C, env) {
 // depot's supply limit, and leaves first in the morning.
 const VAN12 = [[-0.5, -24, 0], [0.4, 0, 0], [3.1, 0, 0], [3.9, 28, 0]]
 function energy(scene, C, env) {
-  const K = stage(scene, C, env), { M, std, part, block } = K, accent = '#' + C.A.getHexString()
-  const asphalt = std(0x55595a, 0.95), curb = std(0xd4d1c8, 0.9), paint = std(0xf4f2ea, 0.8)
+  const K = stage(scene, C, env), { M, std, part, block } = K
+  const asphalt = worn(std(0x55595a, 0.95), [16, 4]), curb = std(0xd4d1c8, 0.9), paint = std(0xf4f2ea, 0.8)
   block(asphalt, [2, 0, -1.5], [64, 0.02, 17])
   for (const z of [-9.6, 6.6]) block(paint, [2, 0.02, z], [64, 0.005, 0.12])
   block(M.wall, [2, 0, -13.6], [36, 5, 0.3])
@@ -502,7 +548,10 @@ function energy(scene, C, env) {
   }
   const heroShell = keep(std(0xf4f5f1, 0.35, 0, 0.7), 1), heroStripe = keep(std(C.A, 0.8), 1), heroGlass = keep(std(0x1d2624, 0.1, 0.3, 1.2), 1), hero = van(heroShell, heroStripe, heroGlass)
   const others = BAYS.map(([x, lane], i) => i === 2 || i === 3 ? null : Object.assign(van(M.shell), { userData: { x, lane, leave: { 5: 3.35, 1: 3.55 }[i] } }))   // bay 3 stays free: it is Van 12's way out
-  const label = tag(scene, 'VAN 12 · 21%', [0, 3.3, 0], 3, accent)
+  const livery = new THREE.Group(); hero.add(livery)   // fleet number on both sides; clears with the body
+  for (const s of [-1, 1]) sign(livery, 'VAN 12', [s * 1.006, 1.75, -0.55], { w: 2.2, ry: s * Math.PI / 2, ink: '#20262a' })
+  // Van 12's charger has a second screen on the side it pulls up to: its pack, live
+  const vanScreen = display(K, scene, [0.32, 0.24], [BAYS[2][0] - 0.31, 1.42, BAYS[2][1] - 2], -Math.PI / 2, 320)
 
   // the pack under the floor, shown when the body goes clear
   const pack = new THREE.Group(); hero.add(pack)
@@ -518,7 +567,7 @@ function energy(scene, C, env) {
   for (let i = 0; i < 8; i++) block(tx, [-10.3 + i * 0.37, 0.3, -10.1], [0.06, 1.8, 0.25])
   for (const [x, z] of [[-11.4, -12.6], [-6.6, -12.6], [-11.4, -9.3], [-6.6, -9.3]]) block(M.metal, [x, 0, z], [0.06, 2, 0.06])
   for (const z of [-12.6, -9.3]) for (const y of [0.4, 1.9]) block(M.metal, [-9, y, z], [4.8, 0.04, 0.04])
-  tag(scene, `${LIMIT} kW SUPPLY`, [-9, 3.3, -11.2], 5, accent)
+  sign(scene, `${LIMIT} kW SUPPLY`, [-9, 1.15, -9.27], { w: 1.6, plate: '#e2c04a' })   // the plate on the fence
   const trench = [[[-9, 0.03, -9.3], [-9, 0.03, -7.8], [3.5, 0.03, -7.8]], [[3.5, 0.03, -7.8], [3.5, 0.03, 2]]]
   for (const [a, b] of [[trench[0][0], trench[0][1]], [trench[0][1], trench[0][2]], trench[1]]) {
     const len = Math.hypot(b[0] - a[0], b[2] - a[2])
@@ -533,7 +582,6 @@ function energy(scene, C, env) {
     const r = along(VAN12, k)
     hero.position.set(r.x, 0, r.z); hero.rotation.y = r.heading
     const charge = k < 0.45 ? 0.21 : Math.min(0.84, 0.21 + (k - 0.45) * 0.3)
-    label.position.set(r.x, 3.3, 0); say(label, `VAN 12 · ${Math.round(charge * 100)}%`); fadeGroup(label, Math.max(L.charge, L.depart) * clamp01((3.9 - k) * 3))
 
     // balanced: each charger's draw is scaled so the site total never passes the limit
     const here = BAYS.map((_, i) => i === 2 ? k > 0.45 && k < 3.1 : !!others[i] && (!others[i].userData.leave || k < others[i].userData.leave))
@@ -551,9 +599,17 @@ function energy(scene, C, env) {
       ctx.fillStyle = INK.tile; ctx.fillRect(W * 0.08, H * 0.66, W * 0.84, H * 0.14)
       ctx.fillStyle = INK.hi; ctx.fillRect(W * 0.08, H * 0.66, W * 0.84 * (kw[i] / 90), H * 0.14)
     }))
+    vanScreen.show(now, here[2] ? 1 : 0, (ctx, W, H) => {
+      ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H)
+      ctx.font = face(H * 0.13, 600); ctx.fillStyle = INK.dim; ctx.fillText('VAN 12', W * 0.08, H * 0.2)
+      ctx.font = face(H * 0.36, 600); ctx.fillStyle = INK.text; ctx.fillText(`${Math.round(charge * 100)}%`, W * 0.08, H * 0.6)
+      ctx.fillStyle = INK.tile; ctx.fillRect(W * 0.08, H * 0.74, W * 0.84, H * 0.12)
+      ctx.fillStyle = INK.hi; ctx.fillRect(W * 0.08, H * 0.74, W * 0.84 * charge, H * 0.12)
+    })
     flow.material.opacity = L.load; stream(flow, feeds, now / 3000)
 
     for (const m of [heroShell, heroStripe, heroGlass]) { m.opacity = 1 - 0.85 * L.cells; m.depthWrite = L.cells < 0.05 }
+    fadeGroup(livery, 1 - L.cells)
     pack.visible = L.cells > 0.01
     cells.forEach((_, i) => cellMesh.setColorAt(i, cellColor.lerpColors(amber, C.A, clamp01(charge + 0.12 * Math.sin(now / 900 + i)))))
     cellMesh.instanceColor.needsUpdate = true
@@ -621,7 +677,7 @@ function software(scene, C, env) {
   const floor = instances(unit, std(0xffffff, 0.55), planks); floor.castShadow = false; scene.add(floor)
   planks.forEach((_, i) => floor.setColorAt(i, new THREE.Color().setHSL(0.075 + 0.012 * rnd(i), 0.38, 0.6 + 0.08 * rnd(i + 5))))
   rbox(std(0x8e9b92, 1), [-5, 0.02, -2.7], [3.6, 0.012, 2.8], 0.006)
-  block(std(0xeeebe3, 0.95), [-3, 0, -6.3], [17, 3.4, 0.3])
+  block(worn(std(0xeeebe3, 0.95), [5, 1]), [-3, 0, -6.3], [17, 3.4, 0.3])
   block(std(0xf7f5ef, 0.6), [-3, 0, -6.14], [17, 0.09, 0.02])
   block(daylight, [-9.6, 0.85, -6.145], [2.7, 2.1, 0.01])
   for (const x of [-10.95, -9.6, -8.25]) block(frame, [x, 0.85, -6.13], [0.05, 2.1, 0.04])
@@ -893,7 +949,7 @@ function consultancy(scene, C, env) {
   const cloudGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3))
   survey.add(new THREE.Points(cloudGeo, keep(new THREE.PointsMaterial({ color: C.A, size: 2.5, sizeAttenuation: false }), 0.9)))
   survey.add(dimension([-12, 0.05, -0.2], [4.2, 0.05, -0.2], [0, 0, 0.3], mat(C.A)))
-  tag(survey, '16.2 m', [-3.9, 0.5, -0.2], 1.8, accent)
+  sign(survey, '16.2 m', [-3.9, 0.012, 0.25], { w: 1.6, floor: true, ink: accent })
 
   // the plan, taped onto the floor as it is drawn: the robot route and a charging zone
   const arch = new THREE.Group(); scene.add(arch)
@@ -902,7 +958,7 @@ function consultancy(scene, C, env) {
   const zone = tape(K, arch, [[-2.5, 3], [1.5, 3], [1.5, 5.5], [-2.5, 5.5]], planMat, { closed: true, dash: 0.3, gap: 0.2 })
   const zoneFill = block(keep(new THREE.MeshBasicMaterial({ color: C.A, depthWrite: false }), 0.15), [-0.5, 0.003, 4.25], [4, 0.005, 2.5], arch)
   zoneFill.castShadow = false
-  tag(arch, 'AMR ROUTE', [-9, 0.8, 1.5], 5, accent); tag(arch, 'CHARGING', [-0.5, 0.8, 4.25], 4.5, accent)
+  sign(arch, 'AMR ROUTE', [-9, 0.012, 0.8], { w: 3.2, floor: true, ink: accent }); sign(arch, 'CHARGING', [-0.5, 0.012, 4.25], { w: 2.6, floor: true, ink: accent })
   const routeCount = route.count, zoneCount = zone.count
 
   // the trial: three candidates on test lanes, and the business case on a board
@@ -914,13 +970,17 @@ function consultancy(scene, C, env) {
   const AMBER = new THREE.Color(0xe2b23a), GREY = new THREE.Color(0x8a8f8c), beacon = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: 0xe2b23a }))
   const shells = [M.shell, std(0xdbe3ec, 0.4, 0, 0.6), std(0xeee5cc, 0.4, 0, 0.6)]
   const loops = LANES.map(x => path([[x - 0.45, 0.003, 4.5], [x - 0.45, 0.003, -6], [x + 0.45, 0.003, -6], [x + 0.45, 0.003, 4.5]], true))
+  const post = keep(std(0x9aa09d, 0.4, 0.6), 1)
   const bots = LANES.map((x, i) => {
     const g = amr(scene, { load: i === 0, shell: shells[i], beacon: beacon[i] })
     if (i === 1) { block(shells[1], [0, 0.47, -0.08], [0.6, 0.85, 0.6], g); part(G.tote, M.tote, [0, 1.48, -0.08], g) }
-    g.userData = { t: i * 0.2, tag: tag(trial, `${'ABC'[i]} · ${RATE[i]} PICKS/H`, [x, 2.2, 0], 4, accent) }
+    // a board at the head of each test lane, turned to the viewing side like the easel
+    const ry = Math.atan2(4 - x, 13 - 5.4)
+    sign(trial, `${'ABC'[i]} · ${RATE[i]} PICKS/H`, [x, 1.5, 5.4], { w: 1.8, ry, plate: '#f1f0ea' })
+    block(post, [x - 0.04 * Math.sin(ry), 0, 5.4 - 0.04 * Math.cos(ry)], [0.05, 1.3, 0.05], trial)
+    g.userData = { t: i * 0.2 }
     return g
   })
-  const pick = tag(scene, 'RECOMMENDED', [0, 2.8, 0], 4.5, accent)
   for (const x of [-0.9, 0.9]) block(M.metal, [7.8 + x * 0.9, 0, 4.2 + x * 0.4], [0.05, 1.2, 0.05])   // the easel, turned to the camera
   const easel = display(K, scene, [2.4, 1.5], [7.8, 1.85, 4.2], -0.41, 1024)
   const PAYBACK = [24, 19, 31]
@@ -938,7 +998,6 @@ function consultancy(scene, C, env) {
     bots.forEach((g, i) => {
       g.userData.t += dt * SPEED[i]
       ride(g, loops[i], g.userData.t)
-      g.userData.tag.position.set(g.position.x, 2.2, g.position.z)
       beacon[i].color.lerpColors(AMBER, i === 1 ? C.A : GREY, L.decide)
     })
     // the chosen one leaves its lane and joins the taped route
@@ -946,7 +1005,6 @@ function consultancy(scene, C, env) {
     trialPos.copy(w.position)
     w.position.set(lerp(trialPos.x, r.x, b), 0, lerp(trialPos.z, r.z, b)); w.rotation.y = turnTo(w.rotation.y, r.heading, b)
     if (b > 0) w.userData.t -= dt * SPEED[1] * b   // stop the lane loop while it drives off
-    pick.position.set(w.position.x, 2.8, w.position.z); fadeGroup(pick, L.decide)
 
     easel.show(now, L.trial, (ctx, W, H) => {
       ctx.fillStyle = '#f7f6f1'; ctx.fillRect(0, 0, W, H)
@@ -977,22 +1035,30 @@ export function mountFacility(host, script = 'home') {
   const C = { A: token('--accent'), BG: token('--bg') }
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))   // full-screen at 2x was the main frame cost
-  renderer.setClearColor(C.BG)
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = EXPOSURE
+  // the clear and the fog are tone mapped with everything else, so they are fed the colour AgX turns into the page background
+  const back = new THREE.Color(...unAgx(C.BG.toArray(), EXPOSURE))
+  renderer.setClearColor(back)
   const canvas = renderer.domElement
   canvas.setAttribute('aria-hidden', 'true')
   host.prepend(canvas)
 
   const scene = new THREE.Scene()
-  scene.fog = new THREE.Fog(C.BG, 34, 90)
+  scene.fog = new THREE.Fog(back, 34, 90)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
   const update = WORLDS[script](scene, C, { renderer })
+
+  // half-float so the HDR fog survives until OutputPass; multisampled, since composer targets skip the canvas's antialias
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
+  const ao = new GTAOPass(scene, camera, 1, 1, undefined, { radius: 0.6, distanceExponent: 2, thickness: 1, scale: 1.2, samples: 12 })
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(ao); composer.addPass(new OutputPass())
 
   // framing: the scene sits right of the text on wide screens, above it on narrow ones
   let wide = true
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight
     if (!w || !h) return
-    renderer.setSize(w, h, false)
+    renderer.setSize(w, h, false); composer.setSize(w, h)
     camera.aspect = w / h; wide = w > 900
     if (wide) camera.setViewOffset(w * 1.4, h, 0, 0, w, h)
     else camera.setViewOffset(w, h * 1.2, 0, h * 0.2, w, h)
@@ -1008,10 +1074,12 @@ export function mountFacility(host, script = 'home') {
     const st = storyAt(script, k)
     pos.set(...st.pos); look.set(...st.look)
     if (!wide) pos.sub(look).multiplyScalar(1.8).add(look)   // narrow screens need more distance
-    const dist = pos.distanceTo(look); scene.fog.near = Math.max(dist * 0.8, 9); scene.fog.far = Math.max(dist * 2.4, 32)   // fog follows the shot, never closing in on close-ups
+    // fog follows the shot, never closing in on close-ups; it starts past the subject because
+    // its HDR colour (see back) whitens a surface far faster than its linear fraction suggests
+    const dist = pos.distanceTo(look); scene.fog.near = Math.max(dist * 1.2, 12); scene.fog.far = Math.max(dist * 2.6, 36)
     camera.position.copy(pos); camera.lookAt(look)
     update(st.layers, now, dt, k)
-    renderer.render(scene, camera)
+    composer.render(dt)
     raf = requestAnimationFrame(frame)
   }
 
@@ -1028,7 +1096,7 @@ export function mountFacility(host, script = 'home') {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose() })
       scene.environment?.dispose()
-      renderer.dispose(); canvas.remove()
+      ao.dispose(); composer.dispose(); renderer.dispose(); canvas.remove()
     },
   }
 }
