@@ -30,11 +30,11 @@ export const SCRIPTS = {
     { shot: [[1.6, 4.4, -3.4], [-0.4, 0.4, 0]], on: 'charge cells' },                  // the pack, cell by cell
     { shot: [[10, 16, 20], [11, 0, -3]], on: 'load depart' },                         // the morning departures
   ],
-  'software-digital': [   // one question, "is bay 4 ready?", through the systems
-    { shot: [[-2.2, 3, 3.2], [-5, 1.4, -2.8]], on: 'links' },                       // what already runs, cabled to a hub
-    { shot: [[1.2, 1.7, -1.8], [-0.65, 1.3, -5]], on: 'links cloud' },              // the backend answers it
-    { shot: [[4.5, 1.9, 0.2], [4.5, 1.3, -5.4]], on: 'links cloud apps' },          // the answer on every screen
-    { shot: [[7, 4.6, 3.6], [1.6, 1, -4.6]], on: 'links cloud apps harden' },        // caged, mirrored, backed up
+  'software-digital': [   // one product, through the studio
+    { shot: [[-4.6, 1.4, -1.55], [-5, 1.1, -3.45]], on: 'code' },                   // written on a dev desk
+    { shot: [[-4.4, 2.2, -1.3], [-5, 2.65, -6.1]], on: 'code model' },                   // a model trains on site data
+    { shot: [[-1.24, 1.15, -2.45], [-1.19, 0.86, -3.35]], on: 'code model mobile' }, // the same app on phone and tablet
+    { shot: [[0.6, 2.3, -0.6], [2.4, 1.6, -6.1]], on: 'code model mobile' },        // the whiteboard: what it joins
   ],
   'engineering-consultancy': [   // a site measured, planned, trialled, decided
     { shot: [[2.5, 2.6, 5], [-4, 1.2, -1.5]], on: 'survey' },                       // the scan
@@ -169,7 +169,7 @@ function stage(scene, C, { renderer } = {}) {
     const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o
   }
   const block = (m, p, [sx, sy, sz], parent) => { const o = part(unit, m, p, parent); o.scale.set(sx, sy, sz); return o }
-  return { scene, C, M, std, unit, part, block }
+  return { scene, C, M, std, unit, part, block, aniso: renderer?.capabilities.getMaxAnisotropy() ?? 1 }
 }
 
 // the robots: one shared shape, a light strip at the front (+z)
@@ -222,7 +222,7 @@ function racking(K, { rows, x0, bays, empty = () => false }) {
 function display(K, parent, [w, h], p, ry = 0, px = 1280) {
   const W = px, H = Math.round((px * h) / w), cv = paper(W, H), ctx = cv?.getContext('2d')
   const tex = cv ? new THREE.CanvasTexture(cv) : null
-  if (tex) tex.colorSpace = THREE.SRGBColorSpace
+  if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso }   // screens are seen at an angle; keep their text crisp
   const screen = new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, toneMapped: false })
   const g = new THREE.Group(); g.position.set(...p); g.rotation.y = ry; parent.add(g)
   const pad = Math.min(w, h) * 0.06
@@ -583,115 +583,282 @@ function energy(scene, C, env) {
   }
 }
 
-// Software & Digital: one question, "is bay 4 ready?", travels from the old
-// ERP through a new hub to every screen; then the hub is caged and mirrored.
+// Software & Digital: one product, followed through the studio. Code is
+// written on a dev desk, a demand model trains on the site's own history, the
+// app runs on test phones and tablets, and the whiteboard shows what it joins.
+const CODE = [
+  "import { model } from './forecast'",
+  "import { erp } from './erp'",
+  '',
+  'export async function nextPicks(zone) {',
+  '  const demand = await model.forecast(zone)',
+  '  const stock = await erp.stock(zone)',
+  '',
+  '  return demand',
+  '    .filter(d => stock[d.sku] > 0)',
+  '    .sort((a, b) => b.due - a.due)',
+  '    .slice(0, 12)',
+  '}',
+]
+const FILES = [['src', 0], ['api', 1], ['picks.ts', 2, true], ['forecast.ts', 2], ['erp.ts', 2], ['app', 1], ['Planner.tsx', 2], ['tests', 0], ['picks.test.ts', 1]]
+const PICKS = [['B-03-2', 'SKU 40117', 24, 'in 20 min'], ['B-04-1', 'SKU 31002', 12, 'in 35 min'], ['B-02-3', 'SKU 18845', 8, 'in 50 min'], ['B-03-1', 'SKU 22810', 6, 'in 1 h']]
+// the whiteboard: what we build on top, the contract in the middle, what already runs below
+const BOXES = [['Web app', 0.2, 0.2], ['Mobile app', 0.5, 0.2], ['Demand model', 0.8, 0.2], ['API contract', 0.5, 0.5], ['ERP', 0.2, 0.8], ['WMS', 0.5, 0.8], ['Chargers', 0.8, 0.8]]
+const KEYWORD = /^(import|from|export|async|function|const|await|return)$/
 function software(scene, C, env) {
-  const K = stage(scene, C, env), { M, std, unit, part, block } = K, accent = '#' + C.A.getHexString()
-  const tile = std(0xe4e6e1, 0.75), beige = std(0xd9d2bf, 0.8), rackMat = std(0x1f2422, 0.45, 0.4)
-  block(tile, [0, 0, -1], [16, 0.02, 10.3])
-  const seams = []
-  for (let x = -8; x <= 8; x += 0.6) seams.push([x, 0.021, -1, 0.012, 0.002, 10.3])
-  for (let z = -6.1; z <= 4.1; z += 0.6) seams.push([0, 0.021, z, 16, 0.002, 0.012])
-  scene.add(instances(unit, std(0xb9bdb7, 0.8), seams))
-  block(M.wall, [0, 0, -6.3], [16.3, 3.2, 0.3]); block(M.wall, [-8.15, 0, -1], [0.3, 3.2, 10.6])
+  const K = stage(scene, C, env), { M, std, unit, part, block } = K, accentInk = '#' + C.A.getHexString()
+  const sun = scene.children.find(o => o.isDirectionalLight)   // one room, not a site: a tighter frustum gives sharper shadows
+  Object.assign(sun.shadow.camera, { left: -16, right: 12, top: 12, bottom: -12 }); sun.shadow.camera.updateProjectionMatrix()
+  const rbox = (m, [x, y, z], [sx, sy, sz], r, parent) => part(new RoundedBoxGeometry(sx, sy, sz, 2, Math.min(r, sx / 2, sy / 2, sz / 2) * 0.98), m, [x, y + sy / 2, z], parent)
+  const oak = std(0xc49a6c, 0.55), desk = std(0xeee8dc, 0.4), frame = std(0x2a2f2d, 0.35, 0.6), silver = std(0xc9ccc8, 0.3, 0.7)
+  const fabric = std(0x34433f, 0.95), pot = std(0xf1eee6, 0.45), daylight = new THREE.MeshBasicMaterial({ color: 0xe3ece8 })
+  const leaf = [0x3b6648, 0x4c7a52, 0x2f5a3c].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true }))
+  const warm = new THREE.MeshBasicMaterial({ color: 0xfff1d6 })
 
-  // what already runs: the ERP server, a WMS terminal, the charger controller
-  const links = new THREE.Group(); scene.add(links)
-  block(beige, [-6.6, 0, -4.6], [0.55, 1.2, 0.75]); block(M.glow, [-6.45, 0.95, -4.22], [0.12, 0.03, 0.01])
-  block(M.bench, [-6.5, 0, -1.5], [1.2, 0.75, 0.7]); part(new THREE.BoxGeometry(0.5, 0.42, 0.42), beige, [-6.5, 0.98, -1.65])
-  const wms = display(K, scene, [0.4, 0.3], [-6.5, 0.98, -1.42], 0, 256)
-  block(M.shell, [-7.88, 0.9, 1.5], [0.24, 0.8, 0.6]); block(M.glow, [-7.75, 1.5, 1.5], [0.01, 0.04, 0.3])
-  tag(links, 'ERP', [-6.6, 1.75, -4.6], 2, accent); tag(links, 'WMS', [-6.5, 1.6, -1.6], 2, accent); tag(links, 'CHARGERS', [-7.6, 2.05, 1.5], 3, accent)
+  // the room: oak plank floor, a rug, the back wall with a window and skirting
+  const planks = []
+  for (let z = -6.1, r = 0; z < 2.5; z += 0.2, r++) for (let x = -11.8 - (r % 3) * 0.6; x < 5.6; x += 1.8) planks.push([x + 0.9, 0, z + 0.1, 1.79, 0.02, 0.195])
+  const floor = instances(unit, std(0xffffff, 0.55), planks); floor.castShadow = false; scene.add(floor)
+  planks.forEach((_, i) => floor.setColorAt(i, new THREE.Color().setHSL(0.075 + 0.012 * rnd(i), 0.38, 0.6 + 0.08 * rnd(i + 5))))
+  rbox(std(0x8e9b92, 1), [-5, 0.02, -2.7], [3.6, 0.012, 2.8], 0.006)
+  block(std(0xeeebe3, 0.95), [-3, 0, -6.3], [17, 3.4, 0.3])
+  block(std(0xf7f5ef, 0.6), [-3, 0, -6.14], [17, 0.09, 0.02])
+  block(daylight, [-9.6, 0.85, -6.145], [2.7, 2.1, 0.01])
+  for (const x of [-10.95, -9.6, -8.25]) block(frame, [x, 0.85, -6.13], [0.05, 2.1, 0.04])
+  for (const y of [0.83, 1.9, 2.93]) block(frame, [-9.6, y, -6.13], [2.75, 0.05, 0.04])
 
-  // the hub: three cabinets, their status lights, and cable trays overhead
-  const CAB = [-1.3, -0.65, 0]
-  for (const x of CAB) block(rackMat, [x, 0, -5.3], [0.6, 2, 1])
-  const leds = []
-  CAB.forEach(x => { for (let r = 0; r < 12; r++) for (const dx of [-0.15, 0.1]) leds.push([x + dx, 0.3 + r * 0.13, -4.79, 0.06, 0.02, 0.01]) })
-  const ledMesh = instances(unit, new THREE.MeshBasicMaterial({ color: 0xffffff }), leds); ledMesh.castShadow = false; scene.add(ledMesh)
-  const cloud = new THREE.Group(); scene.add(cloud)
-  ;['API', 'DATA', 'EVENTS'].forEach((s, i) => tag(cloud, s, [CAB[i], 2.35, -4.8], 1.6, accent))
-  block(M.metal, [-1.5, 2.5, -4.6], [13, 0.05, 0.4]); block(M.metal, [-6.6, 2.5, -1.5], [0.4, 0.05, 6.6])
-  const cablePaths = [
-    [[-6.6, 1.2, -4.6], [-6.6, 2.56, -4.6], [-1.3, 2.56, -4.6], [-1.3, 2.02, -5]],
-    [[-6.5, 1.2, -1.8], [-6.5, 2.56, -1.8], [-6.55, 2.56, -4.55], [-0.65, 2.56, -4.55], [-0.65, 2.02, -5]],
-    [[-7.76, 1.3, 1.5], [-6.65, 2.56, 1.5], [-6.65, 2.56, -4.65], [0, 2.56, -4.65], [0, 2.02, -5]],
-    [[0.05, 2.02, -5.3], [0.05, 2.56, -4.6], [4.5, 2.56, -4.6], [4.5, 2.56, -5.9], [4.5, 2.32, -6]],
-  ]
-  const cableMats = [0x3f7fd9, 0xe2b23a, 0x8a8f8c, 0x2a302e].map(c => std(c, 0.5))
-  cablePaths.forEach((p, i) => part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(v3), false, 'catmullrom', 0.05), 64, 0.025, 6), cableMats[i]))
-  const traffic = dots(12, C.A, 4); traffic.material.color.set(0x7fd1c5); links.add(traffic)
-  const trafficPaths = cablePaths.map(p => path(p))
-
-  // the screens the answer lands on: a wall display, a laptop, a phone
-  block(M.bench, [4.5, 0, -3.6], [1.6, 0.75, 0.8])
-  part(new THREE.BoxGeometry(0.4, 0.02, 0.28), M.dark, [4.3, 0.76, -3.5])
-  const tv = display(K, scene, [2.4, 1.35], [4.5, 1.6, -6.12]), laptop = display(K, scene, [0.38, 0.24], [4.3, 0.9, -3.63], 0, 512)
-  const phone = display(K, scene, [0.08, 0.16], [4.95, 0.85, -3.45], -0.3, 128)
-  block(M.dark, [4.95, 0.75, -3.5], [0.1, 0.03, 0.06])
-
-  // hardening: a cage drops over the hub, and a standby set mirrors it
-  const harden = new THREE.Group(); scene.add(harden)
-  const cage = new THREE.Group(); harden.add(cage)
-  const bars = []
-  for (let x = -1.7; x <= 0.4; x += 0.1) bars.push([x, 0, -4.6, 0.02, 2.3, 0.02])
-  for (let z = -5.9; z <= -4.6; z += 0.1) for (const x of [-1.72, 0.42]) bars.push([x, 0, z, 0.02, 2.3, 0.02])
-  for (const y of [0.05, 1.15, 2.28]) bars.push([-0.65, y, -4.6, 2.14, 0.03, 0.03])
-  const cageMat = keep(std(0x3a403e, 0.5, 0.6), 1)
-  cage.add(instances(unit, cageMat, bars))
-  const standbyMat = keep(std(0x1f2422, 0.45, 0.4), 1)
-  for (const x of [1.4, 2.05, 2.7]) block(standbyMat, [x, 0, -5.3], [0.6, 2, 1], harden)
-  harden.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 2.02, -5.5], [0.7, 2.4, -5.5], [2.05, 2.02, -5.5]].map(v3)), 24, 0.03, 6), keep(new THREE.MeshBasicMaterial({ color: C.A }), 1)))
-  tag(harden, 'STANDBY', [2.05, 2.35, -4.8], 2.2, accent)
-
-  // the question itself, scrolled along its route: ERP to the API cabinet,
-  // through the hub's three cabinets, then out to the screens
-  const legs = [
-    [-0.2, 0.55, path(cablePaths[0])],
-    [0.9, 1.6, path([[-1.3, 2.02, -5], [-1.3, 1.4, -4.72], [-0.65, 1.4, -4.72], [0, 1.4, -4.72], [0.05, 2.02, -5.3]])],
-    [1.8, 2.35, path(cablePaths[3])],
-  ]
-  const packet = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7fd1c5, toneMapped: false })); scene.add(packet)
-  const halo = new THREE.PointLight(0x7fd1c5, 1.5, 2.5); packet.add(halo)
-
-  const app = (ctx, W, H, ready, title) => {
-    board(ctx, W, H, title)
-    for (let i = 0; i < 6; i++) {
-      const y = H * (0.18 + i * 0.13), mine = i === 3
-      ctx.fillStyle = mine ? '#1d3a34' : INK.tile; ctx.fillRect(W * 0.04, y, W * 0.92, H * 0.11)
-      ctx.font = face(H * 0.05, 600); ctx.fillStyle = INK.text; ctx.fillText(`Bay ${i + 1}`, W * 0.07, y + H * 0.072)
-      const state = mine ? (ready ? 'Ready' : 'Checking…') : ['Ready', 'Loading', 'Ready', '', 'Charging', 'Ready'][i]
-      ctx.fillStyle = mine && ready ? INK.hi : INK.dim; ctx.fillText(state, W * 0.62, y + H * 0.072)
+  // furniture
+  const table = (x, w) => {
+    rbox(desk, [x, 0.71, -3.2], [w, 0.04, 0.85], 0.012)
+    for (const dx of [-w / 2 + 0.08, w / 2 - 0.08]) { block(frame, [dx + x, 0, -3.2], [0.05, 0.71, 0.06]); block(frame, [dx + x, 0, -3.2], [0.06, 0.03, 0.72]) }
+    block(frame, [x, 0.62, -3.5], [w - 0.2, 0.06, 0.03])
+  }
+  table(-5, 2.4); table(-8.2, 1.6); table(-1.2, 1.8)
+  const chair = (x, z, ry) => {
+    const g = new THREE.Group(); g.position.set(x, 0.02, z); g.rotation.y = ry; scene.add(g)
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5, arm = block(frame, [Math.cos(a) * 0.15, 0.05, Math.sin(a) * 0.15], [0.3, 0.035, 0.04], g)
+      arm.rotation.y = -a; part(new THREE.SphereGeometry(0.025, 12, 8), frame, [Math.cos(a) * 0.3, 0.025, Math.sin(a) * 0.3], g)
+    }
+    part(new THREE.CylinderGeometry(0.025, 0.03, 0.36, 12), silver, [0, 0.25, 0], g)
+    rbox(fabric, [0, 0.43, 0], [0.5, 0.08, 0.48], 0.035, g)
+    rbox(fabric, [0, 0.6, 0.26], [0.46, 0.56, 0.06], 0.03, g).rotation.x = -0.1
+    block(frame, [0, 0.43, 0.24], [0.06, 0.25, 0.03], g)
+    for (const s of [-1, 1]) { block(frame, [s * 0.26, 0.5, 0.02], [0.03, 0.17, 0.03], g); rbox(frame, [s * 0.26, 0.66, 0], [0.06, 0.03, 0.26], 0.012, g) }
+  }
+  chair(-6.05, -2.45, 0.7); chair(-8.0, -2.45, -0.3)
+  const plant = (x, y, z, s) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g)
+    part(new THREE.CylinderGeometry(0.15 * s, 0.11 * s, 0.3 * s, 28), pot, [0, 0.15 * s, 0], g)
+    part(new THREE.CylinderGeometry(0.14 * s, 0.14 * s, 0.01, 28), std(0x3b2c22, 1), [0, 0.29 * s, 0], g)
+    for (let i = 0; i < 12; i++) {   // snake-plant leaves: tall, tapering, leaning out a little
+      const a = i * 2.4 + x, h = (0.45 + 0.4 * rnd(i * 3 + z)) * s, r = 0.07 * s * rnd(i + 11)
+      const blade = part(new THREE.ConeGeometry(0.035 * s, h, 4), leaf[i % 3], [Math.cos(a) * r, 0.29 * s + h / 2, Math.sin(a) * r], g)
+      blade.rotation.set(Math.sin(a) * 0.22, a, Math.cos(a) * 0.22); blade.scale.z = 0.35
     }
   }
-  let blink = 0
-  const ledColor = new THREE.Color()
+  plant(-10.6, 0.02, -5.4, 1.9); plant(4.7, 0.02, -5.5, 1.7); plant(-3.95, 0.57, -5.9, 0.7); plant(-0.65, 2.11, -5.95, 0.6)
+
+  // the credenza under the model screen, the bookshelf behind the device bench
+  rbox(oak, [-5, 0.02, -5.9], [2.6, 0.55, 0.42], 0.012)
+  for (const x of [-5.65, -5, -4.35]) block(frame, [x, 0.08, -5.685], [0.006, 0.43, 0.004])
+  const books = [], bookColors = [0x2f5d8a, 0xdf7a2c, 0xe9e4d6, 0x3d4f4a, 0xb8483a, 0x7fa89a, 0x26302d]
+  const shelfOf = (x0, x1, y, z, gap) => { for (let x = x0, i = Math.floor(x0 * 97 + y * 13); x < x1; i++) { const w = 0.03 + 0.03 * rnd(i), h = 0.22 + 0.12 * rnd(i + 1); if (rnd(i + 2) > gap) books.push([x + w / 2, y, z, w, h, 0.2, i]); x += w + (rnd(i + 3) > 0.9 ? 0.12 : 0.004) } }
+  shelfOf(-6.2, -5.5, 0.57, -5.9, 0)
+  const SX = -1.3, SZ = -5.95
+  for (const dx of [-0.9, 0.9]) block(oak, [SX + dx, 0.02, SZ], [0.04, 2.1, 0.34])
+  for (const y of [0.02, 0.52, 1.02, 1.52, 2.08]) block(oak, [SX, y, SZ], [1.84, 0.03, 0.34])
+  for (const y of [0.05, 0.55, 1.05, 1.55]) shelfOf(SX - 0.85, SX + 0.85, y, SZ, 0.06)
+  const bookMesh = instances(unit, std(0xffffff, 0.8), books)
+  books.forEach((b, i) => bookMesh.setColorAt(i, new THREE.Color(bookColors[Math.floor(rnd(b[6] + 9) * bookColors.length)])))
+  scene.add(bookMesh)
+
+  // linear pendants over each desk, with a warm light under the main one
+  for (const [x, w] of [[-5, 1.7], [-8.2, 1.1], [-1.2, 1.3]]) {
+    rbox(frame, [x, 2.72, -3.15], [w, 0.045, 0.09], 0.015); block(warm, [x, 2.716, -3.15], [w - 0.06, 0.004, 0.06])
+    for (const dx of [-w / 2 + 0.1, w / 2 - 0.1]) part(new THREE.CylinderGeometry(0.003, 0.003, 0.7, 4), frame, [x + dx, 3.12, -3.15])
+  }
+  const lamp = new THREE.PointLight(0xffe4bd, 3, 6, 1.6); lamp.position.set(-5, 2.6, -3.15); scene.add(lamp)
+
+  // the dev desk: two monitors on stands, keyboard, mouse, mug, notebook
+  const monitor = (x, ry) => {
+    rbox(frame, [x, 0.75, -3.52], [0.26, 0.012, 0.2], 0.006)
+    block(frame, [x, 0.75, -3.55], [0.045, 0.32, 0.02])
+    const d = display(K, scene, [0.68, 0.38], [x, 1.1, -3.46], ry, 1400)
+    part(new RoundedBoxGeometry(0.42, 0.26, 0.05, 2, 0.015), frame, [0, -0.01, -0.045], d.group)
+    return d
+  }
+  const editor = monitor(-5.37, 0.14), preview = monitor(-4.63, -0.14)
+  rbox(std(0x3a403e, 0.5), [-5, 0.75, -2.98], [0.44, 0.016, 0.145], 0.006)
+  const keys = []
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) keys.push([-5.196 + c * 0.028, 0.766, -3.034 + r * 0.027, 0.023, 0.007, 0.022])
+  keys.push([-5.0, 0.766, -2.926, 0.15, 0.007, 0.022])
+  const keyMesh = instances(unit, std(0xdcdfda, 0.6), keys); keyMesh.castShadow = false; scene.add(keyMesh)
+  part(new THREE.SphereGeometry(1, 20, 12), std(0x3a403e, 0.4), [-4.62, 0.762, -2.97]).scale.set(0.032, 0.016, 0.055)
+  part(new THREE.CylinderGeometry(0.04, 0.036, 0.1, 24), pot, [-4.3, 0.8, -3.02])
+  part(new THREE.TorusGeometry(0.025, 0.007, 8, 16, Math.PI), pot, [-4.26, 0.8, -3.02]).rotation.z = -Math.PI / 2
+  rbox(std(0x2f5d8a, 0.8), [-5.75, 0.75, -2.98], [0.18, 0.014, 0.25], 0.004).rotation.y = 0.2
+  part(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 8), frame, [-5.62, 0.768, -2.98]).rotation.set(Math.PI / 2, 0, 0.3)
+  const wall = display(K, scene, [2.8, 1.58], [-5, 2.35, -6.12], 0, 1280)   // where the model trains
+
+  // the test desk: a laptop running the suite
+  rbox(silver, [-8.2, 0.75, -3.15], [0.34, 0.012, 0.24], 0.006)
+  const laptop = display(K, scene, [0.32, 0.2], [-8.2, 0.87, -3.29], 0, 640); laptop.group.rotation.x = -0.18
+  rbox(pot, [-7.7, 0.75, -3.1], [0.08, 0.1, 0.08], 0.01)
+
+  // the device bench: an Android phone and an iPad on stands, the same app on both
+  rbox(frame, [-1.4, 0.75, -3.38], [0.07, 0.012, 0.09], 0.004); block(frame, [-1.4, 0.75, -3.4], [0.02, 0.09, 0.02])
+  rbox(frame, [-1.0, 0.75, -3.38], [0.16, 0.012, 0.1], 0.004); block(frame, [-1.0, 0.75, -3.4], [0.04, 0.07, 0.02])
+  const phone = display(K, scene, [0.075, 0.155], [-1.4, 0.86, -3.35], 0.12, 320); phone.group.rotation.x = -0.25
+  const tablet = display(K, scene, [0.25, 0.17], [-1.0, 0.85, -3.35], -0.12, 900); tablet.group.rotation.x = -0.25
+  part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-1.4, 0.77, -3.37], [-1.3, 0.755, -3.1], [-0.9, 0.755, -3.0], [-0.6, 0.755, -3.4]].map(v3)), 32, 0.003, 6), std(0xf1eee6, 0.6))
+  rbox(std(0x3a403e, 0.5), [-0.55, 0.75, -3.05], [0.16, 0.012, 0.1], 0.004)   // a power bank
+
+  // the whiteboard on its rail, with a marker in the tray
+  block(silver, [2.4, 0.84, -6.08], [3.3, 0.03, 0.08])
+  const whiteboard = display(K, scene, [3.2, 1.6], [2.4, 1.7, -6.12], 0, 1400)
+  part(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 10), std(0x17675f, 0.5), [2.0, 0.88, -6.07]).rotation.z = Math.PI / 2
+  ;[[4.35, 2.2, 0xf2d36b], [4.5, 1.95, 0x9fd8c9], [4.3, 1.7, 0xf2d36b]].forEach(([x, y, c], i) => block(std(c, 0.9), [x, y, -6.14], [0.13, 0.13, 0.004]).rotation.z = 0.05 * (i - 1))
+
+  // the series the model learns: a sales-like rhythm plus noise it should not chase
+  const actual = Array.from({ length: 48 }, (_, i) => 0.5 + 0.22 * Math.sin(i / 3.6) + 0.1 * Math.sin(i / 1.4 + 1) + 0.06 * (rnd(i) - 0.5))
+  const wobble = i => 0.32 * (rnd(i + 50) - 0.5) + 0.14 * Math.sin(i * 0.9)
+  const code = CODE.join('\n')
+  const rr = (ctx, x, y, w, h, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill() }
+  const picks = (ctx, W, H, done, size) => PICKS.forEach(([loc, sku, qty], i) => {   // the app's list, on any screen
+    const y = H * (0.2 + i * 0.19), next = i === done
+    rr(ctx, W * 0.04, y, W * 0.92, H * 0.16, H * 0.02, next ? '#1d3a34' : INK.tile)
+    ctx.font = face(size, 600); ctx.fillStyle = i < done ? INK.dim : INK.text
+    ctx.fillText(W > H ? `${loc}   ${sku}   × ${qty}` : `${loc}  × ${qty}`, W * 0.08, y + H * 0.1)
+    if (W > H) { ctx.fillStyle = i < done ? INK.hi : INK.warn; ctx.fillText(i < done ? 'Done' : next ? 'Next' : '', W * 0.8, y + H * 0.1) }
+  })
+
   return (L, now, dt, k) => {
-    fadeGroup(links, L.links); stream(traffic, trafficPaths, now / 2600)
-    fadeGroup(cloud, L.cloud)
-    if (now - blink > 120) {
-      blink = now
-      leds.forEach((_, i) => ledMesh.setColorAt(i, ledColor.set(rnd(i + Math.floor(now / 120)) < 0.3 + 0.5 * L.cloud ? (i % 5 ? 0x7fd1c5 : 0xffffff) : 0x16201d)))
-      ledMesh.instanceColor.needsUpdate = true
-    }
-    let leg = legs.findLast(([k0]) => k >= k0) ?? legs[0]
-    const u = clamp01((k - leg[0]) / (leg[1] - leg[0]))
-    packet.position.copy(at(leg[2], u * 0.9999)); packet.visible = k > -0.25 && k < 2.4
-    const ready = k > 2.35
-    wms.show(now, 1, (ctx, W, H) => {
-      ctx.fillStyle = '#04120c'; ctx.fillRect(0, 0, W, H); ctx.font = '22px monospace'; ctx.fillStyle = '#5fdc8a'
-      ;['WMS 4.2  SITE 01', '> BAY 04 STATUS', k > 0.2 ? '  LOADED  08:42' : '  …', '> _'].forEach((s, i) => ctx.fillText(s, 14, 40 + i * 44))
+    const p1 = clamp01((k + 0.2) / 1), p2 = clamp01((k - 0.8) / 0.9), p3 = clamp01((k - 2.1) / 0.9), p4 = clamp01((k - 2.9) / 0.6)
+
+    editor.show(now, L.code, (ctx, W, H) => {
+      const u = H / 100, act = W * 0.035, side = W * 0.2, x0 = act + side, bar = u * 7
+      ctx.fillStyle = '#0f1714'; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = '#0a110f'; ctx.fillRect(0, 0, act, H)
+      for (let i = 0; i < 4; i++) rr(ctx, act * 0.28, u * (4 + i * 8), act * 0.44, act * 0.44, 4, i ? '#33423d' : INK.hi)
+      ctx.fillStyle = '#121c19'; ctx.fillRect(act, 0, side, H)
+      ctx.font = face(u * 2.8, 600); ctx.fillStyle = INK.dim; ctx.fillText('EXPLORER', act + W * 0.015, u * 5)
+      FILES.forEach(([n, depth, on], i) => {
+        const y = u * (12 + i * 5.4)
+        if (on) { ctx.fillStyle = '#1f302b'; ctx.fillRect(act, y - u * 3.6, side, u * 5.2) }
+        ctx.font = face(u * 3.1); ctx.fillStyle = on ? INK.text : depth < 2 && !n.includes('.') ? '#c9d6d0' : INK.dim
+        ctx.fillText((n.includes('.') ? '' : '▾ ') + n, act + W * (0.015 + depth * 0.014), y)
+      })
+      ctx.fillStyle = '#0a110f'; ctx.fillRect(x0, 0, W - x0, bar)
+      ;['picks.ts', 'forecast.ts'].forEach((t, i) => {
+        const x = x0 + i * W * 0.11
+        ctx.fillStyle = i ? '#0a110f' : '#0f1714'; ctx.fillRect(x, 0, W * 0.11, bar)
+        if (!i) { ctx.fillStyle = INK.hi; ctx.fillRect(x, 0, W * 0.11, u * 0.5) }
+        ctx.font = face(u * 3.1); ctx.fillStyle = i ? INK.dim : INK.text; ctx.fillText(t, x + W * 0.014, bar * 0.66)
+      })
+      const shown = code.slice(0, Math.floor(code.length * p1)).split('\n'), lh = u * 6.3
+      ctx.font = `${Math.round(u * 3.7)}px Consolas, "Cascadia Mono", monospace`
+      shown.forEach((line, i) => {
+        const y = bar + u * 7 + i * lh
+        ctx.fillStyle = '#4b5d56'; ctx.textAlign = 'right'; ctx.fillText(String(i + 1), x0 + W * 0.035, y); ctx.textAlign = 'left'
+        let x = x0 + W * 0.05, prev = ''
+        for (const t of line.match(/'[^']*'?|\w+|\s+|./g) ?? []) {
+          ctx.fillStyle = KEYWORD.test(t) ? INK.hi : t[0] === "'" ? '#d9b66f' : /^\d/.test(t) ? '#e2a05a' : prev === '.' ? '#9fc3f0' : /^\w/.test(t) ? INK.text : '#7d918a'
+          ctx.fillText(t, x, y); x += ctx.measureText(t).width; if (t.trim()) prev = t
+        }
+        if (i === shown.length - 1 && Math.floor(now / 500) % 2) { ctx.fillStyle = INK.hi; ctx.fillRect(x + 2, y - lh * 0.62, 3, lh * 0.75) }
+      })
+      CODE.forEach((l, i) => { ctx.fillStyle = i < shown.length ? '#2c3b36' : '#18221f'; ctx.fillRect(W * 0.94, bar + u * 2 + i * u * 1.6, Math.min(l.length, 44) * W * 0.0011, u * 0.9) })   // the minimap
+      ctx.fillStyle = accentInk; ctx.fillRect(0, H - u * 4.6, W, u * 4.6)
+      ctx.font = face(u * 2.8); ctx.fillStyle = '#ffffff'; ctx.fillText('⎇ main   ✓ 214 tests   TypeScript', W * 0.012, H - u * 1.4)
     })
-    tv.show(now, L.apps, (ctx, W, H) => L.harden > 0.5
-      ? (board(ctx, W, H, 'PLATFORM HEALTH'), [['Uptime, 90 days', '99.95%'], ['Failover test', 'Passed · 03:10'], ['Last backup', '02:00 · verified'], ['Open criticals', '0']]
-          .forEach(([a, b], i) => kpi(ctx, W * 0.04 + (i % 2) * W * 0.47, H * (0.2 + Math.floor(i / 2) * 0.38), W * 0.45, H * 0.32, a, b, i === 0)))
-      : app(ctx, W, H, ready, 'YARD  ·  BAYS'))
-    laptop.show(now, L.apps, (ctx, W, H) => app(ctx, W, H, ready, 'Bays'))
-    phone.show(now, L.apps, (ctx, W, H) => {
-      ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H); ctx.font = face(W * 0.16, 600); ctx.fillStyle = INK.text; ctx.fillText('Bay 4', W * 0.12, H * 0.42)
-      ctx.fillStyle = ready ? INK.hi : INK.dim; ctx.fillText(ready ? 'Ready' : '…', W * 0.12, H * 0.56)
+    preview.show(now, L.code, (ctx, W, H) => {
+      const u = H / 100, nav = W * 0.17, x0 = nav + W * 0.035
+      ctx.fillStyle = '#f2f3ee'; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = '#14211d'; ctx.fillRect(0, 0, nav, H)
+      rr(ctx, W * 0.025, u * 5, u * 6, u * 6, u * 1.2, INK.hi)
+      ctx.font = face(u * 3.4, 600); ctx.fillStyle = INK.text; ctx.fillText('Yard Ops', W * 0.025 + u * 8, u * 9.6)
+      ;['Planner', 'Stock', 'Pickers', 'Reports'].forEach((s, i) => {
+        const y = u * (24 + i * 8.5)
+        if (!i) rr(ctx, W * 0.012, y - u * 5, nav - W * 0.024, u * 7.5, u, '#24382f')
+        ctx.font = face(u * 3.3, i ? 400 : 600); ctx.fillStyle = i ? INK.dim : INK.text; ctx.fillText(s, W * 0.035, y)
+      })
+      ctx.font = face(u * 5.4, 700); ctx.fillStyle = '#1b2422'; ctx.fillText('Pick planner', x0, u * 11)
+      ctx.font = face(u * 3); ctx.fillStyle = '#6b7772'; ctx.fillText('Zone B  ·  next 8 hours  ·  live', x0, u * 16.5)
+      const cw = (W - x0 - W * 0.035 - W * 0.04) / 3
+      ;[['Open picks', '48'], ['Due within 1 h', '12'], ['Pickers on shift', '6']].forEach(([a, b], i) => {
+        const x = x0 + i * (cw + W * 0.02)
+        rr(ctx, x, u * 21, cw, u * 17, u * 1.5, '#ffffff')
+        ctx.font = face(u * 2.8); ctx.fillStyle = '#6b7772'; ctx.fillText(a, x + u * 2.5, u * 27)
+        ctx.font = face(u * 6, 700); ctx.fillStyle = i === 1 ? accentInk : '#1b2422'; ctx.fillText(b, x + u * 2.5, u * 35)
+      })
+      const tw = W - x0 - W * 0.035
+      rr(ctx, x0, u * 42, tw, u * 52, u * 1.5, '#ffffff')
+      ;['Location', 'Item', 'Qty', 'Due'].forEach((h, i) => { ctx.font = face(u * 2.7, 600); ctx.fillStyle = '#8a958f'; ctx.fillText(h.toUpperCase(), x0 + tw * [0.04, 0.28, 0.58, 0.74][i], u * 48.5) })
+      PICKS.slice(0, Math.floor(p1 * PICKS.length + 0.001)).forEach(([loc, sku, qty, due], i) => {
+        const y = u * (52 + i * 10)
+        ctx.fillStyle = '#e8ebe5'; ctx.fillRect(x0 + tw * 0.03, y, tw * 0.94, 2)
+        ctx.font = face(u * 3.3, 600); ctx.fillStyle = '#1b2422'
+        ctx.fillText(loc, x0 + tw * 0.04, y + u * 6.5); ctx.fillText(sku, x0 + tw * 0.28, y + u * 6.5); ctx.fillText(String(qty), x0 + tw * 0.58, y + u * 6.5)
+        ctx.font = face(u * 3); ctx.fillStyle = i ? '#6b7772' : '#b0602a'; ctx.fillText(due, x0 + tw * 0.74, y + u * 6.5)
+      })
+      if (p1 >= 1) { rr(ctx, W * 0.66, u * 3.5, W * 0.31, u * 8, u * 4, accentInk); ctx.font = face(u * 3, 600); ctx.fillStyle = '#ffffff'; ctx.fillText('✓  Deployed to staging', W * 0.685, u * 8.7) }
     })
-    fadeGroup(harden, L.harden); cage.position.y = 2.6 * (1 - ease(L.harden))
+    laptop.show(now, L.code, (ctx, W, H) => {
+      const u = H / 100
+      ctx.fillStyle = '#07110d'; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = '#16211d'; ctx.fillRect(0, 0, W, u * 9)
+      ;['#e0625a', '#e2b23a', '#5fbf7a'].forEach((c, i) => rr(ctx, W * 0.03 + i * u * 5, u * 2.6, u * 3.6, u * 3.6, u * 1.8, c))
+      ctx.font = `${Math.round(u * 6.2)}px Consolas, monospace`
+      ;[['$ npm test', '#c9d6d0'], ['  ✓ ranks picks by due time', '#5fdc8a'], ['  ✓ skips SKUs with no stock', '#5fdc8a'], ['  ✓ forecast error under 10%', '#5fdc8a'], ['  214 passed · coverage 86%', '#c9d6d0'], ['$ npm run deploy -- staging', '#c9d6d0'], ['  live in 41 s', '#7fd1c5']]
+        .slice(0, 1 + Math.floor(p1 * 6.99)).forEach(([s, c], i) => { ctx.fillStyle = c; ctx.fillText(s, W * 0.04, u * (19 + i * 11)) })
+    })
+
+    wall.show(now, L.model, (ctx, W, H) => {
+      board(ctx, W, H, 'DEMAND MODEL  ·  ZONE B')
+      kpi(ctx, 48, 110, 400, 150, 'Trained on', '14 months')
+      kpi(ctx, 48, 290, 400, 150, 'Forecast error', `${Math.round(31 - 24 * p2)}%`, true)
+      kpi(ctx, 48, 470, 400, 150, 'Horizon', 'Next 8 hours')
+      const x0 = 500, x1 = W - 40, y0 = 110, y1 = H - 60, X = i => x0 + ((x1 - x0) * i) / 47, Y = v => y1 - (y1 - y0) * v
+      ctx.fillStyle = INK.tile; ctx.fillRect(x0 - 20, y0 - 20, x1 - x0 + 40, y1 - y0 + 40)
+      ctx.strokeStyle = '#3a4a45'; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(X(36), y0); ctx.lineTo(X(36), y1); ctx.stroke(); ctx.setLineDash([])
+      ctx.font = face(24); ctx.fillStyle = INK.dim; ctx.fillText('now', X(36) + 10, y0 + 24)
+      ctx.lineWidth = 4; ctx.strokeStyle = '#6d7f78'; ctx.beginPath(); actual.slice(0, 37).forEach((v, i) => ctx.lineTo(X(i), Y(v))); ctx.stroke()
+      ctx.lineWidth = 5; ctx.strokeStyle = INK.hi; ctx.beginPath(); actual.forEach((v, i) => ctx.lineTo(X(i), Y(v + (1 - p2) * wobble(i)))); ctx.stroke()
+      ctx.font = face(26, 600); ctx.fillStyle = INK.hi; ctx.fillText('forecast', X(39), Y(actual[40]) - 30)
+    })
+
+    const done = Math.min(PICKS.length, Math.floor(p3 * 4.4))
+    tablet.show(now, L.mobile, (ctx, W, H) => {
+      ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H)
+      ctx.font = face(H * 0.07, 600); ctx.fillStyle = INK.text; ctx.fillText('Picks · Zone B', W * 0.05, H * 0.12)
+      ctx.font = face(H * 0.045); ctx.fillStyle = INK.dim; ctx.fillText(`${done} of ${PICKS.length} done · synced`, W * 0.62, H * 0.12)
+      picks(ctx, W, H, done, H * 0.065)
+    })
+    phone.show(now, L.mobile, (ctx, W, H) => {
+      ctx.fillStyle = INK.bg; ctx.fillRect(0, 0, W, H)
+      ctx.font = face(W * 0.1, 600); ctx.fillStyle = INK.text; ctx.fillText('Picks', W * 0.08, H * 0.12)
+      picks(ctx, W, H, done, W * 0.09)
+    })
+
+    // marker on the whiteboard: boxes first, then the lines that join them
+    whiteboard.show(now, 1, (ctx, W, H) => {
+      ctx.fillStyle = '#f7f7f3'; ctx.fillRect(0, 0, W, H)
+      const n = p4 * (BOXES.length + 6), bw = W * 0.24, bh = H * 0.15
+      ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.textAlign = 'center'
+      BOXES.forEach(([s, x, y], i) => {
+        if (n <= i) return
+        ctx.strokeStyle = i === 3 ? accentInk : '#2a302e'; ctx.strokeRect(W * x - bw / 2, H * y - bh / 2, bw, bh)
+        ctx.font = face(H * 0.055, 600); ctx.fillStyle = ctx.strokeStyle; ctx.fillText(s, W * x, H * y + H * 0.02)
+      })
+      ;[0, 1, 2, 4, 5, 6].forEach((b, j) => {
+        if (n <= BOXES.length + j) return
+        const [, x, y] = BOXES[b], down = y < 0.5
+        ctx.strokeStyle = accentInk; ctx.beginPath()
+        ctx.moveTo(W * x, H * (down ? y + 0.075 : y - 0.075)); ctx.lineTo(W * 0.5, H * (down ? 0.425 : 0.575)); ctx.stroke()
+      })
+      ctx.textAlign = 'left'
+    })
   }
 }
 
