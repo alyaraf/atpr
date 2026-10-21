@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import Section, { LIVE_3D, Capabilities, Matrix } from '../components/Section.jsx'
 import { WAREHOUSE_INTELLIGENCE } from '../services.js'
-import FacilityStory from '../components/FacilityStory.jsx'
 import './ServicePages.css'
 
 /* ---------- data ---------- */
@@ -14,9 +13,6 @@ const MODULES = [
   ['Alerts & Anomalies', 'Rule-based and threshold alerts routed to the right operator instantly.'],
   ['API Hub', 'REST, SDK, MQTT, and WebSocket endpoints over one schema.'],
 ]
-const STORY = ['Robot Fleet Monitoring', 'Task Management', 'Inventory Visibility', 'Analytics Engine']
-// what the 3D story shows in each chapter: one pallet, from the dock door into its slot
-const BEATS = ['Three vendors’ robots, one floor.', 'A pallet arrives. The free robot takes it.', 'It racks the pallet, and the slot reports stocked.', 'A week of moves shows where the floor queues.']
 const ROLES = {
   exec: { label: 'Executive', title: 'Executive view · demonstration', desc: 'Global KPIs · portfolio-wide health · sample data',
     kpis: [['Network Throughput', '94.2', '%', 'up', '+1.4%'], ['Cost / Order', '$1.18', '', 'up', '-6%'], ['Fleet ROI', '2.4', 'x', 'up', '+0.3'], ['SLA Adherence', '98.7', '%', 'up', '+0.9%']],
@@ -227,10 +223,6 @@ function WarehouseIntelligence() {
 
 export default function AmrFleet() {
   return (<div className="service-page service-robotics">
-    <FacilityStory script="robotics-logistics" kicker="One floor, every fleet" chapters={STORY.map((t, i) => {
-      const [title, text] = MODULES.find(([m]) => m === t)
-      return { label: title, title: BEATS[i], text }
-    })} />
     <Hero />
     <Problem /><Consoles /><Architecture /><Modules />
     <div className="wrap workflow-detail"><details className="service-disclosure"><summary>Follow an order through all seven integration steps</summary><Workflow /></details></div>
