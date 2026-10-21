@@ -1,0 +1,187 @@
+/* Homepage composition: opening statement, working drawing, service index,
+   company essay, then two shorter sections. Service-page styles stay scoped. */
+.home-page .hub-hero{grid-template-columns:1.55fr 1fr;align-items:end;gap:64px;padding:var(--space-loud) 0 var(--space-mid)}
+.home-page .hub-hero h1{font-size:clamp(48px,5.8vw,76px);line-height:1.05;letter-spacing:-.045em;margin:0;max-width:15ch;text-wrap:initial}
+.home-page .hub-intro{padding-bottom:4px}
+.home-page .hub-hero .lead{font-size:17px;line-height:1.7}
+.home-page .hero-cta{gap:16px;margin-top:24px}
+.home-page .hero-cta .btn{font-size:14px;padding:16px 16px}
+.engineering-study{background:#121820;border-top:2px solid var(--accent);margin-bottom:72px}
+.study-heading{display:flex;justify-content:space-between;gap:24px;padding:16px 24px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.study-heading b{color:var(--ink);font-weight:600;margin-right:16px}
+.study-example{white-space:nowrap}
+.study-body{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.study-drawing{min-width:0;align-self:center;padding:24px 24px 24px}
+.study-switch{display:flex;gap:24px;padding-left:16px;flex-wrap:wrap}
+.study-switch button{font:14px/1.5 var(--sans);border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-2);padding:0 0 8px;cursor:pointer}
+.study-switch button span{font:11px var(--mono);margin-right:8px;color:var(--ink-3)}
+.study-switch button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.study-switch button:hover{color:var(--accent);border-color:var(--line-2)}
+.floor-drawing{display:block;width:100%;height:auto;margin:24px 0 16px}
+.drawing-label{font:10px var(--mono);letter-spacing:.6px}
+.drawing-key{display:flex;justify-content:space-between;gap:16px;padding:0 16px;font-size:11px;color:var(--ink-3)}
+.drawing-key span{display:flex;align-items:center;gap:8px}
+.drawing-key i{width:20px;height:2px;background:var(--accent)}
+.study-trace{padding:32px 32px 24px;border-left:1px solid var(--line);background:#121820}
+.study-kicker{font-size:12px;color:var(--ink-2)}
+.study-trace h2{font-size:32px;letter-spacing:-.03em;line-height:1.15;margin:16px 0 24px}
+.trace-stages{list-style:none;position:relative;margin-left:4px;border-left:1px solid #333D4A}
+.trace-stages li{position:relative;padding:0 0 16px 16px}
+.trace-stages li::before{content:'';position:absolute;width:7px;height:7px;left:-4px;top:6px;border:1px solid var(--accent);background:#121820}
+.trace-stages li:last-child{padding-bottom:0}
+.trace-stages span{display:block;font-size:11px;color:var(--ink-3);margin-bottom:4px}
+.trace-stages strong{display:block;font-size:15px;font-weight:600}
+.trace-stages .trace-core::before{background:var(--accent)}
+.trace-stages code{display:block;font:11px/1.5 var(--mono);color:var(--accent);margin-top:4px;overflow-wrap:anywhere}
+.study-trace p{font-size:13px;line-height:1.65;color:var(--ink-2);margin:24px 0 16px;min-height:6.6em}
+.study-trace>a{font-size:13px;color:var(--accent);display:flex;justify-content:space-between;border-top:1px solid #333D4A;padding-top:16px}
+.study-trace>a:hover{text-decoration:underline;text-underline-offset:4px}
+.engineering-study figcaption{padding:16px 24px;font-size:12px;border-top:1px solid var(--line);color:var(--ink-3)}
+.home-page #pillars{border-top:0;padding-top:0;padding-bottom:var(--space-tight)}
+.home-page #pillars .sec-head{grid-template-columns:1fr 1fr;gap:96px;margin-bottom:40px}
+.home-page #pillars .sec-head h2{font-size:42px;max-width:15ch}
+.home-page .hub-card{grid-template-columns:1.15fr 1.1fr .8fr auto;gap:24px;padding:32px 0;align-items:start}
+.home-page .hub-card h3{font-size:25px;line-height:1.18}
+.home-page .hub-card .category{font-size:12px;margin-bottom:8px}
+.home-page .hub-card p{font-size:15px}
+.home-page .hub-details{grid-column:auto;grid-row:auto;display:flex}
+.home-page .hub-details .k{font-size:12px;color:var(--ink-3)}
+.home-page .hub-details .v{font-size:14px}
+.home-page .hub-card .hub-go{grid-column:auto;grid-row:auto;padding-top:32px}
+.home-page #about{--ink:#FFFFFF;--ink-2:#A7B2BF;--ink-3:#A7B2BF;--accent:#2B9CFF;background:#121820;color:var(--ink);max-width:none;padding-top:var(--space-loud);padding-bottom:var(--space-loud)}
+.home-page #about .section-body{max-width:1184px;margin:auto;grid-template-columns:.9fr 1.15fr;gap:112px}
+.home-page #about .sec-head h2{font-size:52px;line-height:1.08;letter-spacing:-.04em;margin-bottom:32px}
+.home-page #about .sec-head p{font-size:17px;max-width:36ch}
+.home-page #about .narrative{padding-top:40px}
+.home-page #about .narrative h3{font-size:26px;margin-bottom:24px}
+.home-page #about .narrative p{font-size:15px;line-height:1.85}
+.home-page #purpose{padding-top:var(--space-loud);padding-bottom:var(--space-mid)}
+.home-page #purpose .sec-head{max-width:none;display:flex;align-items:baseline;justify-content:space-between;gap:32px;margin-bottom:40px}
+.home-page #purpose .sec-head h2{font-size:24px;white-space:nowrap;letter-spacing:-.025em;line-height:1.2}
+.home-page #purpose .sec-head p{font-size:14px}
+/* The page's only centred block. Everything else on the site is a left-aligned
+   column stack, so changing the axis here is what stops the scroll reading as one
+   texture - and it leaves the statement nothing to be short of on either side. */
+.home-page .purpose{border-top:2px solid var(--accent);padding-top:72px;text-align:center}
+.home-page .purpose .sub{font-size:13px;color:var(--ink-3)}
+.home-page .purpose h3{font-size:clamp(32px,4.6vw,56px);line-height:1.1;letter-spacing:-.04em;font-weight:700;max-width:26ch;margin:16px auto 80px}
+.home-page .purpose-next{font-size:clamp(20px,2.3vw,27px);line-height:1.32;letter-spacing:-.02em;font-family:var(--display);font-weight:600;color:var(--ink-2);max-width:32ch;margin:16px auto 0}
+/* three across, so the mission's three points sit on one rule and the vision's on the next */
+.home-page .purpose-points{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;list-style:none;margin-top:80px;text-align:left}
+.home-page .purpose-points li{font-size:13.5px;line-height:1.55;color:var(--ink-2);border-top:1px solid var(--line);padding:16px 0 24px}
+.home-page #approach{padding-top:8px;padding-bottom:var(--space-tight)}
+.home-page #approach .sec-head{border-top:1px solid var(--line-2);padding-top:40px}
+.home-page .ladder{display:grid;grid-template-columns:1fr 1fr;gap:32px 72px;border:0}
+.home-page .rung{display:grid;gap:8px;padding:0 0 24px;border-bottom:1px solid var(--line)}
+.home-page .rung h3{font-size:22px}
+.home-page .rung p{font-size:15px}
+.home-page .sec-cta{border-top:0;margin-top:8px}
+@media(min-width:1281px){.home-page #about{padding-left:max(48px,calc((100vw - 1184px)/2));padding-right:max(48px,calc((100vw - 1184px)/2))}}
+@media(max-width:1100px){
+  .home-page .hub-hero{gap:40px;grid-template-columns:1.3fr 1fr}
+  .home-page .hub-hero h1{font-size:60px}
+  .home-page .hero-cta{gap:8px}
+  .home-page .hero-cta .btn{padding:8px}
+  .study-body{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .study-trace{padding:24px 24px}
+  .study-switch{gap:16px;padding-left:0}
+  .study-switch button{font-size:12px}
+  .study-heading b{display:block}
+  .home-page #pillars .sec-head{gap:48px}
+  .home-page .hub-card{grid-template-columns:1fr 1fr auto;gap:24px}
+  .home-page .hub-details{grid-column:2;grid-row:2;flex-direction:row;gap:24px}
+  .home-page .hub-card .hub-go{grid-column:3;grid-row:1}
+  .home-page #about .section-body{gap:64px}
+}
+@media(max-width:760px){
+  .home-page .hub-hero{grid-template-columns:1fr;gap:32px}
+  .home-page .hub-hero h1{font-size:56px;max-width:16ch}
+  .home-page .hub-hero .lead{max-width:56ch}
+  .study-body{grid-template-columns:1fr}
+  .study-heading{padding:16px 16px;display:block}
+  .study-heading b{display:inline}
+  .study-example{display:block;margin-top:4px;font-size:11px}
+  .study-drawing{padding:24px 16px 16px}
+  .study-switch{gap:24px;padding-left:8px}
+  .study-trace{border-left:0;border-top:1px solid var(--line);padding:24px}
+  .study-trace h2{font-size:28px}
+  .study-trace p{min-height:0;margin-top:24px}
+  .trace-stages{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:16px;margin:0;border-left:0}
+  .trace-stages li{padding:8px 0 0;border-top:1px solid #333D4A}
+  .trace-stages li::before{left:0;top:-4px}
+  .trace-stages strong{font-size:13px}
+  .trace-stages code{font-size:10px}
+  .engineering-study{margin-bottom:48px}
+  .engineering-study figcaption{padding:16px 16px}
+  .home-page #pillars .sec-head{grid-template-columns:1fr;gap:8px}
+  .home-page #pillars .sec-head h2{font-size:34px;max-width:20ch}
+  .home-page #about .section-body{grid-template-columns:1fr;gap:32px}
+  .home-page #about .sec-head h2{font-size:44px;max-width:15ch}
+  .home-page #about .sec-head p{max-width:56ch}
+  .home-page #about .narrative{padding-top:0}
+  .home-page #purpose .sec-head{display:block}
+  .home-page .purpose h3{font-size:28px;margin-bottom:40px;max-width:none}
+  .home-page .purpose-next{max-width:none}
+  .home-page .purpose-points{grid-template-columns:1fr;margin-top:32px}
+  .home-page .ladder{gap:24px}
+}
+@media(max-width:640px){
+  .home-page .hub-hero h1{font-size:clamp(39px,10.5vw,56px)}
+  .home-page .hub-card{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:24px 0}
+  .home-page .hub-title{grid-column:1;grid-row:1}
+  .home-page .hub-card h3{font-size:23px}
+  .home-page .hub-card p{grid-column:1/-1}
+  .home-page .hub-details{grid-column:1/-1;grid-row:auto;flex-wrap:wrap;gap:16px 24px}
+  .home-page .hub-card .hub-go{grid-column:2;grid-row:1;padding-top:24px;font-size:12px}
+  .home-page .hub-go svg{width:14px}
+  .home-page .ladder{grid-template-columns:1fr}
+  .study-switch{gap:16px}
+  .study-switch button{font-size:12px}
+  .study-switch button span{display:none}
+  .drawing-key{padding:0 8px;font-size:10px;gap:8px}
+  .drawing-key span:last-child{max-width:15ch;text-align:right}
+  .floor-drawing{margin-top:16px;margin-bottom:8px}
+  .drawing-label{font-size:15px;letter-spacing:0}
+  .study-trace{padding:24px 16px}
+  .trace-stages{display:block;border-left:1px solid #333D4A;margin-left:4px}
+  .trace-stages li{padding:0 0 16px 16px;border-top:0}
+  .trace-stages li::before{left:-4px;top:6px}
+  .trace-stages strong{font-size:14px}
+  .trace-stages code{font-size:11px}
+  .study-heading b{display:block}
+}
+
+/* Scroll story: four full-screen chapters scroll over one pinned 3D scene */
+.story{position:relative;padding:0;--k:-.5}
+.story-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.story-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.story-kicker,.story-progress{position:absolute;z-index:2;left:max(48px,calc(50% - 592px));right:max(48px,calc(50% - 592px))}
+.story-kicker{top:108px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.story-progress{bottom:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none}
+.story-progress li{position:relative}
+.story-progress button{font:inherit;font-size:13px;color:var(--ink-3);background:none;border:0;cursor:pointer;padding:0 0 12px;display:flex;gap:8px;text-align:left;transition:color .2s}
+.story-progress li.on button,.story-progress button:hover{color:var(--ink)}
+.story-progress span{font-family:var(--mono);color:var(--accent)}
+.story-progress i{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line-2)}
+.story-progress i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(clamp(0,calc(var(--k) - var(--i)),1))}
+.story-steps{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh}
+.story-step{height:100vh;height:100svh;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 48px;pointer-events:none}
+.story-card{pointer-events:auto;max-width:440px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--accent);padding:32px}
+.story-card h2{font-size:clamp(28px,3.4vw,40px);margin:8px 0 16px}
+.story-card p{color:var(--ink-2);font-size:16px;margin-bottom:24px}
+.story-card .story-num{font-family:var(--mono);font-size:13px;color:var(--accent);margin:0}
+@media(max-width:900px){
+  .story-kicker,.story-progress{left:16px;right:16px}
+  .story-kicker{top:92px}
+  .story-progress{bottom:20px}
+  .story-progress button{font-size:0;padding-bottom:10px}
+  .story-progress span{font-size:12px}
+  .story-step{align-items:flex-end;padding:0 16px 72px}
+  .story-card{max-width:none;padding:24px}
+  .story-card h2{font-size:26px}
+  .story-card p{font-size:15px;margin-bottom:16px}
+}
+/* reduced motion: the chapters as plain cards, no scene */
+.story.flat{padding:var(--space-tight) 0}
+.story.flat .story-steps{margin-top:0;display:grid;gap:16px}
+.story.flat .story-step{height:auto}

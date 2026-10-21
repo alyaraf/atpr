@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
+  <title>Autonoma Solutions · Where Software Meets the Physical World</title>
+  <meta name="description" content="Autonoma Solutions engineers connect digital and physical systems: robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
+
+  <!-- SVG-capable browsers take favicon.svg; everything else falls back to the .ico,
+       whose 16/32/48 frames are each drawn separately rather than downscaled. -->
+
+  <!-- the one display face; body text stays on the system stack, so nothing blocks on this -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" />
+
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Layout rewrites title, description, canonical and robots per route: the SPA
+       serves five pages from this one file, and crawlers should see five. -->
+  <link rel="canonical" href="https://autonomasolutions.uk/" />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#090C10" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Autonoma Solutions · Where Software Meets the Physical World" />
+  <meta property="og:description" content="Four engineering practices under one delivery model: robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
+  <meta property="og:url" content="https://autonomasolutions.uk/" />
+  <meta property="og:image" content="https://autonomasolutions.uk/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Registered identity as filed at Companies House: the same name, office and
+       address the footer prints, in a form search engines can read. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Autonoma Solutions",
+    "legalName": "Autonoma Solutions Ltd",
+    "url": "https://autonomasolutions.uk/",
+    "logo": "https://autonomasolutions.uk/icon-512.png",
+    "email": "contact@autonomasolutions.uk",
+    "identifier": "17416230",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "124 City Road",
+      "addressLocality": "London",
+      "postalCode": "EC1V 2NX",
+      "addressCountry": "GB"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

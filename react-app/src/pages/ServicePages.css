@@ -1,0 +1,351 @@
+/* Shared typography, with a composition for each service's actual subject. */
+/* Full-width examples follow the page's content width, excluding the scrollbar. */
+.service-page{container-type:inline-size}
+.service-page .bleed{width:min(100cqw,1520px);margin-inline:calc(50% - min(50cqw,760px))}
+/* Every section used to sit on one number, so nothing on the page was emphasised.
+   Three roles now, off the shared scale in index.css: reference blocks are the
+   default and tighten, tinted bands take the middle step because their own edges
+   already do the separating, and the closing argument gets the room. */
+.service-page section.wrap{padding-top:var(--space-tight);padding-bottom:var(--space-tight)}
+.service-page section.wrap:is(#consoles,#warehouse-intelligence,#difference){padding-top:var(--space-mid);padding-bottom:var(--space-mid)}
+.service-page section.wrap#about{padding-top:var(--space-loud);padding-bottom:var(--space-loud)}
+/* the worked example runs on from the hero, so it keeps its short top and is set
+   off underneath instead */
+.service-page section.wrap:is(#problem,#blueprint,#assessment){padding-bottom:var(--space-mid)}
+.service-hero{display:grid;padding:var(--space-loud) 0 var(--space-mid);gap:64px;align-items:center}
+.service-hero.with-example{grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr)}
+.service-intro{min-width:0}
+.service-intro h1{font-size:clamp(44px,5vw,68px);line-height:1.05;letter-spacing:-.045em;max-width:13ch;margin-bottom:32px}
+.service-intro .lead{font-size:17px;line-height:1.75;color:var(--ink-2);max-width:53ch}
+.service-page .hero-cta{gap:16px;margin-top:32px}
+.service-page .hero-cta .btn{font-size:14px;padding:16px 16px}
+.service-page .sec-head h2{font-size:38px;line-height:1.13;letter-spacing:-.035em}
+.service-page .sec-head p{font-size:16px;line-height:1.75}
+.service-page #capabilities .section-body,.service-page #modules .section-body{display:grid;grid-template-columns:.65fr 1.35fr;gap:80px;border-top:1px solid var(--line-2);padding-top:40px}
+.service-page .capabilities{gap:0 40px}
+.service-page .capabilities h3{font-size:21px}
+.service-page .capabilities p{font-size:15px;line-height:1.75}
+.service-page #about{background:none;border-top:1px solid var(--line)}
+.service-page #about .section-body{gap:88px;grid-template-columns:.9fr 1.2fr}
+.service-page #about .sec-head h2{font-size:36px;max-width:18ch}
+.service-page #about .narrative p{font-size:16px;line-height:1.8}
+.service-page .service-disclosure{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);margin-top:32px}
+.service-disclosure summary{cursor:pointer;font-size:15px;font-weight:600;padding:24px 4px;color:var(--accent)}
+.service-disclosure summary:hover{text-decoration:underline;text-underline-offset:4px}
+.service-disclosure[open]>summary{border-bottom:1px solid var(--line)}
+.example-label{font:11px/1.5 var(--mono);letter-spacing:.035em;color:var(--ink-3)}
+.example-tag{font-size:11px;white-space:nowrap;color:var(--ink-3)}
+.study-footnote{font-size:12px;color:var(--ink-3);margin-top:24px}
+
+/* Software: a usable task interface first, its connections underneath. */
+.workbench{min-width:0;border:1px solid #333D4A;background:#090C10;box-shadow:12px 12px 0 #1E2630;margin:0}
+.workbench-bar{display:flex;align-items:center;gap:16px;padding:16px 16px;background:#121820;color:#FFFFFF;font-size:12px}
+.workbench-bar>span:last-child{margin-left:auto;color:#A7B2BF;font-size:11px}
+.workbench-mark{font-size:24px;line-height:1;font-weight:600}
+.workbench-title{display:flex;align-items:start;justify-content:space-between;gap:16px;padding:24px 24px 24px}
+.workbench-title h2{font-size:25px;letter-spacing:-.03em;margin-top:8px;line-height:1.2}
+.workbench-jobs{padding:0 16px 16px}
+.workbench-jobs button{display:grid;width:100%;grid-template-columns:62px 1fr auto 10px;gap:16px;align-items:center;text-align:left;font:12px/1.5 var(--sans);padding:16px 8px;cursor:pointer;background:none;border:0;border-top:1px solid #252D38;color:var(--ink)}
+.workbench-jobs button.selected{background:#1E2630;box-shadow:inset 3px 0 var(--accent)}
+.workbench-jobs button:hover{background:#121820}
+.workbench-jobs strong{font-size:13px;font-weight:600}
+.job-ref{font:10px var(--mono);color:var(--ink-3)}
+.job-state{font-size:10px;color:var(--ink-2)}
+.job-state.state-0{color:var(--accent)}
+.job-state.state-2{color:var(--amber)}
+.workbench-detail{margin:0 24px 24px;padding-top:24px;border-top:1px solid var(--line-2)}
+.job-detail-heading{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.job-detail-heading h3{font-size:18px;line-height:1.3;margin-top:4px}
+.job-detail-heading>span{font-size:11px;color:var(--ink-2);text-align:right;max-width:12ch}
+.job-timeline{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:24px 0 16px}
+.job-timeline li{position:relative;padding-top:16px;border-top:1px solid var(--line-2);font-size:10px;color:var(--ink-3);padding-right:8px}
+.job-timeline li i{position:absolute;width:7px;height:7px;border-radius:50%;background:#333D4A;top:-4px;left:0}
+.job-timeline li.reached{border-color:var(--accent);color:var(--accent)}
+.job-timeline li.reached i{background:var(--accent)}
+.workbench-detail p{font-size:12px;line-height:1.7;min-height:3.4em;color:var(--ink-2)}
+.job-source{display:block;font-size:10px;color:var(--ink-3);margin-top:16px}
+.workbench figcaption{font-size:11px;line-height:1.6;color:var(--ink-3);border-top:1px solid var(--line);padding:16px 24px;background:#121820}
+.service-software-digital #blueprint{padding-top:48px}
+.service-software-digital #blueprint .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;max-width:none;margin-bottom:40px}
+.service-software-digital .bp-flow{gap:32px}
+.service-software-digital .bp-hub{padding:24px 16px;background:#1E2630;border:0;border-top:2px solid var(--accent)}
+.service-software-digital .bp-node{border-width:0 0 1px;padding:16px 8px;background:none}
+.service-software-digital .bp-node.on{background:#1E2630}
+.service-software-digital .bp-desc{font-size:13px;line-height:1.6}
+.service-software-digital .bp-meta,.service-software-digital .bp-stage p{font-size:12px}
+.service-software-digital .bp-stage{padding-left:16px}
+.service-software-digital .bp-stage::before{left:0;width:4px;height:4px;border-radius:0}
+.service-software-digital .bp-stage:not(:last-child)::after{left:1px}
+.service-software-digital .bp-chip{padding:4px 0}
+.service-software-digital .bp-chip b{font-size:12px}
+.service-software-digital .bp-name{font-size:15px}
+.service-software-digital #delivery{--ink:#FFFFFF;--ink-2:#A7B2BF;--ink-3:#A7B2BF;--accent:#2B9CFF;--line:#252D38;--line-2:#333D4A;background:#121820;color:var(--ink);max-width:none}
+.service-software-digital #delivery .section-body{max-width:1184px;margin:auto}
+.service-software-digital #delivery .sec-head{display:block;max-width:650px}
+.service-software-digital #delivery .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:48px}
+.service-software-digital #delivery .step{display:block;padding-top:16px}
+.service-software-digital #delivery .step .n{margin-bottom:24px;font-size:13px}
+.service-software-digital #delivery .step .body{display:block}
+.service-software-digital #delivery .step h3{font-size:23px;margin-bottom:16px}
+.service-software-digital #delivery .step p{font-size:15px}
+
+/* Consultancy: an editorial opening and a readable decision note. */
+.service-engineering-consultancy .service-hero{grid-template-columns:1.05fr 1fr;gap:112px;align-items:start;padding-top:88px}
+.service-engineering-consultancy .service-intro{padding-top:32px}
+.service-engineering-consultancy .service-intro h1{font-size:70px;max-width:12ch}
+.decision-brief{margin:0;background:#090C10;border:1px solid #333D4A;padding:24px 32px 16px;box-shadow:10px 10px 0 #1E2630;min-width:0}
+.brief-top{display:flex;justify-content:space-between;gap:16px;font-size:10px;border-bottom:2px solid var(--accent);padding-bottom:16px;color:var(--ink-3)}
+.brief-title{padding:24px 0}
+.brief-title>span{font:10px var(--mono);color:var(--accent)}
+.brief-title h2{font-size:30px;line-height:1.15;margin:16px 0 16px;letter-spacing:-.03em}
+.brief-title p{font-size:12px;line-height:1.7;color:var(--ink-2)}
+.brief-row{display:grid;grid-template-columns:90px 1fr;gap:16px;border-top:1px solid var(--line);padding:16px 0}
+.brief-row>span{font-size:11px;color:var(--ink-3)}
+.brief-row p{font-size:12px;line-height:1.7}
+.brief-callout{background:#121820;padding:16px;margin:8px 0 16px;border-left:2px solid var(--accent)}
+.brief-callout>span{display:block;font-size:10px;color:var(--accent);margin-bottom:8px}
+.brief-callout strong{font-size:16px;line-height:1.4;display:block}
+.brief-callout p{font-size:12px;line-height:1.6;color:var(--ink-2);margin-top:8px}
+.decision-brief figcaption{font-size:10px;line-height:1.6;color:var(--ink-3)}
+.service-engineering-consultancy #assessment{padding-top:40px}
+.service-engineering-consultancy #assessment .sec-head{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0 80px}
+.service-engineering-consultancy .va-stamp{font-size:11px;border-top:1px solid var(--line-2);padding-top:16px}
+.service-engineering-consultancy .va-grid{grid-template-columns:1fr 1.4fr;gap:80px;padding:24px 0 0;border-bottom:0}
+.service-engineering-consultancy .va-controls{background:#121820;padding:24px 24px}
+.service-engineering-consultancy .va-crit{padding:16px 0;border-bottom-style:solid}
+.service-engineering-consultancy .va-cname{font-size:14px}
+.service-engineering-consultancy .va-clevel,.service-engineering-consultancy .va-cscale{font-size:11px}
+.service-engineering-consultancy .va-pnote{font-size:13px;line-height:1.6;margin-bottom:16px}
+.service-engineering-consultancy .va-results>.va-phead .va-flag{display:none}
+.service-engineering-consultancy .va-row{padding:24px 0}
+.service-engineering-consultancy .va-row.lead{background:#1E2630;padding:24px;margin:16px -24px 0}
+.service-engineering-consultancy .va-score{font-size:30px;font-family:var(--sans)}
+.service-engineering-consultancy .va-profile,.service-engineering-consultancy .va-caption{font-size:14px;line-height:1.7}
+.service-engineering-consultancy #capabilities .section-body{grid-template-columns:1fr 1.3fr;gap:80px}
+.service-engineering-consultancy #capabilities .capabilities{grid-template-columns:1fr}
+.service-engineering-consultancy #capabilities .capabilities li{padding-top:24px;padding-bottom:24px}
+.service-engineering-consultancy #delivery .section-body{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;border-top:2px solid var(--accent);padding-top:40px}
+.service-engineering-consultancy #delivery .sec-head{display:block}
+.service-engineering-consultancy #delivery .step .body{display:block}
+.service-engineering-consultancy #delivery .step h3{margin-bottom:8px;font-size:24px}
+.service-engineering-consultancy #delivery .step:first-child{border:0;padding-top:0}
+
+/* Energy: the site limit sits alongside a cutaway of the estate. */
+.service-mobility-energy .service-hero{display:block;padding-bottom:48px}
+.service-mobility-energy .service-intro{display:grid;grid-template-columns:1.25fr 1fr;gap:0 96px;align-items:end}
+.service-mobility-energy .service-intro .service-overline{grid-column:1/-1}
+.service-mobility-energy .service-intro h1{grid-row:2/4;max-width:14ch;margin-bottom:0;font-size:70px}
+.service-mobility-energy .hero-cta{grid-column:2}
+.energy-study{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);border-top:2px solid var(--accent);border-bottom:1px solid var(--line-2);background:#121820}
+.energy-study .charger-demo{border:0;min-width:0;display:flex;flex-direction:column}
+.energy-study .viewport.wide{aspect-ratio:1.35;flex:1;min-height:340px}
+.energy-study .charger-controls{display:block;padding:24px 24px;border-top:1px solid var(--line)}
+.energy-study .charger-controls .tabs{margin-bottom:16px}
+.energy-study .charger-controls .vp-readout{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-flow:row;gap:16px}
+.energy-study .charger-controls dt{font-size:11px}
+.energy-study .charger-controls dd{font-size:14px;white-space:normal}
+.energy-margin{padding:32px 32px;background:#1E2630;border-left:1px solid var(--line)}
+.energy-margin h2{font-size:40px;letter-spacing:-.035em;line-height:1.13;margin:0 0 24px}
+.energy-margin>p{font-size:14px;line-height:1.75;color:var(--ink-2)}
+.supply-value{display:flex;gap:16px;align-items:center;margin:32px 0 16px}
+.supply-value strong{font:500 76px/1 var(--display);letter-spacing:-.06em;color:var(--accent)}
+.supply-value>span{font-size:11px;line-height:1.5;color:var(--ink-2)}
+.supply-track{height:5px;background:#333D4A;margin-bottom:16px}
+.supply-track i{display:block;height:100%;background:var(--accent)}
+.supply-track.over i{background:var(--rose)}
+.energy-margin .supply-explanation{font-size:12px;min-height:5.25em}
+.energy-notes{margin-top:32px}
+.energy-notes>div{display:grid;grid-template-columns:60px 1fr;gap:16px;border-top:1px solid #333D4A;padding:16px 0;font-size:12px}
+.energy-notes dt{color:var(--ink-3)}
+.energy-notes dd{margin:0}
+.service-mobility-energy #capabilities .section-body{display:block;border:0;padding-top:0}
+.service-mobility-energy #capabilities .sec-head{max-width:540px;margin-bottom:40px}
+.service-mobility-energy #capabilities .capabilities{grid-template-columns:repeat(3,1fr);gap:24px 40px}
+.service-mobility-energy #capabilities .capabilities li{border-top:2px solid #333D4A}
+.service-mobility-energy #delivery .section-body{display:grid;grid-template-columns:1fr 1.2fr;gap:80px}
+.service-mobility-energy #delivery .sec-head{display:block;max-width:400px}
+.service-mobility-energy #delivery .step .body{display:block}
+.service-mobility-energy #delivery .step h3{margin-bottom:8px}
+.service-mobility-energy #difference{background:#1E2630;max-width:none}
+.service-mobility-energy #difference .section-body{max-width:1184px;margin:auto}
+.energy-boundaries{display:grid;grid-template-columns:repeat(3,1fr);gap:64px;margin-top:40px}
+.energy-boundaries article{border-top:1px solid #66717E;padding-top:24px}
+.energy-boundaries h3{font-size:25px;line-height:1.2;margin:0 0 16px}
+.energy-boundaries p{font-size:15px;line-height:1.75;color:var(--ink-2)}
+
+/* Robotics: a task handoff, the operator view, then the underlying system. */
+.service-robotics .hero{grid-template-columns:1fr 1.25fr;gap:72px;padding:var(--space-loud) 0 var(--space-mid);max-width:none}
+.service-robotics .hero h1{font-size:78px;line-height:1.05;letter-spacing:-.045em}
+.service-robotics .hero .lead{font-size:19px;max-width:34ch;line-height:1.7}
+.service-robotics .hero .viewport{aspect-ratio:1.15}
+.service-robotics #problem{padding-top:32px}
+.service-robotics #problem .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;max-width:none}
+.mission-strip{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;background:#1E2630;margin-top:32px}
+.mission-strip li{position:relative;padding:32px 32px;border-right:1px solid #333D4A}
+.mission-strip li:last-child{border:0}
+.mission-strip li:not(:last-child)::after{content:'→';position:absolute;right:-9px;top:31px;color:var(--accent);background:#1E2630;z-index:1}
+.mission-strip li>span{font-size:12px;color:var(--accent)}
+.mission-strip h3{font-size:24px;margin:24px 0 16px}
+.mission-strip p{font-size:15px;line-height:1.7;color:var(--ink-2)}
+.mission-strip code{display:block;font:11px/1.6 var(--mono);color:var(--accent);margin-top:32px}
+.service-robotics #consoles{background:#121820;max-width:none}
+.service-robotics #consoles .section-body{max-width:1184px;margin:auto}
+.service-robotics #consoles .sec-head{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0 80px}
+.service-robotics .tabs-row{margin-top:32px}
+.service-robotics .console .kpis{padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:24px 0 32px}
+.service-robotics .console .kpi .v{font-size:34px}
+.console-detail h3{font-size:20px;margin-bottom:16px}
+.console-table-wrap{overflow-x:auto}
+.console-detail table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.console-detail caption{text-align:left;color:var(--ink-3);font-size:11px;padding-bottom:16px}
+.console-detail th,.console-detail td{padding:16px 16px 16px 0;border-bottom:1px solid var(--line);font-weight:400}
+.console-detail thead th{color:var(--ink-3);font-size:11px}
+.console-detail tbody th{font-weight:600}
+.service-robotics #architecture .section-body{display:block}
+.service-robotics #architecture .sec-head{max-width:680px}
+.service-robotics #architecture .arch{grid-template-columns:repeat(4,1fr);max-width:none;gap:32px;margin-top:40px}
+.service-robotics #architecture .arch .layer{display:block;position:relative;padding:24px 0 0;border:0;border-top:2px solid var(--accent);background:none;transform:none;box-shadow:none}
+.service-robotics #architecture .layer h3{font-size:20px;line-height:1.25;margin-bottom:16px}
+.service-robotics #architecture .layer .lsub{font-size:14px;line-height:1.7}
+.service-robotics #architecture .layer:not(:last-child)::after{content:'→';left:auto;right:-23px;bottom:auto;top:21px;background:none}
+.service-robotics .workflow-detail .service-disclosure{margin-top:0}
+.service-robotics .workflow-detail #workflow{padding:32px 0;max-width:none}
+.service-robotics #warehouse-intelligence{margin-top:72px;background:#1E2630;max-width:none}
+.service-robotics #warehouse-intelligence .section-body{max-width:1184px;margin:auto;display:grid;grid-template-columns:.8fr 1.3fr;gap:0 80px}
+.service-robotics #warehouse-intelligence .service-disclosure{grid-column:1/-1}
+.service-robotics #engage .section-body{display:grid;grid-template-columns:.8fr 1.3fr;gap:80px}
+.service-robotics #engage .step .body{display:block}
+.service-robotics #engage .step h3{font-size:22px;margin-bottom:8px}
+.service-robotics #engage .step p{font-size:15px}
+
+@media(min-width:1281px){.service-page #consoles,.service-page #warehouse-intelligence,.service-page #difference,.service-software-digital #delivery{padding-left:max(48px,calc((100vw - 1184px)/2));padding-right:max(48px,calc((100vw - 1184px)/2))}}
+@media(max-width:1100px){
+  .service-hero.with-example{grid-template-columns:.9fr 1.2fr;gap:40px}
+  .service-intro h1,.service-engineering-consultancy .service-intro h1,.service-mobility-energy .service-intro h1{font-size:56px}
+  .service-page .hero-cta .btn{padding:8px;font-size:13px}
+  .workbench-jobs button{grid-template-columns:52px 1fr 10px;gap:8px}
+  .workbench-jobs .job-state{grid-column:2;grid-row:auto}
+  .workbench-jobs button>span:last-child{grid-column:3;grid-row:1}
+  .workbench-title{padding:24px 16px}
+  .workbench-title h2{font-size:22px}
+  .workbench-title .example-tag{display:none}
+  .service-engineering-consultancy .service-hero{gap:64px}
+  .decision-brief{padding:24px}
+  .energy-study{grid-template-columns:1.5fr 1fr}
+  .energy-margin{padding:24px 24px}
+  .service-mobility-energy .service-intro{gap:0 48px}
+  .service-page #capabilities .section-body,.service-page #modules .section-body,.service-page #about .section-body{gap:40px}
+  .service-engineering-consultancy .va-grid{gap:48px}
+  .service-robotics .hero{gap:40px}
+  .service-robotics .hero h1{font-size:66px}
+  .service-software-digital #delivery .pipe{gap:24px}
+}
+@media(max-width:860px){
+  .service-hero.with-example{grid-template-columns:1fr;gap:40px;padding-top:48px}
+  .service-intro h1{max-width:18ch}
+  .service-intro .lead{max-width:64ch}
+  .service-engineering-consultancy .service-intro{padding-top:0}
+  .service-engineering-consultancy .service-intro h1{max-width:16ch}
+  .decision-brief{max-width:560px;width:100%;margin-left:auto}
+  .workbench{max-width:720px;width:100%}
+  .workbench-jobs button{grid-template-columns:64px 1fr auto 12px}
+  .workbench-jobs .job-state{grid-column:auto;grid-row:auto}
+  .workbench-jobs button>span:last-child{grid-column:auto;grid-row:auto}
+  .service-page #capabilities .section-body,.service-page #modules .section-body,.service-page #about .section-body{grid-template-columns:1fr;gap:24px}
+  .service-page .sec-head h2{font-size:34px}
+  .service-software-digital #blueprint .sec-head,.service-engineering-consultancy #assessment .sec-head,.service-robotics #problem .sec-head,.service-robotics #consoles .sec-head{grid-template-columns:1fr;gap:0}
+  .service-software-digital .bp-flow{gap:0}
+  .service-software-digital .bp-hub{padding:24px}
+  .service-software-digital .bp-node{padding:16px 16px}
+  .service-software-digital .bp-stage p,.service-software-digital .bp-meta,.service-software-digital .bp-desc{font-size:14px}
+  .service-software-digital #delivery .pipe{grid-template-columns:1fr 1fr;gap:32px}
+  .service-engineering-consultancy .va-grid{grid-template-columns:1fr;gap:32px}
+  .service-engineering-consultancy .va-controls{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+  .service-engineering-consultancy .va-phead,.service-engineering-consultancy .va-pnote{grid-column:1/-1}
+  .service-engineering-consultancy .va-row.lead{margin:16px 0 0}
+  .service-engineering-consultancy #delivery .section-body,.service-mobility-energy #delivery .section-body,.service-robotics #engage .section-body{grid-template-columns:1fr;gap:24px}
+  .energy-study{grid-template-columns:1fr}
+  .energy-study .viewport.wide{aspect-ratio:1.5;min-height:0;flex:auto}
+  .energy-study .charger-controls{display:flex;gap:32px;align-items:start}
+  .energy-study .charger-controls .tabs{margin:0}
+  .energy-margin{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .energy-margin h2{grid-column:1;grid-row:1/3}
+  .energy-margin>p{grid-column:1}
+  .energy-margin .supply-value{grid-column:2;grid-row:1;margin:24px 0}
+  .energy-margin .supply-track{grid-column:2;grid-row:2}
+  .energy-margin .supply-explanation{grid-column:2;grid-row:3}
+  .energy-notes{grid-column:1/-1;display:flex;gap:24px;margin-top:24px;flex-wrap:wrap}
+  .energy-notes>div{flex:1;grid-template-columns:1fr;gap:4px}
+  .service-mobility-energy #capabilities .capabilities{grid-template-columns:1fr 1fr}
+  .service-mobility-energy .service-intro{display:block}
+  .service-mobility-energy .service-intro h1{margin-bottom:24px;max-width:17ch}
+  .energy-boundaries{gap:32px}
+  .service-robotics .hero{grid-template-columns:1fr;max-width:none;padding-top:48px;gap:32px}
+  .service-robotics .hero .viewport{aspect-ratio:1.6}
+  .mission-strip li{padding:24px 24px}
+  .mission-strip h3{font-size:21px}
+  .service-robotics #architecture .arch{grid-template-columns:1fr 1fr;gap:32px}
+  .service-robotics #architecture .layer:nth-child(2)::after{display:none}
+  .service-robotics #warehouse-intelligence .section-body{grid-template-columns:1fr;gap:24px}
+}
+@media(max-width:540px){
+  .service-intro h1,.service-engineering-consultancy .service-intro h1,.service-mobility-energy .service-intro h1{font-size:44px;max-width:14ch}
+  .service-intro .lead{font-size:16px}
+  .service-hero{padding-top:40px;padding-bottom:40px}
+  .service-page .sec-head h2{font-size:30px}
+  .service-page #about .sec-head h2{font-size:30px}
+  .service-page .capabilities{grid-template-columns:1fr}
+  .service-page .capabilities li{padding-top:24px;padding-bottom:24px}
+  .service-page .hero-cta{gap:8px}
+  .workbench{box-shadow:6px 6px 0 #1E2630}
+  .workbench-bar{padding:16px;font-size:11px;gap:8px}
+  .workbench-bar>span:last-child{font-size:9px}
+  .workbench-title{padding:24px 16px}
+  .workbench-title h2{font-size:22px}
+  .workbench-jobs{padding:0 8px 16px}
+  .workbench-jobs button{grid-template-columns:48px 1fr 10px;padding:16px 8px;gap:4px 8px}
+  .workbench-jobs .job-state{grid-column:2}
+  .workbench-jobs button>span:last-child{grid-column:3;grid-row:1}
+  .workbench-jobs strong{font-size:12px}
+  .workbench-detail{margin:0 16px 16px}
+  .job-detail-heading{display:block}
+  .job-detail-heading>span{display:block;margin-top:8px;text-align:left;max-width:none}
+  .job-detail-heading h3{font-size:17px}
+  .job-timeline{grid-template-columns:1fr 1fr;gap:24px 0}
+  .workbench figcaption{padding:16px 16px}
+  .service-software-digital #delivery .pipe{grid-template-columns:1fr}
+  .service-software-digital #delivery .step .n{margin-bottom:16px}
+  .decision-brief{padding:24px;box-shadow:6px 6px 0 #1E2630}
+  .brief-top{font-size:9px;gap:8px}
+  .brief-title h2{font-size:27px}
+  .brief-row{grid-template-columns:1fr;gap:8px}
+  .service-engineering-consultancy .va-controls{display:block;padding:24px}
+  .service-engineering-consultancy .va-row.lead{padding:24px}
+  .service-engineering-consultancy .va-vname{font-size:18px}
+  .service-engineering-consultancy .va-score{font-size:26px}
+  .energy-study .viewport.wide{aspect-ratio:1.15}
+  .energy-study .charger-controls{display:block;padding:16px}
+  .energy-study .charger-controls .tabs{margin-bottom:16px}
+  .energy-margin{display:block;padding:24px}
+  .energy-margin h2{font-size:38px}
+  .energy-margin .supply-explanation{min-height:0}
+  .energy-notes{display:block}
+  .energy-notes>div{grid-template-columns:60px 1fr;gap:16px}
+  .service-mobility-energy #capabilities .capabilities,.energy-boundaries{grid-template-columns:1fr}
+  .energy-boundaries h3{margin-top:16px}
+  .service-robotics .hero h1{font-size:clamp(42px,11.5vw,56px)}
+  .service-robotics .hero .viewport{aspect-ratio:1.1}
+  .service-robotics .hero .lead{font-size:18px}
+  .mission-strip{grid-template-columns:1fr}
+  .mission-strip li{padding:24px;border:0;border-bottom:1px solid #333D4A}
+  .mission-strip li:not(:last-child)::after{content:'↓';top:auto;bottom:-13px;right:24px}
+  .mission-strip h3{margin:16px 0 16px}
+  .mission-strip code{margin-top:16px}
+  .service-robotics #architecture .arch{grid-template-columns:1fr}
+  .service-robotics #architecture .layer:not(:last-child)::after{display:block;content:'↓';top:auto;bottom:-31px;left:0;right:auto}
+  .service-robotics .console .kpi .v{font-size:28px}
+  .console-detail table{table-layout:fixed}
+  .console-detail th,.console-detail td{font-size:12px;min-width:0;padding-right:8px;overflow-wrap:anywhere}
+  .console-detail tbody td{min-width:0}
+  .service-robotics .workflow-detail #workflow{padding-left:0;padding-right:0}
+}
