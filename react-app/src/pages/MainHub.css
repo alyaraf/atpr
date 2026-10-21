@@ -159,8 +159,7 @@
 .story:not(.flat):first-child{margin-top:calc(-1 * var(--nav-h))}
 /* soft top and bottom edges, so the scene drifts in and out of the page rather than sliding as a block */
 .story-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--bg),transparent 14%,transparent 86%,var(--bg))}
-.story-kicker,.story-progress{position:absolute;z-index:2;left:max(48px,calc(50% - 592px));right:max(48px,calc(50% - 592px))}
-.story-kicker{top:108px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.story-progress{position:absolute;z-index:2;left:max(48px,calc(50% - 592px));right:max(48px,calc(50% - 592px))}
 .story-progress{bottom:28px;--k:-.5;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none}
 .story-progress li{position:relative}
 .story-progress button{font:inherit;font-size:13px;color:var(--ink-3);background:none;border:0;cursor:pointer;padding:0 0 12px;display:flex;gap:8px;text-align:left;transition:color .2s}
@@ -171,7 +170,7 @@
 .story-steps{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh}
 .story-step{height:100vh;height:100svh;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 48px;pointer-events:none}
 /* no card: the words sit in the scene, on a wash of page colour that only shades the side they are on */
-.story-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 62%,transparent) 26%,transparent 48%)}
+.story-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 28%,transparent 46%)}
 .story-copy{pointer-events:auto;max-width:min(540px,36vw)}
 .story-copy h2{font-size:clamp(32px,3.8vw,56px);line-height:1.04;letter-spacing:-.02em;margin:16px 0 20px;text-wrap:balance}
 .story-copy p{color:var(--ink-2);font-size:17px;max-width:440px;margin-bottom:28px}
@@ -196,8 +195,7 @@
   100%{opacity:0;transform:translateY(-48px)}
 }
 @media(max-width:900px){
-  .story-kicker,.story-progress{left:16px;right:16px}
-  .story-kicker{top:92px}
+  .story-progress{left:16px;right:16px}
   .story-progress{bottom:20px}
   .story-progress button{font-size:0;padding-bottom:10px}
   .story-progress span{font-size:12px}

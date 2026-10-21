@@ -34,7 +34,6 @@ export default function FacilityStory({ script, kicker, chapters }) {
   return (
     <section id="story" ref={root} className={'story' + (LIVE_3D ? '' : ' flat')} aria-label={kicker}>
       {LIVE_3D && <div className="story-stage" ref={stage}>
-        <p className="story-kicker">{kicker}</p>
         <ol className="story-progress" ref={bar} style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
           {chapters.map((c, i) => (
             <li key={c.title} className={i === chapter ? 'on' : ''} style={{ '--i': i }}>
