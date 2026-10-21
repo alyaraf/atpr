@@ -4,7 +4,6 @@ import * as THREE from 'three'
    Everything is drawn as lines, so there are no model files to load.
    k runs from -0.5 (section entering) to n - 0.5 (last chapter centred);
    chapter i is centred at k = i + 0.5. */
-const ACCENT = 0x2B9CFF, DIM = 0x252D38, MID = 0x66717E, BG = 0x090C10
 
 // Each chapter: a camera shot [position, look-at] and the layers drawn in it.
 // Layers: routes (robot paths), power (feeder and gauges), data (links and the
@@ -90,6 +89,9 @@ function dimension(a, b, tick, m) {
 }
 
 export function mountFacility(host, script = 'home') {
+  // colours come from the site's CSS tokens, so the scene follows the theme
+  const token = name => new THREE.Color(getComputedStyle(host).getPropertyValue(name).trim())
+  const ACCENT = token('--accent'), DIM = token('--line'), MID = token('--ink-3'), BG = token('--bg'), INK = token('--ink')
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.setClearColor(BG)
@@ -107,7 +109,7 @@ export function mountFacility(host, script = 'home') {
 
   // 1 · warehouse: racks and a robot fleet on looping routes
   const warehouse = new THREE.Group(); scene.add(warehouse)
-  const rackMat = mat(MID, 0.85)
+  const rackMat = mat(MID, 0.55)
   for (const x of [-14, -10, -6, -2]) for (const z of [-5, -1, 3]) {
     const rack = edges(new THREE.BoxGeometry(3, 2.6, 1.2), rackMat)
     rack.position.set(x, 1.3, z); warehouse.add(rack)
@@ -133,7 +135,7 @@ export function mountFacility(host, script = 'home') {
 
   // 2 · depot: chargers, parked vehicles, battery gauges, a powered feeder
   const depot = new THREE.Group(); scene.add(depot)
-  const kitMat = mat(MID, 0.9), powerMat = mat(ACCENT, 0.15)
+  const kitMat = mat(MID, 0.6), powerMat = mat(ACCENT, 0.15)
   const BAYS = [7, 9.6, 12.2, 14.8]
   const gauges = BAYS.map((x, n) => {
     const post = edges(new THREE.BoxGeometry(0.6, 1.8, 0.5), kitMat); post.position.set(x, 0.9, -3); depot.add(post)
@@ -167,7 +169,7 @@ export function mountFacility(host, script = 'home') {
   linkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sources.length * 6), 3))
   const linkMat = mat(ACCENT, 0)
   scene.add(new THREE.LineSegments(linkGeo, linkMat))
-  const dataDots = dots(sources.length, new THREE.PointsMaterial({ color: 0xffffff, size: 4, sizeAttenuation: false, transparent: true, opacity: 0 }))
+  const dataDots = dots(sources.length, new THREE.PointsMaterial({ color: INK, size: 4, sizeAttenuation: false, transparent: true, opacity: 0 }))
   scene.add(dataDots)
 
   // 4 · consultancy: building envelope and dimensions, the whole site as a drawing

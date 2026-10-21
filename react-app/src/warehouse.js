@@ -116,7 +116,7 @@ function build() {
   const grid = new THREE.GridHelper(span, GRID, 0xbfc7bf, 0xd4d8cf)
   grid.material.opacity = 0.35; grid.material.transparent = true; world.add(grid)
 
-  const laneMat = new THREE.MeshBasicMaterial({ color: 0x2B9CFF, transparent: true, opacity: 0.28 })
+  const laneMat = new THREE.MeshBasicMaterial({ color: 0x17675f, transparent: true, opacity: 0.28 })
   for (const z of CORRIDORS) {
     const lane = new THREE.Mesh(new THREE.PlaneGeometry(span, 0.12), laneMat)
     lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, z); world.add(lane)
@@ -155,7 +155,7 @@ function build() {
 
   const FLEET = ['AMR-A', 'AMR-B', 'AMR-C', 'AMR-D']
   const missions = ['PICKING', 'TRANSIT', 'CHARGING', 'SORTING', 'RETURN']
-  const fleetColors = [0x2B9CFF, 0x2f6285, 0x865613, 0x6d4a72]
+  const fleetColors = [0x17675f, 0x2f6285, 0x865613, 0x6d4a72]
   const robots = []
   // every robot starts parked on a lane, which keeps routeFrom's aisle invariant true
   const spawn = () => routeFrom(

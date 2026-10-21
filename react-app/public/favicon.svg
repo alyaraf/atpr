@@ -4,7 +4,7 @@
        weight and dash run, scaled to sit on a paper tile so the ink still reads
        against a dark tab strip. Keeping one master means the tab icon and the
        header mark can't drift apart in weight again. -->
-  <rect width="32" height="32" rx="6" fill="#FFFFFF"/>
+  <rect width="32" height="32" rx="6" fill="#fbfaf3"/>
   <g transform="translate(16 16) scale(.86) translate(-16 -16)">
     <mask id="knock" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
       <rect width="32" height="32" fill="#fff"/>
@@ -12,10 +12,10 @@
     </mask>
     <g mask="url(#knock)" fill="none" stroke-width="3" stroke-linecap="butt">
       <path d="M16 3 L10 3 A7 7 0 0 0 3 10 L3 22 A7 7 0 0 0 10 29 L22 29 A7 7 0 0 0 29 22 L29 16"
-            stroke="#121820"/>
+            stroke="#252E2B"/>
       <path d="M16 3 L22 3 A7 7 0 0 1 29 10 L29 16"
-            stroke="#121820" stroke-dasharray="3 2.75"/>
+            stroke="#17675F" stroke-dasharray="3 2.75"/>
     </g>
-    <circle cx="26.95" cy="5.05" r="3" fill="#121820"/>
+    <circle cx="26.95" cy="5.05" r="3" fill="#17675F"/>
   </g>
 </svg>

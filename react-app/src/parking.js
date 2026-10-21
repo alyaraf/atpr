@@ -62,7 +62,7 @@ export function cablePath(bayX) {
 }
 
 // the site accent, matching --accent in index.css
-const ACCENT = 0x2B9CFF
+const ACCENT = 0x17675f
 
 function build() {
   const canvas = document.createElement('canvas')
