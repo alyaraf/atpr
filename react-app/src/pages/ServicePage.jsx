@@ -114,6 +114,12 @@ export default function ServicePage() {
   const feature = FEATURE[s.slug] ?? { cta: ['capabilities', 'What we build'] }
 
   return (<div className={'service-page service-' + s.slug}>
+    {/* the story's chapters are capabilities picked by title from services.js, each headed by a beat of the scene */}
+    {feature.story && <FacilityStory script={s.slug} kicker={feature.kicker} chapters={feature.story.map((t, i) => {
+      const [title, text] = capabilities.find(([c]) => c === t)
+      return { label: title, title: feature.beats[i], text }
+    })} />}
+
     <header className="wrap service-opening"><div className={'service-hero' + (feature.opening ? ' with-example' : '')}>
       <div className="service-intro">
         <p className="service-overline">{feature.label}</p>
@@ -128,12 +134,6 @@ export default function ServicePage() {
     </div>
     {feature.hero}
     </header>
-
-    {/* the story's chapters are capabilities picked by title from services.js, each headed by a beat of the scene */}
-    {feature.story && <FacilityStory script={s.slug} kicker={feature.kicker} chapters={feature.story.map((t, i) => {
-      const [title, text] = capabilities.find(([c]) => c === t)
-      return { label: title, title: feature.beats[i], text }
-    })} />}
 
     {feature.section}
 

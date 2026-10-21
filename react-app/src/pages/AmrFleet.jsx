@@ -227,11 +227,11 @@ function WarehouseIntelligence() {
 
 export default function AmrFleet() {
   return (<div className="service-page service-robotics">
-    <Hero />
     <FacilityStory script="robotics-logistics" kicker="One floor, every fleet" chapters={STORY.map((t, i) => {
       const [title, text] = MODULES.find(([m]) => m === t)
       return { label: title, title: BEATS[i], text }
     })} />
+    <Hero />
     <Problem /><Consoles /><Architecture /><Modules />
     <div className="wrap workflow-detail"><details className="service-disclosure"><summary>Follow an order through all seven integration steps</summary><Workflow /></details></div>
     <WarehouseIntelligence />

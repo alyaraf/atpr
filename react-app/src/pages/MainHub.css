@@ -155,6 +155,8 @@
 .story{position:relative;padding:0}
 .story-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .story-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* first on the page: start under the sticky nav, so the pinned stage fills the screen from the first frame */
+.story:not(.flat):first-child{margin-top:calc(-1 * var(--nav-h))}
 /* soft top and bottom edges, so the scene drifts in and out of the page rather than sliding as a block */
 .story-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--bg),transparent 14%,transparent 86%,var(--bg))}
 .story-kicker,.story-progress{position:absolute;z-index:2;left:max(48px,calc(50% - 592px));right:max(48px,calc(50% - 592px))}

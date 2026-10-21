@@ -62,10 +62,10 @@ const STORY = {
 
 export default function MainHub() {
   return (<div className="home-page">
-    <Hero />
-
     <FacilityStory script="home" kicker="One order, four services" chapters={SERVICES.map(s => (
       { label: s.short, title: STORY[s.slug], text: s.blurb, to: '/' + s.slug, cta: 'Explore ' + s.short }))} />
+
+    <Hero />
 
     <Section id="pillars">
       <div className="sec-head">

@@ -727,7 +727,9 @@ footer{padding:40px 0 24px}
 /* Engineering document: light reading surfaces and explicit working surfaces. */
 body{font-size:17px;line-height:1.65;overflow-x:clip}
 .wrap{max-width:1280px;padding-left:48px;padding-right:48px}
-nav .nav-in{height:76px}
+/* --nav-h is the whole bar, border included; a story that opens the page tucks under it */
+:root{--nav-h:77px}
+nav .nav-in{height:calc(var(--nav-h) - 1px)}
 .brand{font-weight:650;letter-spacing:-.025em}
 .brand .mark{width:36px;height:36px}
 footer .brand .mark{width:30px;height:30px}
@@ -885,7 +887,8 @@ footer{padding:48px 0 32px}
   .layer:not(:last-child)::after{left:32px}
 }
 @media(max-width:640px){
-  nav .nav-in{height:68px;gap:8px}
+  :root{--nav-h:69px}
+  nav .nav-in{gap:8px}
   .wrap{padding-left:24px;padding-right:24px}
   .hero h1,.svc-hero h1{font-size:36px}
   .hub-hero h1{font-size:40px}
