@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /* Scroll stories: a solid, lit 3D world per page, driven by a camera script.
    Everything is built from primitives, so there are no model files to load.
@@ -190,6 +191,25 @@ function instances(geo, m, list) {   // list of [x, y, z, sx, sy, sz]
 
 /* ---------- the solid kit every world is built from ---------- */
 
+// baked ambient occlusion: shade where screen-space AO would darken, on the floor around a footprint
+// and up the foot of the block's own sides. GTAO cost an Iris Xe 10+ ms a frame; this costs nothing.
+// Both are built in the block's unit space (base at y = 0, 1 x 1), so they follow its scale and turns.
+const shadeMat = new THREE.MeshBasicMaterial({ color: 0x000000, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })
+const shade = (g, inner, dark) => {   // black, `dark` opaque at the vertices `inner` picks, fading to clear at the rest
+  g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, (_, i) => [0, 0, 0, inner(i) ? dark : 0]).flat(), 4))
+  return new THREE.Mesh(g, shadeMat)
+}
+function rim(sx, sy, sz, r = 0.5, dark = 0.5) {   // on the floor, r metres out from the footprint
+  const g = new THREE.PlaneGeometry(1, 1, 3, 3), p = g.attributes.position
+  const xs = [-0.5 - r / sx, -0.5, 0.5, 0.5 + r / sx], zs = [-0.5 - r / sz, -0.5, 0.5, 0.5 + r / sz]
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) p.setXYZ(j * 4 + i, xs[i], 0.003 / sy, zs[j])   // rows run top to bottom, so -z to +z flat
+  return shade(g, i => i % 4 % 3 && (i >> 2) % 3, dark)   // the four inner vertices: the footprint
+}
+function skirt(sy, h, dark = 0.35) {   // up the four sides, h metres tall; a square open tube just outside the faces
+  const g = new THREE.CylinderGeometry(0.7072, 0.7072, h / sy, 4, 1, true, Math.PI / 4).translate(0, h / sy / 2, 0)
+  return shade(g, i => i >= 5, dark)   // the bottom ring
+}
+
 function stage(scene, C, { renderer } = {}) {
   if (renderer) {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -216,7 +236,11 @@ function stage(scene, C, { renderer } = {}) {
   const part = (geo, m, [x, y, z] = [0, 0, 0], parent = scene) => {
     const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o
   }
-  const block = (m, p, [sx, sy, sz], parent) => { const o = part(unit, m, p, parent); o.scale.set(sx, sy, sz); return o }
+  const block = (m, p, [sx, sy, sz], parent) => {
+    const o = part(unit, m, p, parent); o.scale.set(sx, sy, sz)
+    if (!parent && p[1] === 0) o.add(rim(sx, sy, sz), skirt(sy, Math.min(0.45, sy / 2)))   // stands on the floor
+    return o
+  }
   return { scene, C, M, std, unit, part, block, aniso: renderer?.capabilities.getMaxAnisotropy() ?? 1 }
 }
 
@@ -230,7 +254,7 @@ function robotKit(K) {
     mast: new THREE.CylinderGeometry(0.025, 0.025, 0.55, 8), beacon: new THREE.CylinderGeometry(0.065, 0.065, 0.09, 16),
   }
   const amr = (parent, { load = false, shell = M.shell, beacon = null } = {}) => {
-    const g = new THREE.Group()
+    const g = new THREE.Group(), under = rim(0.97, 1, 1.27, 0.3, 0.6); under.scale.set(0.97, 1, 1.27); g.add(under)
     part(G.body, shell, [0, 0.27, 0], g); part(G.skirt, M.dark, [0, 0.13, 0], g); part(G.strip, M.glow, [0, 0.3, 0.63], g)
     part(G.lidar, M.dark, [0, 0.49, 0.42], g); part(G.plate, M.dark, [0, 0.455, -0.08], g)
     if (load) part(G.tote, M.tote, [0, 0.63, -0.08], g)
@@ -1047,6 +1071,14 @@ export function mountFacility(host, script = 'home') {
   scene.fog = new THREE.Fog(back, 34, 90)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
   const update = WORLDS[script](scene, C, { renderer })
+  // blocks on the floor never move, so all their baked shade can be one mesh: one draw call, not two per block
+  // (the robots' shade sits under a group, not a block, and travels with them)
+  scene.updateMatrixWorld()
+  const baked = []; scene.traverse(o => o.material === shadeMat && o.parent.isMesh && baked.push(o))
+  if (baked.length) {
+    scene.add(new THREE.Mesh(mergeGeometries(baked.map(o => o.geometry.applyMatrix4(o.matrixWorld))), shadeMat))
+    baked.forEach(o => o.removeFromParent())
+  }
 
   // half-float so the HDR fog survives until OutputPass; multisampled, since composer targets skip the canvas's antialias
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
@@ -1079,7 +1111,7 @@ export function mountFacility(host, script = 'home') {
   const pos = new THREE.Vector3(), look = new THREE.Vector3()
   function frame(now) {
     const ms = now - last
-    if (ms > 0 && ms < 100) gap += (ms - gap) * 0.05   // ~20-frame average; longer gaps are tab switches and loads, not render cost
+    if (ms > 0) gap += (Math.min(ms, 100) - gap) * 0.05   // ~20-frame average; clamped so one tab switch or load gap can't trip it alone
     // down after 1 s of dropped frames, back up after 3 s at full rate (a heavy moment passes);
     // a level that has to be left within 5 s of climbing back into it is off limits, so a borderline scene can't flicker
     const next = gap > 20 && now - settled > 1000 ? Math.min(level + 1, SCALES.length - 1)
