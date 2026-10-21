@@ -8,10 +8,14 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
   const n = steps.length
   assert.ok(n >= 2, `${name}: needs two chapters to blend between`)
 
-  // entering: everything faded out, camera on the first shot
+  // entering and leaving: camera pulled back and up from the end shots, still aimed at them
   let s = storyAt(name, -0.5)
   assert.ok(Object.values(s.layers).every(v => v === 0), `${name}: blank on entry`)
-  assert.deepEqual(s.pos, steps[0].shot[0])
+  assert.deepEqual(s.look, steps[0].shot[1])
+  assert.ok(s.pos[1] > steps[0].shot[0][1], `${name}: enters from above`)
+  s = storyAt(name, n + 0.5)
+  assert.deepEqual(s.look, steps[n - 1].shot[1])
+  assert.ok(s.pos[1] > steps[n - 1].shot[0][1], `${name}: leaves upward`)
 
   // each chapter centre holds exactly its own shot and layers
   steps.forEach((step, c) => {
@@ -25,7 +29,7 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
   const C = { A: new THREE.Color('#17675f'), DIM: new THREE.Color('#ddd'), MID: new THREE.Color('#666'), BG: new THREE.Color('#fff'), INK: new THREE.Color('#222') }
   const scene = new THREE.Scene(), update = WORLDS[name](scene, C)
   for (let f = 0; f <= 80; f++) {
-    const { layers } = storyAt(name, -0.5 + (f / 80) * n)
+    const { layers } = storyAt(name, -0.5 + (f / 80) * (n + 1))
     for (const L of steps.flatMap(st => st.on.split(' '))) assert.ok(L in layers, `${name}: layer ${L} reaches the world`)
     update(layers, f * 997, 1 / 60)
   }

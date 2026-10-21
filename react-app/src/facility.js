@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 /* Scroll stories: a blueprint-style 3D world per page, driven by a camera script.
    Everything is drawn as lines, so there are no model files to load.
-   k runs from -0.5 (section entering) to n - 0.5 (last chapter centred);
+   k runs from -0.5 (section entering) to n + 0.5 (section gone);
    chapter i is centred at k = i + 0.5. */
 
 // Each chapter: a camera shot [position, look-at] and the world's layers drawn
@@ -45,20 +45,24 @@ const ease = t => t * t * (3 - 2 * t)
 const lerp = (a, b, t) => a + (b - a) * t
 
 // Pure, so it is testable without WebGL. Each chapter's shot and layers hold
-// through its middle and blend to the next in the margins; the first chapter
-// fades in as the section arrives.
+// through its middle and blend to the next in the margins. The camera never
+// stops at the edges: it glides down into the first shot as the section
+// arrives and rises out of the last as it leaves, so pinning isn't a jolt.
 export function storyAt(script, k) {
   const steps = SCRIPTS[script], n = steps.length
   const u = Math.min(Math.max(k - 0.5, 0), n - 1)
   const i = Math.min(Math.floor(u), n - 2)
-  const t = ease(clamp01((u - i - 0.25) / 0.5)), enter = clamp01(k + 0.5)
+  const t = ease(clamp01((u - i - 0.25) / 0.5)), enter = ease(clamp01(k + 0.5))
+  const pull = ease(clamp01(0.5 - k)) + ease(clamp01(k - n + 0.5))   // 1 at either edge, 0 once pinned
   const a = steps[i], b = steps[i + 1]
   const mix = (x, y) => x.map((v, j) => lerp(v, y[j], t))
   const has = (s, L) => (s.on.split(' ').includes(L) ? 1 : 0)
   const names = [...new Set(steps.flatMap(s => s.on.split(' ')))]
+  const look = mix(a.shot[1], b.shot[1])
+  const pos = mix(a.shot[0], b.shot[0]).map((v, j) => look[j] + (v - look[j]) * (1 + 0.5 * pull) + (j === 1 ? 4 * pull : 0))
   return {
     chapter: Math.min(Math.max(Math.floor(k), 0), n - 1),
-    pos: mix(a.shot[0], b.shot[0]), look: mix(a.shot[1], b.shot[1]),
+    pos, look,
     layers: Object.fromEntries(names.map(L => [L, enter * lerp(has(a, L), has(b, L), t)])),
   }
 }
@@ -460,7 +464,7 @@ export function mountFacility(host, script = 'home') {
   const token = name => new THREE.Color(getComputedStyle(host).getPropertyValue(name).trim())
   const C = { A: token('--accent'), DIM: token('--line'), MID: token('--ink-3'), BG: token('--bg'), INK: token('--ink') }
   const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))   // full-screen at 2x was the main frame cost; lines stay crisp at 1.5
   renderer.setClearColor(C.BG)
   const canvas = renderer.domElement
   canvas.setAttribute('aria-hidden', 'true')
@@ -491,7 +495,7 @@ export function mountFacility(host, script = 'home') {
   const pos = new THREE.Vector3(), look = new THREE.Vector3()
   function frame(now) {
     const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05); last = now   // rAF stamps can predate `last`
-    k += (target - k) * Math.min(1, dt * 6)     // a little inertia behind the scrollbar
+    k += (target - k) * (1 - Math.exp(-dt * 12))   // a touch of inertia, short enough not to trail the scrollbar
     const st = storyAt(script, k)
     pos.set(...st.pos); look.set(...st.look)
     if (!wide) pos.sub(look).multiplyScalar(1.8).add(look)   // narrow screens need more distance

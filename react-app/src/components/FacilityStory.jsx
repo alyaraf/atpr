@@ -8,16 +8,17 @@ import { LIVE_3D } from './Section.jsx'
    chapters: [{ label, title, text, to?, cta? }]. Reduced-motion visitors get
    the cards without the scene. */
 export default function FacilityStory({ script, kicker, chapters }) {
-  const root = useRef(null), stage = useRef(null)
+  const root = useRef(null), stage = useRef(null), bar = useRef(null)
   const [chapter, setChapter] = useState(0)
   const n = chapters.length
 
   useEffect(() => {
     if (!LIVE_3D) return
     let scene = null, alive = true
+    // --k lives on the progress bar only: on the section it restyled every card on every scroll event
     const onScroll = () => {
-      const k = Math.min(Math.max(-root.current.getBoundingClientRect().top / innerHeight + 0.5, -0.5), n - 0.5)
-      root.current.style.setProperty('--k', k)
+      const k = Math.min(Math.max(-root.current.getBoundingClientRect().top / innerHeight + 0.5, -0.5), n + 0.5)
+      bar.current.style.setProperty('--k', k)
       setChapter(Math.min(Math.max(Math.floor(k), 0), n - 1))
       scene?.setProgress(k)
     }
@@ -33,7 +34,7 @@ export default function FacilityStory({ script, kicker, chapters }) {
     <section id="story" ref={root} className={'story' + (LIVE_3D ? '' : ' flat')} aria-label={kicker}>
       {LIVE_3D && <div className="story-stage" ref={stage}>
         <p className="story-kicker">{kicker}</p>
-        <ol className="story-progress" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
+        <ol className="story-progress" ref={bar} style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
           {chapters.map((c, i) => (
             <li key={c.title} className={i === chapter ? 'on' : ''} style={{ '--i': i }}>
               <button type="button" onClick={() => goTo(i)}><span>{num(i)}</span>{c.label}</button>
