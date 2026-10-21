@@ -74,9 +74,9 @@ function ParkingCanvas() {
 
 /* Distinct openings and demonstrations; shared delivery content stays in services.js. */
 const FEATURE = {
-  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, kicker: 'One depot, one supply', story: ['Charge Point Management', 'Smart Load Balancing', 'Battery Telemetry', 'Depot Scheduling'], capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
+  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, kicker: 'One depot, one supply', story: ['Charge Point Management', 'Smart Load Balancing', 'Battery Telemetry', 'Depot Scheduling'], beats: ['Van 12 comes back at 21% and plugs in.', 'Five vans charge without passing the supply limit.', 'Every cell reports in while it charges.', 'Charged by six. Van 12 leaves first.'], capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
   'software-digital': {
-    title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, kicker: 'Built onto what already runs', story: ['System Architecture and Integration', 'Cloud Backends', 'Web Applications', 'Platform Hardening'], capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',
+    title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, kicker: 'Built onto what already runs', story: ['System Architecture and Integration', 'Cloud Backends', 'Web Applications', 'Platform Hardening'], beats: ['“Is bay 4 ready?” The answer starts in the old ERP.', 'A new hub checks it against everything else.', 'The answer lands on every screen that needs it.', 'Then the hub is caged, mirrored and backed up.'], capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',
     cta: ['blueprint', 'How it connects'],
     section: (
       <Section id="blueprint">
@@ -90,7 +90,7 @@ const FEATURE = {
     ),
   },
   'engineering-consultancy': {
-    title: 'Know what you’re committing to.', label: 'Engineering & Consultancy', opening: <DecisionBrief />, kicker: 'The decision, drawn to scale', story: ['Robotics Integration Strategy', 'Enterprise Architecture', 'Feasibility and Business Case', 'Vendor Selection'], capabilityTitle: 'The decisions we help you make.', deliveryTitle: 'The answer arrives as a document', aboutTitle: 'Advice with the working attached.',
+    title: 'Know what you’re committing to.', label: 'Engineering & Consultancy', opening: <DecisionBrief />, kicker: 'The decision, drawn to scale', story: ['Robotics Integration Strategy', 'Enterprise Architecture', 'Feasibility and Business Case', 'Vendor Selection'], beats: ['First, the site is measured as it really is.', 'Then the routes and zones are drawn onto the floor.', 'Three candidate robots, tested side by side.', 'One is recommended, and the case says why.'], capabilityTitle: 'The decisions we help you make.', deliveryTitle: 'The answer arrives as a document', aboutTitle: 'Advice with the working attached.',
     cta: ['assessment', 'How we choose'],
     section: (
       <Section id="assessment">
@@ -129,10 +129,10 @@ export default function ServicePage() {
     {feature.hero}
     </header>
 
-    {/* the story's chapters are capabilities picked by title from services.js */}
-    {feature.story && <FacilityStory script={s.slug} kicker={feature.kicker} chapters={feature.story.map(t => {
+    {/* the story's chapters are capabilities picked by title from services.js, each headed by a beat of the scene */}
+    {feature.story && <FacilityStory script={s.slug} kicker={feature.kicker} chapters={feature.story.map((t, i) => {
       const [title, text] = capabilities.find(([c]) => c === t)
-      return { label: title, title, text }
+      return { label: title, title: feature.beats[i], text }
     })} />}
 
     {feature.section}

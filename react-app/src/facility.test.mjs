@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { storyAt, routeAt, SCRIPTS, WORLDS } from './facility.js'
+import { storyAt, routeAt, along, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 
@@ -26,7 +26,7 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
   })
 
   // the world builds and runs through the whole scroll without WebGL
-  const C = { A: new THREE.Color('#17675f'), DIM: new THREE.Color('#ddd'), MID: new THREE.Color('#666'), BG: new THREE.Color('#fff'), INK: new THREE.Color('#222') }
+  const C = { A: new THREE.Color('#17675f'), BG: new THREE.Color('#fbfaf3') }
   const scene = new THREE.Scene(), update = WORLDS[name](scene, C)
   for (let f = 0; f <= 80; f++) {
     const k = -0.5 + (f / 80) * (n + 1), { layers } = storyAt(name, k)
@@ -44,6 +44,8 @@ const end = routeAt(9)
 assert.deepEqual([end.x, end.z], [9, -8.2])
 assert.ok(Math.abs(Math.cos(end.heading) + 1) < 1e-9)
 assert.ok([0, 0.45, 1.2, 2].every(k => !Number.isNaN(routeAt(k).heading)))
+// a route that starts parked faces the way it will leave
+assert.equal(along([[0, 7, 4], [3, 7, 4], [3.6, 30, 4]], 1).heading, Math.PI / 2)
 
 // halfway between chapter centres: a layer turning on is half drawn
 assert.equal(storyAt('home', 1).layers.power, 0.5)
