@@ -3,7 +3,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 
 /* Scroll stories: a solid, lit 3D world per page, driven by a camera script.
@@ -1033,8 +1032,8 @@ export function mountFacility(host, script = 'home') {
   // colours come from the site's CSS tokens, so the scene follows the theme
   const token = name => new THREE.Color(getComputedStyle(host).getPropertyValue(name).trim())
   const C = { A: token('--accent'), BG: token('--bg') }
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))   // full-screen at 2x was the main frame cost
+  const renderer = new THREE.WebGLRenderer({ antialias: false })   // the composer's target is multisampled; the canvas only gets one full-screen quad
+  renderer.setPixelRatio(1)   // full-screen above 1x stutters on integrated GPUs; the 4x MSAA below keeps edges clean
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = EXPOSURE
   // the clear and the fog are tone mapped with everything else, so they are fed the colour AgX turns into the page background
   const back = new THREE.Color(...unAgx(C.BG.toArray(), EXPOSURE))
@@ -1050,8 +1049,8 @@ export function mountFacility(host, script = 'home') {
 
   // half-float so the HDR fog survives until OutputPass; multisampled, since composer targets skip the canvas's antialias
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
-  const ao = new GTAOPass(scene, camera, 1, 1, undefined, { radius: 0.6, distanceExponent: 2, thickness: 1, scale: 1.2, samples: 12 })
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(ao); composer.addPass(new OutputPass())
+  // no GTAO: it re-renders the scene for normals and held an Iris Xe at 15 fps, even at half resolution
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass())
 
   // framing: the scene sits right of the text on wide screens, above it on narrow ones
   let wide = true
@@ -1066,10 +1065,29 @@ export function mountFacility(host, script = 'home') {
   }
   const ro = new ResizeObserver(resize); ro.observe(host); resize()
 
+  // compile every layer's shaders and upload its textures now (compile walks hidden layers too),
+  // not on the frame that first reveals them: that was a 50-150 ms hitch mid-scroll
+  scene.traverse(o => o.material?.map && renderer.initTexture(o.material.map))
+  renderer.compileAsync(scene, camera)
+
   let target = -0.5, k = -0.5, raf = 0, last = performance.now()
+  // adaptive render scale: when frames run slow, render fewer pixels and let CSS stretch the canvas
+  const SCALES = [1, 0.85, 0.72, 0.6]
+  let level = 0, top = 0, rose = false, gap = 1000 / 60, settled = last + 1000   // first second is shader and font loading
   const pos = new THREE.Vector3(), look = new THREE.Vector3()
   function frame(now) {
-    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05); last = now   // rAF stamps can predate `last`
+    const ms = now - last
+    if (ms > 0 && ms < 100) gap += (ms - gap) * 0.05   // ~20-frame average; longer gaps are tab switches and loads, not render cost
+    // down after 1 s of dropped frames, back up after 3 s at full rate (a heavy moment passes);
+    // a level that has to be left within 5 s of climbing back into it is off limits, so a borderline scene can't flicker
+    const next = gap > 20 && now - settled > 1000 ? Math.min(level + 1, SCALES.length - 1)
+      : gap < 17.5 && now - settled > 3000 ? Math.max(level - 1, top) : level
+    if (next !== level) {
+      if (next > level && rose && now - settled < 5000) top = next
+      rose = next < level; level = next; renderer.setPixelRatio(SCALES[level]); composer.setPixelRatio(SCALES[level])
+      gap = 1000 / 60; settled = now
+    }
+    const dt = Math.min(Math.max(ms / 1000, 0), 0.05); last = now   // rAF stamps can predate `last`
     k += (target - k) * (1 - Math.exp(-dt * 12))   // a touch of inertia, short enough not to trail the scrollbar
     const st = storyAt(script, k)
     pos.set(...st.pos); look.set(...st.look)
@@ -1096,7 +1114,7 @@ export function mountFacility(host, script = 'home') {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect()
       scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose() })
       scene.environment?.dispose()
-      ao.dispose(); composer.dispose(); renderer.dispose(); canvas.remove()
+      composer.dispose(); renderer.dispose(); canvas.remove()
     },
   }
 }
