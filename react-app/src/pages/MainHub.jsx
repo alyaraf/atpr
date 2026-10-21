@@ -56,7 +56,8 @@ export default function MainHub() {
   return (<div className="home-page">
     <Hero />
 
-    <FacilityStory />
+    <FacilityStory script="home" kicker="One facility, four services" chapters={SERVICES.map(s => (
+      { label: s.short, title: s.name, text: s.blurb, to: '/' + s.slug, cta: 'Explore ' + s.short }))} />
 
     <Section id="pillars">
       <div className="sec-head">

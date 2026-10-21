@@ -1,31 +1,69 @@
 import * as THREE from 'three'
 
-/* The home page scroll story: one blueprint-style facility, four chapters.
+/* Scroll stories: one blueprint-style facility, a camera script per page.
    Everything is drawn as lines, so there are no model files to load.
-   k runs from -0.5 (section entering) to 3.5 (last chapter centred); chapter i
-   is centred at k = i + 0.5. */
-export const CHAPTERS = 4
+   k runs from -0.5 (section entering) to n - 0.5 (last chapter centred);
+   chapter i is centred at k = i + 0.5. */
 const ACCENT = 0x2B9CFF, DIM = 0x252D38, MID = 0x66717E, BG = 0x090C10
 
-// [camera position, look-at], one shot per chapter
-const SHOTS = [
-  [[-4, 10, 16], [-7, 0.5, -1]],      // robotics: over the racks
-  [[19, 8, 15], [11, 0.5, -1]],       // energy: the charging depot
-  [[4, 12, 24], [1, 5, -3]],          // software: data rising to the dashboard
-  [[3, 36, 42], [1, 4, -1]],          // consultancy: the whole drawing
-]
+// Each chapter: a camera shot [position, look-at] and the layers drawn in it.
+// Layers: routes (robot paths), power (feeder and gauges), data (links and the
+// dashboard), drawing (envelope and dimensions), explode (zones pulled apart).
+const WIDE = [[3, 36, 42], [1, 4, -1]], RACKS = [[-4, 10, 16], [-7, 0.5, -1]]
+const DEPOT = [[19, 8, 15], [11, 0.5, -1]], RISE = [[4, 12, 24], [1, 5, -3]], DASH = [[1, 10, 5], [1, 9, -7]]
+export const SCRIPTS = {
+  home: [
+    { shot: RACKS, on: 'routes' },
+    { shot: DEPOT, on: 'routes power' },
+    { shot: RISE, on: 'routes power data' },
+    { shot: WIDE, on: 'routes power data drawing explode' },
+  ],
+  'robotics-logistics': [
+    { shot: [[-5, 4, 7], [-8, 0.5, -1]], on: '' },            // the fleet, up close
+    { shot: [[-8, 15, 13], [-8, 0, -1]], on: 'routes' },      // tasks sequenced as routes
+    { shot: RISE, on: 'routes data' },                        // telemetry into one view
+    { shot: DASH, on: 'routes data' },                        // the KPIs themselves
+  ],
+  'mobility-energy': [
+    { shot: [[13, 4, 7], [10, 1, -2]], on: '' },              // the chargers
+    { shot: DEPOT, on: 'power' },                             // load shared under the limit
+    { shot: [[13, 11, 19], [8, 5, -4]], on: 'power data' },   // battery state streamed out
+    { shot: [[11, 26, 26], [11, 0, -1]], on: 'power drawing' }, // the estate as a whole
+  ],
+  'software-digital': [
+    { shot: [[3, 22, 30], [1, 1, -1]], on: '' },              // what already runs
+    { shot: RISE, on: 'data' },                               // integration
+    { shot: DASH, on: 'data' },                               // the application
+    { shot: WIDE, on: 'routes power data explode' },          // the platform under it
+  ],
+  'engineering-consultancy': [
+    { shot: RACKS, on: 'routes' },                            // where automation pays
+    { shot: RISE, on: 'routes power data' },                  // the architecture
+    { shot: WIDE, on: 'drawing' },                            // options measured up
+    { shot: [[24, 28, 30], [1, 2, -1]], on: 'drawing explode data' }, // the case, taken apart
+  ],
+}
+const LAYERS = ['routes', 'power', 'data', 'drawing', 'explode']
 const clamp01 = v => Math.min(1, Math.max(0, v))
 const ease = t => t * t * (3 - 2 * t)
+const lerp = (a, b, t) => a + (b - a) * t
 
-// Pure, so it is testable without WebGL. Each shot holds through the middle of
-// its chapter and the camera moves in the margins; each layer draws in on the
-// way from the previous chapter's centre to its own, and stays drawn.
-export function storyState(k) {
-  const u = Math.min(Math.max(k - 0.5, 0), CHAPTERS - 1)
-  const i = Math.min(Math.floor(u), CHAPTERS - 2)
-  const blend = ease(clamp01((u - i - 0.25) / 0.5))
-  const reveal = Array.from({ length: CHAPTERS }, (_, j) => clamp01(k - j + 0.5))
-  return { i, blend, reveal, chapter: Math.min(Math.max(Math.floor(k), 0), CHAPTERS - 1) }
+// Pure, so it is testable without WebGL. Each chapter's shot and layers hold
+// through its middle and blend to the next in the margins; the first chapter
+// fades in as the section arrives.
+export function storyAt(script, k) {
+  const steps = SCRIPTS[script], n = steps.length
+  const u = Math.min(Math.max(k - 0.5, 0), n - 1)
+  const i = Math.min(Math.floor(u), n - 2)
+  const t = ease(clamp01((u - i - 0.25) / 0.5)), enter = clamp01(k + 0.5)
+  const a = steps[i], b = steps[i + 1]
+  const mix = (x, y) => x.map((v, j) => lerp(v, y[j], t))
+  const has = (s, L) => (s.on.split(' ').includes(L) ? 1 : 0)
+  return {
+    chapter: Math.min(Math.max(Math.floor(k), 0), n - 1),
+    pos: mix(a.shot[0], b.shot[0]), look: mix(a.shot[1], b.shot[1]),
+    layers: Object.fromEntries(LAYERS.map(L => [L, enter * lerp(has(a, L), has(b, L), t)])),
+  }
 }
 
 const mat = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity })
@@ -51,7 +89,7 @@ function dimension(a, b, tick, m) {
   return g
 }
 
-export function mountFacility(host) {
+export function mountFacility(host, script = 'home') {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.setClearColor(BG)
@@ -158,15 +196,13 @@ export function mountFacility(host) {
   function frame(now) {
     const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05); last = now   // rAF stamps can predate `last`
     k += (target - k) * Math.min(1, dt * 6)     // a little inertia behind the scrollbar
-    const { i, blend, reveal: [r0, r1, r2, r3] } = storyState(k)
-
-    const [p0, l0] = SHOTS[i], [p1, l1] = SHOTS[i + 1]
-    pos.lerpVectors(v3(p0), v3(p1), blend); look.lerpVectors(v3(l0), v3(l1), blend)
+    const st = storyAt(script, k), { routes, power, data, drawing, explode } = st.layers
+    pos.set(...st.pos); look.set(...st.look)
     if (!wide) pos.sub(look).multiplyScalar(1.8).add(look)   // narrow screens need more distance
     const dist = pos.distanceTo(look); scene.fog.near = dist * 0.8; scene.fog.far = dist * 2.4   // fog follows the shot
     camera.position.copy(pos); camera.lookAt(look)
 
-    routeMat.opacity = 0.7 * r0
+    routeMat.opacity = 0.7 * routes
     for (const r of robots) {
       const u = r.userData; u.t = (u.t + u.speed * dt) % 1
       // CurvePath returns null at t≈1 when its summed lengths drift, so stop short
@@ -174,29 +210,29 @@ export function mountFacility(host) {
       const d = u.loop.getTangentAt(Math.min(u.t, 0.9999)); r.rotation.y = Math.atan2(d.x, d.z)
     }
 
-    powerMat.opacity = 0.15 + 0.85 * r1
-    powerDots.material.opacity = r1
+    powerMat.opacity = 0.15 + 0.85 * power
+    powerDots.material.opacity = power
     const pp = powerDots.geometry.attributes.position
     for (let n = 0; n < pp.count; n++) pp.setXYZ(n, ...feeder.getPointAt(Math.min((now / 4000 + n / pp.count) % 1, 0.9999)).toArray())
     pp.needsUpdate = true
-    for (const g of gauges) g.fill.scale.y = g.base + (1 - g.base) * r1 * 0.75
+    for (const g of gauges) g.fill.scale.y = g.base + (1 - g.base) * power * 0.75
 
-    // explode on the last chapter: zones part, the dashboard lifts
-    warehouse.position.x = -2.5 * r3; depot.position.x = 2.5 * r3; dash.position.y = 9 + 2 * r3
+    // explode: zones part, the dashboard lifts
+    warehouse.position.x = -2.5 * explode; depot.position.x = 2.5 * explode; dash.position.y = 9 + 2 * explode
 
-    dashMat.opacity = r2; linkMat.opacity = 0.45 * r2; dataDots.material.opacity = r2
+    dashMat.opacity = data; linkMat.opacity = 0.45 * data; dataDots.material.opacity = data
     const lp = linkGeo.attributes.position, dp = dataDots.geometry.attributes.position
     sources.forEach((s, n) => {
       s.getWorldPosition(tmp); tmp.y += 0.6
       dash.localToWorld(dst.set(-5.4 + (10.8 * n) / (sources.length - 1), -3.2, 0))
-      dst.lerpVectors(tmp, dst, r2)
+      dst.lerpVectors(tmp, dst, data)
       lp.setXYZ(n * 2, tmp.x, tmp.y, tmp.z); lp.setXYZ(n * 2 + 1, dst.x, dst.y, dst.z)
       const t = (now / 1600 + n * 0.37) % 1
       dp.setXYZ(n, tmp.x + (dst.x - tmp.x) * t, tmp.y + (dst.y - tmp.y) * t, tmp.z + (dst.z - tmp.z) * t)
     })
     lp.needsUpdate = true; dp.needsUpdate = true
 
-    shellMat.opacity = 0.8 * r3; dimMat.opacity = r3
+    shellMat.opacity = 0.8 * drawing; dimMat.opacity = drawing
 
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)

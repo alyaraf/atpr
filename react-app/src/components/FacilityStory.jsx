@@ -1,54 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SERVICES } from '../services.js'
 import { LIVE_3D } from './Section.jsx'
 
-/* Four chapters scroll over one pinned 3D facility (facility.js). Each chapter
-   is a full screen tall; k is how far through them we are, with chapter i centred
-   at k = i + 0.5. Reduced-motion visitors get the cards without the scene. */
-export default function FacilityStory() {
+/* Chapters scroll over one pinned 3D facility (facility.js), which runs the
+   camera script named by `script`. Each chapter is a full screen tall; k is how
+   far through them we are, with chapter i centred at k = i + 0.5.
+   chapters: [{ label, title, text, to?, cta? }]. Reduced-motion visitors get
+   the cards without the scene. */
+export default function FacilityStory({ script, kicker, chapters }) {
   const root = useRef(null), stage = useRef(null)
   const [chapter, setChapter] = useState(0)
+  const n = chapters.length
 
   useEffect(() => {
     if (!LIVE_3D) return
     let scene = null, alive = true
     const onScroll = () => {
-      const k = Math.min(Math.max(-root.current.getBoundingClientRect().top / innerHeight + 0.5, -0.5), 3.5)
+      const k = Math.min(Math.max(-root.current.getBoundingClientRect().top / innerHeight + 0.5, -0.5), n - 0.5)
       root.current.style.setProperty('--k', k)
-      setChapter(Math.min(Math.max(Math.floor(k), 0), 3))
+      setChapter(Math.min(Math.max(Math.floor(k), 0), n - 1))
       scene?.setProgress(k)
     }
-    import('../facility.js').then(m => { if (alive) { scene = m.mountFacility(stage.current); onScroll() } })
+    import('../facility.js').then(m => { if (alive) { scene = m.mountFacility(stage.current, script); onScroll() } })
     addEventListener('scroll', onScroll, { passive: true }); onScroll()
     return () => { alive = false; removeEventListener('scroll', onScroll); scene?.dispose() }
-  }, [])
+  }, [script, n])
 
+  const num = i => String(i + 1).padStart(2, '0')
   const goTo = i => document.getElementById('story-' + i)?.scrollIntoView()
 
   return (
-    <section id="story" ref={root} className={'story' + (LIVE_3D ? '' : ' flat')} aria-label="Our four services">
+    <section id="story" ref={root} className={'story' + (LIVE_3D ? '' : ' flat')} aria-label={kicker}>
       {LIVE_3D && <div className="story-stage" ref={stage}>
-        <p className="story-kicker">One facility, four services</p>
-        <ol className="story-progress">
-          {SERVICES.map((s, i) => (
-            <li key={s.slug} className={i === chapter ? 'on' : ''} style={{ '--i': i }}>
-              <button type="button" onClick={() => goTo(i)}>
-                <span>{String(i + 1).padStart(2, '0')}</span>{s.short}
-              </button>
+        <p className="story-kicker">{kicker}</p>
+        <ol className="story-progress" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>
+          {chapters.map((c, i) => (
+            <li key={c.title} className={i === chapter ? 'on' : ''} style={{ '--i': i }}>
+              <button type="button" onClick={() => goTo(i)}><span>{num(i)}</span>{c.label}</button>
               <i aria-hidden="true" />
             </li>
           ))}
         </ol>
       </div>}
       <div className="story-steps">
-        {SERVICES.map((s, i) => (
-          <article key={s.slug} id={'story-' + i} className="story-step">
+        {chapters.map((c, i) => (
+          <article key={c.title} id={'story-' + i} className="story-step">
             <div className="story-card">
-              <p className="story-num">{String(i + 1).padStart(2, '0')} / {String(SERVICES.length).padStart(2, '0')}</p>
-              <h2>{s.name}</h2>
-              <p>{s.blurb}</p>
-              <Link to={'/' + s.slug} className="btn">Explore {s.short} &rarr;</Link>
+              <p className="story-num">{num(i)} / {num(n - 1)}</p>
+              <h2>{c.title}</h2>
+              <p>{c.text}</p>
+              {c.to && <Link to={c.to} className="btn">{c.cta} &rarr;</Link>}
             </div>
           </article>
         ))}

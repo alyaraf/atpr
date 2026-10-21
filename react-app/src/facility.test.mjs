@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict'
-import { storyState, CHAPTERS } from './facility.js'
+import { storyAt, SCRIPTS } from './facility.js'
 
-// entering: nothing drawn yet, camera on the first shot
-let s = storyState(-0.5)
-assert.deepEqual(s.reveal, [0, 0, 0, 0]); assert.equal(s.i, 0); assert.equal(s.blend, 0); assert.equal(s.chapter, 0)
+for (const [name, steps] of Object.entries(SCRIPTS)) {
+  const n = steps.length
+  assert.ok(n >= 2, `${name}: needs two chapters to blend between`)
 
-// each chapter centre holds its own shot exactly and has its layer fully drawn
-for (let c = 0; c < CHAPTERS; c++) {
-  s = storyState(c + 0.5)
-  const shot = c === CHAPTERS - 1 ? [c - 1, 1] : [c, 0]
-  assert.deepEqual([s.i, s.blend], shot, `chapter ${c} shot`)
-  assert.equal(s.chapter, c)
-  s.reveal.forEach((r, j) => assert.equal(r, j <= c ? 1 : 0, `chapter ${c} layer ${j}`))
+  // entering: everything faded out, camera on the first shot
+  let s = storyAt(name, -0.5)
+  assert.ok(Object.values(s.layers).every(v => v === 0), `${name}: blank on entry`)
+  assert.deepEqual(s.pos, steps[0].shot[0])
+
+  // each chapter centre holds exactly its own shot and layers
+  steps.forEach((step, c) => {
+    s = storyAt(name, c + 0.5)
+    assert.equal(s.chapter, c)
+    assert.deepEqual([s.pos, s.look], step.shot, `${name} chapter ${c} shot`)
+    for (const [L, v] of Object.entries(s.layers)) assert.equal(v, step.on.split(' ').includes(L) ? 1 : 0, `${name} chapter ${c} ${L}`)
+  })
 }
 
-// halfway between centres: next layer half drawn, camera mid-move
-s = storyState(1)
-assert.equal(s.reveal[1], 0.5); assert.equal(s.blend, 0.5)
+// halfway between chapter centres: a layer turning on is half drawn
+assert.equal(storyAt('home', 1).layers.power, 0.5)
 console.log('facility ok')

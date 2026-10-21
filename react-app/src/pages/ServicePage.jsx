@@ -5,6 +5,7 @@ import Blueprint from '../components/IntegrationDiagram.jsx'
 import Assessment from '../components/Assessment.jsx'
 import { byPath } from '../services.js'
 import { ProductWorkbench, DecisionBrief } from '../components/ServiceExamples.jsx'
+import FacilityStory from '../components/FacilityStory.jsx'
 import './ServicePages.css'
 
 /* One page for every vertical. The layout is shared and everything distinct
@@ -73,9 +74,9 @@ function ParkingCanvas() {
 
 /* Distinct openings and demonstrations; shared delivery content stays in services.js. */
 const FEATURE = {
-  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
+  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, kicker: 'One depot, one supply', story: ['Charge Point Management', 'Smart Load Balancing', 'Battery Telemetry', 'Energy Reporting'], capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
   'software-digital': {
-    title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',
+    title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, kicker: 'Built onto what already runs', story: ['System Architecture and Integration', 'Cloud Backends', 'Web Applications', 'Platform Hardening'], capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',
     cta: ['blueprint', 'How it connects'],
     section: (
       <Section id="blueprint">
@@ -89,7 +90,7 @@ const FEATURE = {
     ),
   },
   'engineering-consultancy': {
-    title: 'Know what you’re committing to.', label: 'Engineering & Consultancy', opening: <DecisionBrief />, capabilityTitle: 'The decisions we help you make.', deliveryTitle: 'The answer arrives as a document', aboutTitle: 'Advice with the working attached.',
+    title: 'Know what you’re committing to.', label: 'Engineering & Consultancy', opening: <DecisionBrief />, kicker: 'The decision, drawn to scale', story: ['Robotics Integration Strategy', 'Enterprise Architecture', 'Feasibility and Business Case', 'Vendor Selection'], capabilityTitle: 'The decisions we help you make.', deliveryTitle: 'The answer arrives as a document', aboutTitle: 'Advice with the working attached.',
     cta: ['assessment', 'How we choose'],
     section: (
       <Section id="assessment">
@@ -127,6 +128,12 @@ export default function ServicePage() {
     </div>
     {feature.hero}
     </header>
+
+    {/* the story's chapters are capabilities picked by title from services.js */}
+    {feature.story && <FacilityStory script={s.slug} kicker={feature.kicker} chapters={feature.story.map(t => {
+      const [title, text] = capabilities.find(([c]) => c === t)
+      return { label: title, title, text }
+    })} />}
 
     {feature.section}
 
