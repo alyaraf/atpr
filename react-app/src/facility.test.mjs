@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { storyAt, routeAt, along, agx, unAgx, SCRIPTS, WORLDS } from './facility.js'
+import { storyAt, routeAt, along, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 
@@ -25,7 +25,7 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
     for (const [L, v] of Object.entries(s.layers)) assert.equal(v, step.on.split(' ').includes(L) ? 1 : 0, `${name} chapter ${c} ${L}`)
   })
 
-  // the world builds and runs through the whole scroll without WebGL
+  // the moving world builds and runs through the whole scroll without WebGL (the baked set is loaded only in a browser)
   const C = { A: new THREE.Color('#17675f'), BG: new THREE.Color('#fbfaf3') }
   const scene = new THREE.Scene(), update = WORLDS[name](scene, C)
   for (let f = 0; f <= 80; f++) {
@@ -47,10 +47,12 @@ assert.ok([0, 0.45, 1.2, 2].every(k => !Number.isNaN(routeAt(k).heading)))
 // a route that starts parked faces the way it will leave
 assert.equal(along([[0, 7, 4], [3, 7, 4], [3.6, 30, 4]], 1).heading, Math.PI / 2)
 
+// phones: a chapter's own narrow shot, else its shot pulled back 1.8x along the same line
+assert.deepEqual([storyAt('home', 0.5, true).pos, storyAt('home', 0.5, true).look], SCRIPTS.home[0].narrow)
+const far = SCRIPTS.home[1].shot, s1 = storyAt('home', 1.5, true)
+s1.pos.forEach((v, j) => assert.ok(Math.abs(v - (far[1][j] + (far[0][j] - far[1][j]) * 1.8)) < 1e-9, 'pulled back 1.8x'))
+
 // halfway between chapter centres: a layer turning on is half drawn
 assert.equal(storyAt('home', 1).layers.power, 0.5)
-// fog and clear go through AgX, so their input must come back out as the page background
-const page = new THREE.Color('#fbfaf3').toArray()
-agx(unAgx(page, 1.6), 1.6).forEach((v, i) => assert.ok(Math.abs(v - page[i]) < 1e-6, 'unAgx inverts AgX'))
 
 console.log('facility ok')
