@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { storyAt, SCRIPTS } from './facility.js'
+import * as THREE from 'three'
+import { storyAt, SCRIPTS, WORLDS } from './facility.js'
+
+assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 
 for (const [name, steps] of Object.entries(SCRIPTS)) {
   const n = steps.length
@@ -16,6 +19,19 @@ for (const [name, steps] of Object.entries(SCRIPTS)) {
     assert.equal(s.chapter, c)
     assert.deepEqual([s.pos, s.look], step.shot, `${name} chapter ${c} shot`)
     for (const [L, v] of Object.entries(s.layers)) assert.equal(v, step.on.split(' ').includes(L) ? 1 : 0, `${name} chapter ${c} ${L}`)
+  })
+
+  // the world builds and runs through the whole scroll without WebGL
+  const C = { A: new THREE.Color('#17675f'), DIM: new THREE.Color('#ddd'), MID: new THREE.Color('#666'), BG: new THREE.Color('#fff'), INK: new THREE.Color('#222') }
+  const scene = new THREE.Scene(), update = WORLDS[name](scene, C)
+  for (let f = 0; f <= 80; f++) {
+    const { layers } = storyAt(name, -0.5 + (f / 80) * n)
+    for (const L of steps.flatMap(st => st.on.split(' '))) assert.ok(L in layers, `${name}: layer ${L} reaches the world`)
+    update(layers, f * 997, 1 / 60)
+  }
+  scene.traverse(o => {
+    for (const a of Object.values(o.geometry?.attributes ?? {})) assert.ok(!a.array.some(Number.isNaN), `${name}: NaN in a geometry`)
+    assert.ok(!Number.isNaN(o.position.x + o.position.y + o.position.z), `${name}: NaN position`)
   })
 }
 

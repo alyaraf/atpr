@@ -14,7 +14,7 @@ const MODULES = [
   ['Alerts & Anomalies', 'Rule-based and threshold alerts routed to the right operator instantly.'],
   ['API Hub', 'REST, SDK, MQTT, and WebSocket endpoints over one schema.'],
 ]
-const STORY = ['Robot Fleet Monitoring', 'Task Management', 'API Hub', 'Operational KPIs']
+const STORY = ['Robot Fleet Monitoring', 'Task Management', 'Inventory Visibility', 'Analytics Engine']
 const ROLES = {
   exec: { label: 'Executive', title: 'Executive view · demonstration', desc: 'Global KPIs · portfolio-wide health · sample data',
     kpis: [['Network Throughput', '94.2', '%', 'up', '+1.4%'], ['Cost / Order', '$1.18', '', 'up', '-6%'], ['Fleet ROI', '2.4', 'x', 'up', '+0.3'], ['SLA Adherence', '98.7', '%', 'up', '+0.9%']],

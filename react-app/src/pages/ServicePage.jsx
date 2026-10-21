@@ -74,7 +74,7 @@ function ParkingCanvas() {
 
 /* Distinct openings and demonstrations; shared delivery content stays in services.js. */
 const FEATURE = {
-  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, kicker: 'One depot, one supply', story: ['Charge Point Management', 'Smart Load Balancing', 'Battery Telemetry', 'Energy Reporting'], capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
+  'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, kicker: 'One depot, one supply', story: ['Charge Point Management', 'Smart Load Balancing', 'Battery Telemetry', 'Depot Scheduling'], capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
   'software-digital': {
     title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, kicker: 'Built onto what already runs', story: ['System Architecture and Integration', 'Cloud Backends', 'Web Applications', 'Platform Hardening'], capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',
     cta: ['blueprint', 'How it connects'],
