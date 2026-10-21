@@ -188,16 +188,17 @@ function stage(scene, C, { renderer } = {}) {
   // muted, as paint and plastic look after a year on site: nothing pure white, no toy-bright primaries
   const M = {
     wall: worn(std(0xe4e0d4, 0.95), [8, 1.6]), tape: std(0xd3a83f, 0.75), upright: std(0x3a5266, 0.55, 0.35), beam: std(0xbd6a32, 0.55, 0.25),
-    card: std(0xffffff, 0.9), carton: std(0xb8956b, 0.9), wood: std(0xa5845c, 0.85), shell: std(0xe4e5df, 0.45, 0, 0.5),
+    card: std(0xffffff, 0.9), carton: std(0xb8956b, 0.9), wood: std(0xa5845c, 0.85),
+    shell: new THREE.MeshPhysicalMaterial({ color: 0xe4e5df, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.15, envMapIntensity: 0.6 }),   // painted, lacquered
     dark: std(0x2a302e, 0.6), metal: std(0x9aa09d, 0.4, 0.6), glass: std(0x1d2624, 0.1, 0.3, 1.2), tote: std(0x3d5f82, 0.5),
     bench: std(0xc2c5bf, 0.6, 0.2), bay: std(C.A, 0.8), glow: new THREE.MeshBasicMaterial({ color: C.A.clone().multiplyScalar(SCREEN) }),
   }
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0bf, 0.9))
   const sun = new THREE.DirectionalLight(0xfff3df, 2.4)
-  sun.position.set(14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
+  sun.position.set(14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096)   // 1.5 cm a texel; 2048 stepped visibly in the close-ups
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 24, bottom: -24, far: 80 }); sun.shadow.normalBias = 0.03
   scene.add(sun)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), worn(std(0xd6d3ca, 0.85), [40, 40]))   // sealed concrete
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), worn(std(0xd6d3ca, 0.6, 0, 0.5), [40, 40]))   // sealed concrete: a soft sheen, broken up by the wear map
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
 
   const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)   // scaled into every block; sits on its base
@@ -260,7 +261,8 @@ function racking(K, { rows, x0, bays, empty = () => false }) {
 
 // a live screen, facing +z before ry: dark until shown, repainted at 5 Hz while lit
 function display(K, parent, [w, h], p, ry = 0, px = 1280) {
-  const W = px, H = Math.round((px * h) / w), cv = paper(W, H), ctx = cv?.getContext('2d')
+  const W = px, H = Math.round((px * h) / w), cv = paper(W * 1.5, H * 1.5), ctx = cv?.getContext('2d')   // drawn 1.5x: sharp when it fills the frame
+  ctx?.scale(1.5, 1.5)
   const tex = cv ? new THREE.CanvasTexture(cv) : null
   if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = K.aniso }   // screens are seen at an angle; keep their text crisp
   const screen = new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, toneMapped: false })
@@ -500,6 +502,8 @@ export function mountFacility(host, script = 'home') {
     // fog follows the shot, never closing in on close-ups; it starts past the subject because
     // its HDR colour (see back) whitens a surface far faster than its linear fraction suggests
     const dist = pos.distanceTo(look); scene.fog.near = Math.max(dist * 1.2, 12); scene.fog.far = Math.max(dist * 2.6, 36)
+    // a slow handheld drift, a few cm on the close-ups, so a held shot breathes instead of freezing
+    pos.x += dist * 0.004 * Math.sin(now / 2300); pos.y += dist * 0.003 * Math.sin(now / 3100)
     camera.position.copy(pos); camera.lookAt(look)
     update(st.layers, now, dt, k)
     composer.render(dt)

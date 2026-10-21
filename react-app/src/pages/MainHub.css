@@ -170,10 +170,31 @@
 .story-progress i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(clamp(0,calc(var(--k) - var(--i)),1))}
 .story-steps{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh}
 .story-step{height:100vh;height:100svh;display:flex;align-items:center;max-width:1280px;margin:0 auto;padding:0 48px;pointer-events:none}
-.story-card{pointer-events:auto;max-width:440px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--accent);padding:32px}
-.story-card h2{font-size:clamp(28px,3.4vw,40px);margin:8px 0 16px}
-.story-card p{color:var(--ink-2);font-size:16px;margin-bottom:24px}
-.story-card .story-num{font-family:var(--mono);font-size:13px;color:var(--accent);margin:0}
+/* no card: the words sit in the scene, on a wash of page colour that only shades the side they are on */
+.story-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 62%,transparent) 26%,transparent 48%)}
+.story-copy{pointer-events:auto;max-width:min(540px,36vw)}
+.story-copy h2{font-size:clamp(32px,3.8vw,56px);line-height:1.04;letter-spacing:-.02em;margin:16px 0 20px;text-wrap:balance}
+.story-copy p{color:var(--ink-2);font-size:17px;max-width:440px;margin-bottom:28px}
+.story-copy .story-num{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--accent);margin:0;display:flex;align-items:center;gap:12px}
+.story-copy .story-num::before{content:"";width:32px;height:1px;background:currentColor}
+.story-copy .story-num span{color:var(--ink-3)}
+.story-link{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;gap:10px;padding-bottom:4px;border-bottom:1px solid var(--accent)}
+.story-link span{color:var(--accent);transition:transform .25s var(--spring-soft)}
+.story-link:hover span{transform:translateX(4px)}
+/* each chapter rises into focus as it reaches the middle of the screen and drifts off above it */
+@supports (animation-timeline:view()){
+  .story:not(.flat) .story-copy{animation:story-focus linear both;animation-timeline:view()}
+}
+@keyframes story-focus{
+  0%{opacity:0;transform:translateY(72px)}
+  38%,62%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-72px)}
+}
+@keyframes story-focus-low{   /* phones: the words rest near the bottom, so they settle sooner */
+  0%{opacity:0;transform:translateY(48px)}
+  16%,60%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-48px)}
+}
 @media(max-width:900px){
   .story-kicker,.story-progress{left:16px;right:16px}
   .story-kicker{top:92px}
@@ -181,11 +202,14 @@
   .story-progress button{font-size:0;padding-bottom:10px}
   .story-progress span{font-size:12px}
   .story-step{align-items:flex-end;padding:0 16px 72px}
-  .story-card{max-width:none;padding:24px}
-  .story-card h2{font-size:26px}
-  .story-card p{font-size:15px;margin-bottom:16px}
+  .story-stage::after{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 60%,transparent) 34%,transparent 58%)}
+  .story-copy{max-width:none}
+  .story:not(.flat) .story-copy{animation-name:story-focus-low}
+  .story-copy h2{font-size:30px;margin:12px 0 12px}
+  .story-copy p{font-size:15px;margin-bottom:16px}
 }
-/* reduced motion: the chapters as plain cards, no scene */
+/* reduced motion: the chapters as plain text, no scene */
 .story.flat{padding:var(--space-tight) 0}
 .story.flat .story-steps{margin-top:0;display:grid;gap:16px}
 .story.flat .story-step{height:auto}
+.story.flat .story-copy{border-top:1px solid var(--line);padding-top:24px}
