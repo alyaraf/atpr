@@ -1033,7 +1033,8 @@ export function mountFacility(host, script = 'home') {
   const token = name => new THREE.Color(getComputedStyle(host).getPropertyValue(name).trim())
   const C = { A: token('--accent'), BG: token('--bg') }
   const renderer = new THREE.WebGLRenderer({ antialias: false })   // the composer's target is multisampled; the canvas only gets one full-screen quad
-  renderer.setPixelRatio(1)   // full-screen above 1x stutters on integrated GPUs; the 4x MSAA below keeps edges clean
+  const dense = Math.min(devicePixelRatio, 2)   // the screen's own sharpness; the adaptive scale below backs off from it when frames run slow
+  renderer.setPixelRatio(dense)
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = EXPOSURE
   // the clear and the fog are tone mapped with everything else, so they are fed the colour AgX turns into the page background
   const back = new THREE.Color(...unAgx(C.BG.toArray(), EXPOSURE))
@@ -1071,8 +1072,9 @@ export function mountFacility(host, script = 'home') {
   renderer.compileAsync(scene, camera)
 
   let target = -0.5, k = -0.5, raf = 0, last = performance.now()
-  // adaptive render scale: when frames run slow, render fewer pixels and let CSS stretch the canvas
-  const SCALES = [1, 0.85, 0.72, 0.6]
+  // adaptive render scale: when frames run slow, render fewer pixels and let CSS stretch the canvas,
+  // in 15% steps but never below one pixel per CSS pixel, where text and edges start to blur
+  const SCALES = [dense]; while (SCALES.at(-1) * 0.85 >= 1) SCALES.push(SCALES.at(-1) * 0.85)
   let level = 0, top = 0, rose = false, gap = 1000 / 60, settled = last + 1000   // first second is shader and font loading
   const pos = new THREE.Vector3(), look = new THREE.Vector3()
   function frame(now) {
