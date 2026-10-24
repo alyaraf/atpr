@@ -16,8 +16,16 @@ const AmrFleet = lazy(() => import('./pages/AmrFleet.jsx'))
 function warm() {
   import('./pages/AmrFleet.jsx')
   if (!LIVE_3D) return
-  import('./warehouse.js').then(m => m.warmWarehouse())
-  import('./parking.js').then(m => m.warmParking())
+  const build = () => {
+    import('./warehouse.js').then(m => m.warmWarehouse())
+    import('./parking.js').then(m => m.warmParking())
+  }
+  // building those scenes holds the main thread for ~0.5 s, which the home page's own scene needs every
+  // frame while its story is on screen: there, wait until the story is scrolled past or left
+  const story = document.getElementById('story')
+  if (!story) return build()
+  const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { io.disconnect(); build() } })
+  io.observe(story)
 }
 
 export default function App() {

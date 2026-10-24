@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { storyAt, routeAt, along, SCRIPTS, WORLDS } from './facility.js'
+import { storyAt, routeAt, along, scaleStep, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
 // the Punchy look is a text patch on three's AgX: a three upgrade that moves its anchor would drop it silently
@@ -56,5 +56,13 @@ s1.pos.forEach((v, j) => assert.ok(Math.abs(v - (far[1][j] + (far[0][j] - far[1]
 
 // halfway between chapter centres: a layer turning on is half drawn
 assert.equal(storyAt('home', 1).layers.power, 0.5)
+
+// the adaptive scale: one long hitch is one frame, not a slow GPU; a run of slow frames steps down, a calm 3 s back up
+const steady = new Float32Array(30).fill(16.7)
+assert.equal(scaleStep(steady.map((t, i) => i ? t : 1000), 0, 0, 5000, 4), 0, 'one 1 s hitch keeps full resolution')
+assert.equal(scaleStep(steady.map((t, i) => i < 7 ? 33.3 : t), 0, 0, 5000, 4), 1, 'seven slow frames in thirty step down')
+assert.equal(scaleStep(steady.map((t, i) => i < 7 ? 33.3 : t), 0, 0, 900, 4), 0, 'but not within 1 s of the last change')
+assert.equal(scaleStep(steady, 2, 0, 3500, 4), 1, 'a calm stretch steps back up')
+assert.equal(scaleStep(steady, 2, 2, 3500, 4), 2, 'never above a level it was locked out of')
 
 console.log('facility ok')

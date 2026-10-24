@@ -330,9 +330,13 @@ function floorMaterial(src, base, env, probe) {
 }
 
 async function loadSet(renderer) {
-  const [gltf, light] = await Promise.all([new GLTFLoader().loadAsync(SET), new THREE.TextureLoader().loadAsync(LIGHT)])
+  // the 2048 px lightmap decodes off the main thread as an ImageBitmap; as an <img> it decoded on its first draw and
+  // froze the page for ~0.2 s. Safari keeps the <img>: its createImageBitmap is unreliable, so GLTFLoader skips it there too
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
+  const lightmap = safari ? new THREE.TextureLoader().loadAsync(LIGHT) : new THREE.ImageBitmapLoader().loadAsync(LIGHT).then(b => new THREE.Texture(b))
+  const [gltf, light] = await Promise.all([new GLTFLoader().loadAsync(SET), lightmap])
   const set = gltf.scene, scale = set.getObjectByName('lightmap').userData.scale
-  Object.assign(light, { channel: 1, flipY: false, colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter })   // no mips: they'd bleed neighbouring islands together
+  Object.assign(light, { channel: 1, flipY: false, colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, needsUpdate: true })   // no mips: they'd bleed neighbouring islands together
   const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8), groups = {}, floors = []
   set.traverse(o => {
     if (!o.isMesh) return
@@ -351,16 +355,22 @@ async function loadSet(renderer) {
   return { set, groups, floors }
 }
 
-function placeSet(renderer, scene, { set, groups, floors }) {
+async function placeSet(renderer, scene, camera, { set, groups, floors }) {
   scene.add(set)
   // the hall as a robot or the floor sees it, from the open floor at robot height (among the racks it was all cardboard)
   const probe = new THREE.Vector3(6, 2.2, 0), cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType })
   const cam = new THREE.CubeCamera(0.05, 200, cube); cam.position.copy(probe)
+  const pm = new THREE.PMREMGenerator(renderer); pm.compileCubemapShader()
+  // A draw that meets a shader still compiling waits for it: capturing straight away froze the page for ~0.4 s.
+  // So the capture's shaders (unfogged, into a render target: not the screen's) compile in the background first,
+  // and the screen's for the hall alongside them.
+  renderer.setRenderTarget(cube); const capture = renderer.compileAsync(set, cam.children[0]); renderer.setRenderTarget(null)
+  await Promise.all([capture, renderer.compileAsync(set, camera, scene)])
   const fog = scene.fog, shown = scene.children.filter(o => o !== set && o.visible); scene.fog = null
   shown.forEach(o => { o.visible = false })   // the hall alone: no robots in it
   cam.update(renderer, scene)
   shown.forEach(o => { o.visible = true }); scene.fog = fog
-  const pm = new THREE.PMREMGenerator(renderer), env = pm.fromCubemap(cube.texture).texture
+  const env = pm.fromCubemap(cube.texture).texture
   pm.dispose(); cube.dispose()
   scene.environment = env
   for (const [o, src, base] of floors) { o.geometry.computeVertexNormals(); o.material = floorMaterial(src, base, env, probe) }   // the GLB carries no normals
@@ -368,6 +378,15 @@ function placeSet(renderer, scene, { set, groups, floors }) {
 }
 
 /* ---------- engine: renderer, camera, framing, loop ---------- */
+
+// The adaptive scale's next level, from the last 30 frame times (ms) and the time since it last changed:
+// down after 1 s with over 6 of them slow, back up after 3 s with at most one (a heavy moment passes), never above `top`.
+// Frames are counted, not averaged: one long hitch (a decode, a GC, a tab switch) is one frame, not a slow GPU;
+// averaged, one 85 ms hitch was enough to step down. Pure, so it is testable without WebGL.
+export function scaleStep(times, level, top, since, lowest) {
+  const slow = times.reduce((s, t) => s + (t > 20), 0)
+  return slow > 6 && since > 1000 ? Math.min(level + 1, lowest) : slow < 2 && since > 3000 ? Math.max(level - 1, top) : level
+}
 
 // the camera is outside a wall or above the roof: hide it, so the aerial shot looks in
 const CUT = { roof: p => p.y > HALL.h, wall_front: p => p.z > HALL.z1, wall_back: p => p.z < HALL.z0, wall_left: p => p.x < HALL.x0, wall_right: p => p.x > HALL.x1 }
@@ -390,12 +409,13 @@ export function mountFacility(host, script = 'home') {
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300)
   const update = WORLDS[script](scene, C)
   let groups = null, alive = true   // groups: the set's meshes by group, once it is in
-  const loading = loadSet(renderer).then(loaded => {
+  const loading = loadSet(renderer).then(async loaded => {
     if (!alive) return
-    const s = placeSet(renderer, scene, loaded)
+    const s = await placeSet(renderer, scene, camera, loaded)
     // compile every shader and upload every texture now, not on the frame that first shows them
     scene.traverse(o => o.material?.map && renderer.initTexture(o.material.map))
-    return renderer.compileAsync(scene, camera).then(() => { if (alive) { groups = s; canvas.style.opacity = 1 } })
+    await renderer.compileAsync(scene, camera)
+    if (alive) { groups = s; canvas.style.opacity = 1 }
   })
 
   // adaptive render scale: when frames run slow, render fewer pixels and let CSS stretch the canvas,
@@ -421,7 +441,8 @@ export function mountFacility(host, script = 'home') {
   const ro = new ResizeObserver(resize); ro.observe(host); resize()
 
   let target = -0.5, k = -0.5, raf = 0, last = performance.now()
-  let top = 0, rose = false, gap = 1000 / 60, settled = last + 1000   // first second is shader and font loading
+  let top = 0, rose = false, settled = last + 1000, n = 0   // first second is shader and font loading
+  const times = new Float32Array(30)   // the last 30 frame times
   const pos = new THREE.Vector3(), look = new THREE.Vector3()
   function frame(now) {
     raf = requestAnimationFrame(frame)
@@ -429,15 +450,13 @@ export function mountFacility(host, script = 'home') {
     const dt = Math.min(Math.max(ms / 1000, 0), 0.05); last = now   // rAF stamps can predate `last`
     k += (target - k) * (1 - Math.exp(-dt * 12))   // a touch of inertia, short enough not to trail the scrollbar
     if (!groups) { settled = now + 1000; return }
-    if (ms > 0) gap += (Math.min(ms, 100) - gap) * 0.05   // ~20-frame average; clamped so one tab switch or load gap can't trip it alone
-    // down after 1 s of dropped frames, back up after 3 s at full rate (a heavy moment passes);
+    if (ms > 0) times[n++ % 30] = ms
     // a level that has to be left within 5 s of climbing back into it is off limits, so a borderline scene can't flicker
-    const next = gap > 20 && now - settled > 1000 ? Math.min(level + 1, SCALES.length - 1)
-      : gap < 17.5 && now - settled > 3000 ? Math.max(level - 1, top) : level
+    const next = scaleStep(times, level, top, now - settled, SCALES.length - 1)
     if (next !== level) {
       if (next > level && rose && now - settled < 5000) top = next
       rose = next < level; level = next; renderer.setPixelRatio(ratio())
-      gap = 1000 / 60; settled = now
+      times.fill(0); settled = now
     }
     const st = storyAt(script, k, !wide)
     pos.set(...st.pos); look.set(...st.look)
