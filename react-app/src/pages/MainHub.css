@@ -154,6 +154,9 @@
 /* Scroll story: four full-screen chapters scroll over one pinned 3D scene */
 .story{position:relative;padding:0}
 .story-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* until the live scene fades in over it: a still of its first frame (scripts/posters.mjs), there with the page. The
+   camera keeps its vertical field and its subject 70% across (50% across, 40% down on phones), so a crop lines up */
+.story-stage{background:url(/story-wide.webp) 70% 50%/auto 100% no-repeat}
 .story-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* first on the page: start under the sticky nav, so the pinned stage fills the screen from the first frame */
 .story:not(.flat):first-child{margin-top:calc(-1 * var(--nav-h))}
@@ -200,6 +203,7 @@
   .story-progress button{font-size:0;padding-bottom:10px}
   .story-progress span{font-size:12px}
   .story-step{align-items:flex-end;padding:0 16px 72px}
+  .story-stage{background-image:url(/story-narrow.webp);background-position:50% 40%}
   .story-stage::after{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 60%,transparent) 34%,transparent 58%)}
   .story-copy{max-width:none}
   .story:not(.flat) .story-copy{animation-name:story-focus-low}

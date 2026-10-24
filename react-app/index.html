@@ -14,6 +14,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" />
 
+  <!-- the home page's 3D story opens on a still of its first frame (MainHub.css): fetched now, it is there with
+       the first paint rather than once the app has rendered. Reduced-motion visitors get no scene, so no still -->
+  <script>
+    if (location.pathname === '/' && matchMedia('(prefers-reduced-motion: no-preference)').matches)
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: innerWidth > 900 ? '/story-wide.webp' : '/story-narrow.webp' }))
+  </script>
+
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

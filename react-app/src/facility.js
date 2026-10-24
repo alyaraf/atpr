@@ -115,10 +115,13 @@ function instances(geo, m, list) {   // list of [x, y, z, sx, sy, sz]
 function display(parent, [w, h], p) {
   const W = 1280, H = Math.round((W * h) / w), cv = paper(W, H), ctx = cv?.getContext('2d')
   const tex = cv ? new THREE.CanvasTexture(cv) : null
-  if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8 }   // seen at an angle; keep its text crisp
+  if (tex) tex.anisotropy = 8   // seen at an angle; keep its text crisp
   const plane = new THREE.PlaneGeometry(w, h)
   const glass = new THREE.Mesh(plane, new THREE.MeshStandardMaterial({ color: 0x0b0e0e, roughness: 0.12, envMapIntensity: 0.6 }))
   const lit = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }))
+  // The picture stays plain RGBA and is decoded from sRGB in the shader, as three does for video: re-uploaded
+  // into an sRGB texture four times a second, it sent Chrome down a slow copy that dropped a frame each time.
+  lit.material.defines = { DECODE_VIDEO_TEXTURE: '' }
   glass.position.set(...p); lit.position.set(p[0], p[1], p[2] + 0.002); parent.add(glass, lit)   // exact colours: the picture isn't tone mapped
   let last = -1e9
   return {
@@ -337,7 +340,7 @@ async function loadSet(renderer) {
   const [gltf, light] = await Promise.all([new GLTFLoader().loadAsync(SET), lightmap])
   const set = gltf.scene, scale = set.getObjectByName('lightmap').userData.scale
   Object.assign(light, { channel: 1, flipY: false, colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, needsUpdate: true })   // no mips: they'd bleed neighbouring islands together
-  const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8), groups = {}, floors = []
+  const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4), groups = {}, floors = []   // 8 cost an Iris Xe ~0.8 ms a frame more, for little
   set.traverse(o => {
     if (!o.isMesh) return
     const src = o.material, name = src.name
@@ -349,6 +352,9 @@ async function loadSet(renderer) {
       : name === 'cable' ? new THREE.MeshBasicMaterial({ color: src.color.clone().multiplyScalar(0.35) })
       : new THREE.MeshBasicMaterial(base)
     if (name === 'floor') floors.push([o, src, base])
+    // what stands in front is drawn first, so the depth test skips the walls and floor behind it rather than
+    // shading them and painting over them: ~1.8 ms of an Iris Xe's frame at 2x (three sorts by material otherwise)
+    o.renderOrder = name === 'floor' || name === 'yard' ? 0 : /^(wall|roof)/.test(o.name) ? -1 : -2
     o.matrixAutoUpdate = false; o.updateMatrix()
     ;(groups[o.name.split('-')[0]] ??= []).push(o)
   })
