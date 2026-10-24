@@ -99,6 +99,10 @@ const paper = (w, h) => (typeof document === 'undefined' ? null : Object.assign(
 const face = (size, weight = 400) => `${weight} ${Math.round(size)}px "Segoe UI", sans-serif`
 const INK = { bg: '#0e1715', tile: '#16241f', dim: '#8fa39b', text: '#f2f3ef', hi: '#7fd1c5', warn: '#e2b23a' }
 const EXPOSURE = 1.5
+// three's AgX leaves out its look, which left the hall grey and flat: this adds Blender's Punchy look, deeper
+// shadows and fuller colour. The line it replaces is gone once it's in, so a hot reload can't apply it twice.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('color = AgXOutsetMatrix * color;',
+  'color = AgXOutsetMatrix * mix( vec3( dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) ), pow( color, vec3( 1.35 ) ), 1.4 );')
 const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)   // scaled into every block; sits on its base
 function instances(geo, m, list) {   // list of [x, y, z, sx, sy, sz]
   const im = new THREE.InstancedMesh(geo, m, list.length), o = new THREE.Object3D()
@@ -335,7 +339,9 @@ async function loadSet(renderer) {
     const src = o.material, name = src.name
     if (src.map) src.map.anisotropy = aniso   // floors and walls are seen at a grazing angle
     const base = { map: src.map, color: src.color, lightMap: light, lightMapIntensity: Math.PI * scale }
-    o.material = name === 'lens' || name === 'sky' ? new THREE.MeshBasicMaterial({ color: src.emissive.clone().multiplyScalar(name === 'sky' ? 2.2 : 4) })
+    // lamps at the radiance of the bake's area lights (110 W over 1.3 x 0.22 m): white on screen either way, but the
+    // cube map that lights the robots has to see them that bright, or the robots get only the bounce and come out grey
+    o.material = name === 'lens' || name === 'sky' ? new THREE.MeshBasicMaterial({ color: src.emissive.clone().multiplyScalar(name === 'sky' ? 2.2 : 120) })
       : name === 'cable' ? new THREE.MeshBasicMaterial({ color: src.color.clone().multiplyScalar(0.35) })
       : new THREE.MeshBasicMaterial(base)
     if (name === 'floor') floors.push([o, src, base])

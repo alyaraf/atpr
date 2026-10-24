@@ -3,6 +3,8 @@ import * as THREE from 'three'
 import { storyAt, routeAt, along, SCRIPTS, WORLDS } from './facility.js'
 
 assert.deepEqual(Object.keys(WORLDS).sort(), Object.keys(SCRIPTS).sort(), 'every script has a world and vice versa')
+// the Punchy look is a text patch on three's AgX: a three upgrade that moves its anchor would drop it silently
+assert.ok(THREE.ShaderChunk.tonemapping_pars_fragment.includes('pow( color, vec3( 1.35 ) )'), 'the Punchy look reaches AgX')
 
 for (const [name, steps] of Object.entries(SCRIPTS)) {
   const n = steps.length
