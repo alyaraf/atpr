@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="320" viewBox="0 0 320 320"><defs>
+<linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="3" y1="29" x2="29" y2="3"><stop offset="0" stop-color="#0A2F5C"/><stop offset=".6" stop-color="#1A72B0"/><stop offset="1" stop-color="#2B4596"/></linearGradient>
+<linearGradient id="gd" gradientUnits="userSpaceOnUse" x1="3" y1="29" x2="29" y2="3"><stop offset="0" stop-color="#D6E6F7"/><stop offset=".6" stop-color="#7DB7E8"/><stop offset="1" stop-color="#93A4E6"/></linearGradient>
+<mask id="k" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><circle cx="26.95" cy="5.05" r="4.5" fill="#000"/></mask>
+<path id="lp" d="M16 3 L10 3 A7 7 0 0 0 3 10 L3 22 A7 7 0 0 0 10 29 L22 29 A7 7 0 0 0 29 22 L29 16"/><path id="rn" d="M16 3 L22 3 A7 7 0 0 1 29 10 L29 16" stroke-dasharray="3 2.75"/>
+<symbol id="ml" viewBox="0 0 32 32"><g mask="url(#k)" fill="none" stroke-width="3"><use xlink:href="#lp" stroke="url(#gl)"/><use xlink:href="#rn" stroke="#1A72B0"/></g><circle cx="26.95" cy="5.05" r="3" fill="#2B4596"/></symbol>
+<symbol id="md" viewBox="0 0 32 32"><g mask="url(#k)" fill="none" stroke-width="3"><use xlink:href="#lp" stroke="url(#gd)"/><use xlink:href="#rn" stroke="#4E9DE2"/></g><circle cx="26.95" cy="5.05" r="3" fill="#7088DC"/></symbol>
+<symbol id="m1" viewBox="0 0 32 32"><g mask="url(#k)" fill="none" stroke="currentColor" stroke-width="3"><use xlink:href="#lp"/><use xlink:href="#rn"/></g><circle cx="26.95" cy="5.05" r="3" fill="currentColor"/></symbol>
+</defs><use xlink:href="#ml" color="#0A111E" width="320" height="320"/></svg>
