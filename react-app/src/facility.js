@@ -97,7 +97,7 @@ function ride(o, c, t) {   // place o on curve c, facing along it
 // canvases exist only in the browser; the tests build worlds without them
 const paper = (w, h) => (typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: w, height: h }))
 const face = (size, weight = 400) => `${weight} ${Math.round(size)}px "Segoe UI", sans-serif`
-const INK = { bg: '#0e1715', tile: '#16241f', dim: '#8fa39b', text: '#f2f3ef', hi: '#7fd1c5', warn: '#e2b23a' }
+const INK = { bg: '#0a111e', tile: '#121d30', dim: '#a9bdd6', text: '#fbfaf3', hi: '#7db7e8', warn: '#e2b23a' }
 const EXPOSURE = 1.5
 // three's AgX leaves out its look, which left the hall grey and flat: this adds Blender's Punchy look, deeper
 // shadows and fuller colour. The line it replaces is gone once it's in, so a hot reload can't apply it twice.
@@ -247,15 +247,15 @@ function home(scene, C) {
   const screen = display(scene, [6.4, 3.6], [2.5, 3.6, -9.44])
   const mapX = x => 600 + ((x + 19) / 48) * 640, mapZ = z => 130 + ((z + 10) / 18) * 540
   const paint = (now, status, L) => (ctx, W, H) => {
-    board(ctx, W, H, 'SITE OVERVIEW  ·  LIVE')
+    board(ctx, W, H, 'Site overview  ·  live')
     ;[['Orders this hour', String(1240 + (Math.floor(now / 4000) % 40))], ['Robots available', '7 of 8'],
       ['Site load', `${212 + Math.round(6 * Math.sin(now / 1300))} / 250 kW`], ['AMR-07', status]]
       .forEach(([label, value], i) => kpi(ctx, 48, 110 + i * 140, 500, 120, label, value, i === 3))
     ctx.fillStyle = INK.tile; ctx.fillRect(590, 110, 650, 580)
-    ctx.fillStyle = '#2d3d38'
+    ctx.fillStyle = '#263a58'
     for (const z of ROWS) ctx.fillRect(mapX(X0), mapZ(z - 0.5), mapX(-1.4) - mapX(X0), mapZ(z + 0.5) - mapZ(z - 0.5))
     if (L.plan > 0.01) {
-      ctx.setLineDash([10, 8]); ctx.strokeStyle = `rgba(127,209,197,${L.plan})`; ctx.lineWidth = 3
+      ctx.setLineDash([10, 8]); ctx.strokeStyle = `rgba(125,183,232,${L.plan})`; ctx.lineWidth = 3
       ctx.strokeRect(mapX(17.5), mapZ(-9), mapX(28) - mapX(17.5), mapZ(7) - mapZ(-9)); ctx.setLineDash([])
     }
     ctx.fillStyle = INK.text
@@ -275,7 +275,7 @@ function home(scene, C) {
     plan.add(g, e)
   }
   plan.add(dimension([17.5, 0.05, 8.2], [28, 0.05, 8.2], [0, 0, 0.4], mat(C.A)), dimension([29.2, 0.05, -9], [29.2, 0.05, 7], [0.4, 0, 0], mat(C.A)))
-  sign(plan, 'PHASE 2 · PLANNED', [22.75, 0.012, 5.6], { w: 7, ink: '#' + C.A.getHexString() })   // sprayed inside the taped outline
+  sign(plan, 'Phase 2 · planned', [22.75, 0.012, 5.6], { w: 7, ink: '#' + C.A.getHexString() })   // sprayed inside the taped outline
 
   const shelfSpot = new THREE.Vector3(-8.15, 0.68, -5.25), benchSpot = new THREE.Vector3(1.6, 1.08, -5.25), top = new THREE.Vector3()
   return (L, now, dt, k) => {
@@ -345,7 +345,8 @@ async function loadSet(renderer) {
     if (!o.isMesh) return
     const src = o.material, name = src.name
     if (src.map) src.map.anisotropy = aniso   // floors and walls are seen at a grazing angle
-    const base = { map: src.map, color: src.color, lightMap: light, lightMapIntensity: Math.PI * scale }
+    // ponytail: bay paint takes the accent here, so a colour change needs no 20-minute re-bake (the lightmap keeps a trace of the old bounce)
+    const base = { map: src.map, color: name === 'bay' ? new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) : src.color, lightMap: light, lightMapIntensity: Math.PI * scale }
     // lamps at the radiance of the bake's area lights (110 W over 1.3 x 0.22 m): white on screen either way, but the
     // cube map that lights the robots has to see them that bright, or the robots get only the bounce and come out grey
     o.material = name === 'lens' || name === 'sky' ? new THREE.MeshBasicMaterial({ color: src.emissive.clone().multiplyScalar(name === 'sky' ? 2.2 : 120) })

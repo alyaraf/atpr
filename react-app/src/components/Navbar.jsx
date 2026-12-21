@@ -86,7 +86,7 @@ export default function Navbar() {
         ))}
       </div>
 
-      <a className="btn primary" href="#contact">Contact Us</a>
+      <a className="btn primary" href="#contact">Contact us</a>
     </div></nav>
   )
 }

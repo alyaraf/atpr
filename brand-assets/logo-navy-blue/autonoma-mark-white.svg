@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="256" height="256">
+  <title>Autonoma Solutions — mark (one colour, white)</title>
+  <defs>
+    <mask id="k" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+      <rect width="32" height="32" fill="#fff"/><circle cx="26.95" cy="5.05" r="4.5" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#k)" fill="none" stroke-width="3" stroke-linecap="butt">
+    <path d="M16 3 L10 3 A7 7 0 0 0 3 10 L3 22 A7 7 0 0 0 10 29 L22 29 A7 7 0 0 0 29 22 L29 16" stroke="#fbfaf3"/>
+    <path d="M16 3 L22 3 A7 7 0 0 1 29 10 L29 16" stroke="#fbfaf3" stroke-dasharray="3 2.75"/>
+  </g>
+  <circle cx="26.95" cy="5.05" r="3" fill="#fbfaf3"/>
+</svg>

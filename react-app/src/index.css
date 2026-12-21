@@ -1,8 +1,8 @@
 :root{
-  --bg:#fbfaf3; --bg-1:#f3f3eb; --panel:#fcfbf7; --line:#d9dcd4;
-  --line-2:#bfc7bf; --ink:#212a27; --ink-2:#3f4d47; --ink-3:#5c6862;
+  --bg:#fbfaf3; --bg-1:#e8eae7; --panel:#fbfaf3; --line:#d0d5d8;
+  --line-2:#768aa0; --ink:#0a111e; --ink-2:#2e4d73; --ink-3:#4d6886;
   /* one accent, plus two colours that only ever mean a state: amber warns, rose faults */
-  --accent:#17675f; --glow:#17675f80; --amber:#865613; --rose:#a13848;
+  --accent:#1a72b0; --glow:#1a72b080; --brand:#0a2f5c; --brand-2:#2b4596; --live:#7db7e8; --amber:#865613; --rose:#a13848;
   --radius:2px;
   /* One vertical scale, three steps, so air is a signal instead of a constant:
      statements take --space-loud, tinted bands --space-mid, and reference blocks
@@ -49,8 +49,8 @@ footer .brand .mark{width:24px;height:24px}
    like a box rather than like inline text */
 .btn{font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--ink);padding:8px 16px;border-radius:10px;transition:transform .25s var(--spring-soft),box-shadow .25s,border-color .2s}
 .btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
-.btn.primary:hover{background:color-mix(in srgb,var(--accent) 85%,white);color:#06110e}
-.btn.primary{background:var(--accent);color:#06110e;border-color:transparent}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 85%,white);color:#fbfaf3}
+.btn.primary{background:var(--accent);color:#fbfaf3;border-color:transparent}
 /* the AMR in-page anchors drop on mobile; the Services dropdown must not - it is
    the only route to the other four pillars */
 @media(max-width:1000px){.nav-links>a{display:none}.nav-links{margin-left:auto;gap:0}}
@@ -72,7 +72,7 @@ section.wrap{padding-top:var(--space-tight);padding-bottom:var(--space-tight)}
 .hero-cta{display:flex;gap:16px;margin-top:32px;flex-wrap:wrap}
 .hero-cta .btn{font-size:16px;padding:16px 24px;border-radius:12px}
 /* vertical drags scroll the page, horizontal drags orbit the 3D scene */
-.viewport{touch-action:pan-y;position:relative;aspect-ratio:1/.92;border:1px solid var(--line-2);border-radius:20px;overflow:hidden;background:#0a0a0e;box-shadow:0 40px 120px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+.viewport{touch-action:pan-y;position:relative;aspect-ratio:1/.92;border:1px solid var(--line-2);border-radius:20px;overflow:hidden;background:#0a111e;box-shadow:0 40px 120px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
 .viewport canvas{display:block;width:100%;height:100%}
 /* stand-in floor plan for visitors who never load three.js - a squashed grid
    reads as the same isometric warehouse without the 125kB or the motion */
@@ -91,7 +91,7 @@ section.wrap{padding-top:var(--space-tight);padding-bottom:var(--space-tight)}
 @media(max-width:960px){.viewport.wide{aspect-ratio:1/.82}
   /* the phone rule that stretches the AMR role tabs would push this past the frame */
   .viewport .vp-readout{top:16px;right:16px}}
-.tip{position:absolute;pointer-events:none;z-index:5;min-width:150px;transform:translate(-50%,-118%);background:rgba(10,12,16,.92);border:1px solid var(--accent);border-radius:11px;padding:8px 8px;font-family:var(--mono);font-size:14px;opacity:0;transition:opacity .18s var(--spring);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent)}
+.tip{position:absolute;pointer-events:none;z-index:5;min-width:150px;transform:translate(-50%,-118%);background:rgba(10,17,30,.92);border:1px solid var(--accent);border-radius:11px;padding:8px 8px;font-family:var(--mono);font-size:14px;opacity:0;transition:opacity .18s var(--spring);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent)}
 .tip.on{opacity:1}
 .tip.below{transform:translate(-50%,18%)}
 .tip .r{display:flex;justify-content:space-between;gap:16px;color:var(--ink-2)}
@@ -132,7 +132,7 @@ section.wrap{padding-top:var(--space-tight);padding-bottom:var(--space-tight)}
 /* four equal columns, so the indicator is a quarter wide and slides on --i */
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:24px;position:relative;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:13px;padding:8px;width:fit-content}
 .tab{position:relative;z-index:2;font:inherit;font-size:14px;font-weight:500;color:var(--ink-2);background:none;border:0;cursor:pointer;padding:8px 16px;border-radius:9px;transition:color .25s;white-space:nowrap}
-.tab.active{color:#06110e}
+.tab.active{color:#fbfaf3}
 .tab-ind{position:absolute;z-index:1;top:8px;left:8px;width:calc((100% - 16px) / 4);height:calc(100% - 16px);border-radius:9px;background:var(--accent);transform:translateX(calc(var(--i,0) * 100%));transition:transform .4s var(--spring-soft)}
 .tabs.two{grid-template-columns:repeat(2,1fr)}
 .tabs.two .tab-ind{width:calc((100% - 16px) / 2)}
@@ -736,8 +736,8 @@ footer .brand .mark{width:30px;height:30px}
 .nav-links a{padding-left:16px;padding-right:16px}
 .btn,.hero-cta .btn,.menu-btn,.nav-links a{border-radius:2px}
 .btn{background:transparent;border-color:var(--line-2)}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.primary:hover{background:#104e48;color:#fff}
+.btn.primary{background:var(--accent);color:#fbfaf3}
+.btn.primary:hover{background:#0a2f5c;color:#fbfaf3}
 h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.2}
 .hero h1,.hub-hero h1,.svc-hero h1{font-size:clamp(34px,3.9vw,52px);line-height:1.05;letter-spacing:-.045em;font-weight:700}
 .hub-hero h1 span{display:block}
@@ -771,7 +771,7 @@ section{scroll-margin-top:92px}
 .purpose h3{font-size:27px;line-height:1.4;max-width:34ch;font-weight:700}
 .purpose .sub{font-weight:600}
 #approach{padding-top:48px}
-#contact{background:#eeeee6;border-top:1px solid var(--line-2);padding-top:var(--space-mid);padding-bottom:var(--space-mid)}
+#contact{background:var(--bg-1);border-top:1px solid var(--line-2);padding-top:var(--space-mid);padding-bottom:var(--space-mid)}
 #contact .section-body{border:0;padding-top:0}
 #contact .split.two{grid-template-columns:.8fr 1.35fr;gap:72px}
 .fld{background:var(--panel);border-color:var(--line-2);border-radius:2px}
@@ -789,12 +789,12 @@ footer{padding:48px 0 32px}
 .overview-sources{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
 .overview-sources button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;min-width:0;font:14px/1.4 var(--sans);padding:8px 16px;color:var(--ink-2);border:1px solid var(--line-2);background:var(--panel);cursor:pointer;transition:border-color .18s,background .18s}
 .overview-sources button small{font:12px/1.4 var(--mono);color:var(--ink-3)}
-.overview-sources button.selected{border-color:var(--accent);background:#e4eeE7;color:var(--accent)}
+.overview-sources button.selected{border-color:var(--accent);background:var(--accent);color:var(--bg)}
 .overview-sources button:hover{border-color:var(--accent)}
 .overview-connector{height:29px;display:flex;justify-content:center;align-items:center;color:var(--accent);position:relative;margin:0 24px}
 .overview-connector::before{content:'';position:absolute;top:0;bottom:0;left:25%;right:25%;border-left:1px solid var(--line-2);border-right:1px solid var(--line-2)}
 .overview-connector span{font-size:21px;line-height:1;background:var(--bg);z-index:1;padding:0 8px}
-.overview-core{padding:16px 24px;background:#e4eee7;border:1px solid var(--accent);text-align:center}
+.overview-core{padding:16px 24px;background:var(--bg-1);border:1px solid var(--accent);text-align:center}
 .overview-core>span{font-size:13px;color:var(--accent)}
 .overview-core strong{display:block;font-size:25px;line-height:1.3;font-weight:600;letter-spacing:-.025em;margin:4px 0}
 .overview-core p{font:12px/1.6 var(--mono);color:var(--ink-2)}
@@ -817,10 +817,10 @@ footer{padding:48px 0 32px}
 .bp-flow{gap:clamp(24px,4vw,56px)}
 .bp-zlabel{min-height:42px;font-weight:600}
 .bp-zlabel b{font-weight:600;color:var(--ink)}
-.bp-hub{border-radius:0;border-color:var(--accent);background:#e4eee7;padding:24px 16px}
+.bp-hub{border-radius:0;border-color:var(--accent);background:var(--bg-1);padding:24px 16px}
 .bp-node{background:var(--panel)}
-.bp-node.on{background:#e4eee7;border-color:var(--accent)}
-.bp-link path{stroke:#a6b5aa;stroke-width:1.3}
+.bp-node.on{background:var(--bg-1);border-color:var(--accent)}
+.bp-link path{stroke:var(--line-2);stroke-width:1.3}
 .bp-link.on path{opacity:1;stroke-width:1.8}
 .bp-link.on .bp-pulse{display:none}
 .bp-slabel{font:600 14px/1.5 var(--sans)}
@@ -828,17 +828,17 @@ footer{padding:48px 0 32px}
 .bp-status{border-color:var(--line-2);font-size:16px;min-height:3.5em}
 .bp-note{font-size:14px;max-width:78ch}
 .va-stamp span{border:0;border-radius:0;padding:0;color:var(--ink-2)}
-.va-track{background:#d9dcd4}
+.va-track{background:var(--line)}
 .va-clevel,.va-cscale,.va-table tbody th small{font-family:var(--sans)}
 .va-reset{min-height:44px}
 
 /* Dark is reserved for the example consoles - those are screens. The simulations
    are drawings, so they sit on paper like every other figure on the page. */
-.console{--bg:#192522;--bg-1:#22332e;--panel:#192522;--line:#354940;--line-2:#4d6258;--ink:#f4f5ef;--ink-2:#c2cec5;--ink-3:#aebeb3;--accent:#80d5c3;--amber:#fbbf24;--rose:#fb91a1;color:var(--ink);background:var(--bg);border-radius:2px;box-shadow:none}
+.console{--bg:#0a111e;--bg-1:#121d30;--panel:#0a111e;--line:#263a58;--line-2:#5f7596;--ink:#fbfaf3;--ink-2:#d6e6f7;--ink-3:#a9bdd6;--accent:#7db7e8;--amber:#fbbf24;--rose:#fb91a1;color:var(--ink);background:var(--bg);border-radius:2px;box-shadow:none}
 .viewport{background:var(--panel);border-color:var(--line-2);border-radius:2px;box-shadow:none}
 /* the tip kept the dark viewport's styling after the scenes moved onto paper,
    which left ink-coloured text on a near-black box - i.e. nothing readable */
-.tip{background:var(--panel);border-color:var(--line-2);border-radius:2px;font-family:var(--sans);font-size:13px;box-shadow:0 8px 28px rgba(37,46,43,.16)}
+.tip{background:var(--panel);border-color:var(--line-2);border-radius:2px;font-family:var(--sans);font-size:13px;box-shadow:0 8px 28px rgba(10,17,30,.16)}
 .tip .name{letter-spacing:0}
 .tip .bar{background:var(--line)}
 .vp-tag,.vp-hint{font-family:var(--sans);font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink-2)}
@@ -849,7 +849,7 @@ footer{padding:48px 0 32px}
 .tabs{background:var(--bg-1);border-color:var(--line-2);padding:4px}
 .tab-ind{top:4px;left:4px;width:calc((100% - 8px)/4);height:calc(100% - 8px)}
 .tabs.two .tab-ind{width:calc((100% - 8px)/2)}
-.tab.active{color:#fff}
+.tab.active{color:#fbfaf3}
 .console-bar .t,.kpi .k,.kpi .d{font-family:var(--sans);letter-spacing:0;text-transform:none}
 .console-bar{padding:16px 24px}
 .kpi .v{font-variant-numeric:tabular-nums}

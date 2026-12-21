@@ -95,28 +95,28 @@ function build() {
   let vp = null
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xfcfbf7, 34, 74)
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xfbfaf3, 34, 74)
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200)
   const camR = 38, camH = 30
   let camAngle = Math.PI * 0.25, targetAngle = camAngle, scrollTilt = 0
 
   scene.add(new THREE.AmbientLight(0xffffff, 2.3))
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(12, 22, 8); scene.add(key)
-  const fill = new THREE.DirectionalLight(0xe6ebe4, 0.6); fill.position.set(-14, 10, -10); scene.add(fill)
+  const fill = new THREE.DirectionalLight(0xe8eae7, 0.6); fill.position.set(-14, 10, -10); scene.add(fill)
 
   const world = new THREE.Group(); scene.add(world)
   const span = GRID * CELL
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(span, span),
-    new THREE.MeshStandardMaterial({ color: 0xeeeee6, roughness: 0.95, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: 0xe8eae7, roughness: 0.95, metalness: 0 })
   )
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; world.add(floor)
 
-  const grid = new THREE.GridHelper(span, GRID, 0xbfc7bf, 0xd4d8cf)
+  const grid = new THREE.GridHelper(span, GRID, 0x768aa0, 0xd0d5d8)
   grid.material.opacity = 0.35; grid.material.transparent = true; world.add(grid)
 
-  const laneMat = new THREE.MeshBasicMaterial({ color: 0x17675f, transparent: true, opacity: 0.28 })
+  const laneMat = new THREE.MeshBasicMaterial({ color: 0x1a72b0, transparent: true, opacity: 0.28 })
   for (const z of CORRIDORS) {
     const lane = new THREE.Mesh(new THREE.PlaneGeometry(span, 0.12), laneMat)
     lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, z); world.add(lane)
@@ -126,8 +126,8 @@ function build() {
     aisle.rotation.x = -Math.PI / 2; aisle.position.set(x, 0.01, 0); world.add(aisle)
   }
 
-  const rackMat = new THREE.MeshStandardMaterial({ color: 0x9ca79b, roughness: 0.8, metalness: 0.05 })
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x465c50, roughness: 0.75, metalness: 0.1 })
+  const rackMat = new THREE.MeshStandardMaterial({ color: 0x768aa0, roughness: 0.8, metalness: 0.05 })
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x2e4d73, roughness: 0.75, metalness: 0.1 })
   const cartonMat = new THREE.MeshStandardMaterial({ color: 0xc1b698, roughness: 0.95 })
   function rackBlock(x, z) {
     const g = new THREE.Group()
@@ -154,8 +154,8 @@ function build() {
   for (const k of RACKS) rackBlock(k.x, k.z)
 
   const FLEET = ['AMR-A', 'AMR-B', 'AMR-C', 'AMR-D']
-  const missions = ['PICKING', 'TRANSIT', 'CHARGING', 'SORTING', 'RETURN']
-  const fleetColors = [0x17675f, 0x2f6285, 0x865613, 0x6d4a72]
+  const missions = ['Picking', 'Transit', 'Charging', 'Sorting', 'Return']
+  const fleetColors = [0x1a72b0, 0x2b4596, 0x0a2f5c, 0x7db7e8]
   const robots = []
   // every robot starts parked on a lane, which keeps routeFrom's aisle invariant true
   const spawn = () => routeFrom(
@@ -170,7 +170,7 @@ function build() {
       new THREE.MeshStandardMaterial({ color: 0x2b3532, roughness: 0.5, metalness: 0.2 }))
     body.position.y = 0.28; g.add(body)
     const pod = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0xbac1b5, roughness: 0.7, metalness: 0.1 }))
+      new THREE.MeshStandardMaterial({ color: 0xd0d5d8, roughness: 0.7, metalness: 0.1 }))
     pod.position.y = 0.54; g.add(pod)
     const bumper = new THREE.Mesh(new THREE.BoxGeometry(.92, .08, 1.12),
       new THREE.MeshStandardMaterial({ color, roughness: .6 }))
@@ -222,7 +222,7 @@ function build() {
       tip.innerHTML =
         `<div class="name">${u.id}</div>` +
         `<div class="r">X:<b>${p.x.toFixed(1)}</b> Z:<b>${p.z.toFixed(1)}</b></div>` +
-        `<div class="r">MISSION:<b>${u.mission}</b></div>` +
+        `<div class="r">Mission: <b>${u.mission}</b></div>` +
         `<div class="r">SOC:<b>${u.battery.toFixed(0)}%</b></div>` +
         `<div class="bar"><i style="width:${u.battery}%"></i></div>`
       tip.classList.add('on')
@@ -269,7 +269,7 @@ function build() {
       }
       u.px = r.position.x; u.pz = r.position.z
       u.beacon.material.opacity = 0.6 + 0.4 * Math.sin(performance.now() * 0.005 + u.t * 10)
-      u.battery += (u.mission === 'CHARGING' ? 0.04 : -0.01); u.battery = Math.max(8, Math.min(100, u.battery))
+      u.battery += (u.mission === 'Charging' ? 0.04 : -0.01); u.battery = Math.max(8, Math.min(100, u.battery))
     }
     enforceMinDistance(robots)
     avoidRacks(robots)

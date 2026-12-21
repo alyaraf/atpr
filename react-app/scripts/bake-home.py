@@ -150,7 +150,7 @@ material('brace', '#3a6282', 0.5)
 material('wood', rough=0.85, img=TEX['wood'])
 material('load', rough=0.8, img=TEX['carton'])
 material('tape', '#d9aa2b', 0.6)                        # safety yellow, on the floor and the guards
-material('bay', '#17675f', 0.6)                         # the site's accent: charging bays
+material('bay', '#1a72b0', 0.6)                         # the site's accent: charging bays
 material('steel', '#c3c6c3', 0.45, 0.6)
 material('stand', '#59636a', 0.5, 0.3)
 material('dark', '#272c2c', 0.5)

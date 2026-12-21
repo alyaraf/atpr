@@ -62,19 +62,19 @@ export function cablePath(bayX) {
 }
 
 // the site accent, matching --accent in index.css
-const ACCENT = 0x17675f
+const ACCENT = 0x1a72b0
 
 function build() {
   const canvas = document.createElement('canvas')
   let viewport = null, onState = null
   const accent = new THREE.Color(ACCENT)
-  const idle = new THREE.Color(0x97a29b)
+  const idle = new THREE.Color(0x768aa0)
   const deny = new THREE.Color(0xa13848)
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const scene = new THREE.Scene()
-  scene.fog = new THREE.Fog(0xfcfbf7, 45, 90)
+  scene.fog = new THREE.Fog(0xfbfaf3, 45, 90)
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
   const camR = 20, camH = 9
   const START = Math.PI * 0.14
@@ -86,7 +86,7 @@ function build() {
   // the accent rim sits over the bay row, so the charging half of the deck reads warmest
   const rim = new THREE.PointLight(ACCENT, 1.4, 34)
   rim.position.set(0, 4.5, -3); scene.add(rim)
-  const fill = new THREE.PointLight(0xe6ebe4, 0.6, 34)
+  const fill = new THREE.PointLight(0xe8eae7, 0.6, 34)
   fill.position.set(9, 5, 8); scene.add(fill)
 
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -99,7 +99,7 @@ function build() {
   /* ---------- the deck ---------- */
   const concrete = new THREE.MeshStandardMaterial({ color: 0xaeaca2, roughness: 0.94, metalness: 0.04 })
   const kerb = new THREE.MeshStandardMaterial({ color: 0xacaa9f, roughness: 0.9, metalness: 0.05 })
-  const capMat2 = new THREE.MeshStandardMaterial({ color: 0x6f7a72, roughness: 0.5, metalness: 0.3 })
+  const capMat2 = new THREE.MeshStandardMaterial({ color: 0x4d6886, roughness: 0.5, metalness: 0.3 })
 
   const slab = new THREE.Mesh(new THREE.BoxGeometry(17, 0.34, 12.4), concrete)
   slab.position.set(0, -0.17, -0.6); world.add(slab)
@@ -148,7 +148,7 @@ function build() {
     new THREE.MeshStandardMaterial({ color: 0x9d9b91, roughness: 0.85 }))
   core.position.set(-7.0, 1.3, 3.4); world.add(core)
   const coreGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5),
-    new THREE.MeshStandardMaterial({ color: 0x7d908d, roughness: 0.1, metalness: 0.4 }))
+    new THREE.MeshStandardMaterial({ color: 0x768aa0, roughness: 0.1, metalness: 0.4 }))
   coreGlass.position.set(-7.0, 1.4, 4.61); world.add(coreGlass)
 
   const paintMat = new THREE.MeshBasicMaterial({ color: 0xfbfaf2, transparent: true, opacity: 0.95 })
@@ -296,7 +296,7 @@ function build() {
   const plinthMat = new THREE.MeshStandardMaterial({ color: 0x0c0f16, roughness: 0.7, metalness: 0.3 })
   const columnGeo = new THREE.BoxGeometry(0.4, 1.2, 0.28)
   const columnMat = new THREE.MeshStandardMaterial({
-    color: 0x66776e, roughness: 0.35, metalness: 0.7, envMapIntensity: 0.5,
+    color: 0x4d6886, roughness: 0.35, metalness: 0.7, envMapIntensity: 0.5,
   })
   const capGeo = new THREE.BoxGeometry(0.44, 0.34, 0.32)
   const capMat = new THREE.MeshStandardMaterial({
@@ -390,7 +390,7 @@ function build() {
   const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), eyeMat)
   eye.position.set(0, 0.14, -0.05); anpr.add(eye)
   const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x5b665f, roughness: 0.5, metalness: 0.6 }))
+    new THREE.MeshStandardMaterial({ color: 0x4d6886, roughness: 0.5, metalness: 0.6 }))
   bracket.position.set(0, CEIL - 0.26, 0.46); world.add(bracket)
 
   // apex at the origin, base one unit along +y, so scale.y is the beam's length

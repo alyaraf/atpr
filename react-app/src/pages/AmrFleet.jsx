@@ -5,36 +5,36 @@ import './ServicePages.css'
 
 /* ---------- data ---------- */
 const MODULES = [
-  ['Robot Fleet Monitoring', 'Real-time position, battery SOC, and mission state across every AMR vendor.'],
-  ['Inventory Visibility', 'Live stock levels reconciled against WMS and physical fleet movements.'],
-  ['Task Management', 'Assign, sequence, and track picking, sorting, and replenishment work.'],
+  ['Robot fleet monitoring', 'Real-time position, battery SOC, and mission state across every AMR vendor.'],
+  ['Inventory visibility', 'Live stock levels reconciled against WMS and physical fleet movements.'],
+  ['Task management', 'Assign, sequence, and track picking, sorting, and replenishment work.'],
   ['Operational KPIs', 'Throughput, availability, and velocity surfaced per role and per zone.'],
-  ['Analytics Engine', 'Trend, forecast, and bottleneck detection over the normalised feed.'],
-  ['Alerts & Anomalies', 'Rule-based and threshold alerts routed to the right operator instantly.'],
-  ['API Hub', 'REST, SDK, MQTT, and WebSocket endpoints over one schema.'],
+  ['Analytics engine', 'Trend, forecast, and bottleneck detection over the normalised feed.'],
+  ['Alerts & anomalies', 'Rule-based and threshold alerts routed to the right operator instantly.'],
+  ['API hub', 'REST, SDK, MQTT, and WebSocket endpoints over one schema.'],
 ]
 const ROLES = {
   exec: { label: 'Executive', title: 'Executive view · demonstration', desc: 'Global KPIs · portfolio-wide health · sample data',
-    kpis: [['Network Throughput', '94.2', '%', 'up', '+1.4%'], ['Cost / Order', '$1.18', '', 'up', '-6%'], ['Fleet ROI', '2.4', 'x', 'up', '+0.3'], ['SLA Adherence', '98.7', '%', 'up', '+0.9%']],
+    kpis: [['Network throughput', '94.2', '%', 'up', '+1.4%'], ['Cost / order', '$1.18', '', 'up', '-6%'], ['Fleet ROI', '2.4', 'x', 'up', '+0.3'], ['SLA adherence', '98.7', '%', 'up', '+0.9%']],
     spark: [40, 55, 48, 62, 70, 66, 78, 84, 80, 92, 88, 94] },
-  ops: { label: 'Ops Manager', title: 'Operations manager · demonstration', desc: 'Fleet operations · zone control · sample data',
-    kpis: [['Fleet Availability', '99.1', '%', 'up', '+0.2%'], ['Active Missions', '312', '', 'up', '+18'], ['Avg Latency', '12', 'ms', 'up', '-3ms'], ['Exceptions', '4', '', 'down', '+1']],
+  ops: { label: 'Ops manager', title: 'Operations manager · demonstration', desc: 'Fleet operations · zone control · sample data',
+    kpis: [['Fleet availability', '99.1', '%', 'up', '+0.2%'], ['Active missions', '312', '', 'up', '+18'], ['Avg latency', '12', 'ms', 'up', '-3ms'], ['Exceptions', '4', '', 'down', '+1']],
     spark: [60, 72, 68, 80, 76, 88, 84, 90, 86, 94, 91, 99] },
-  lead: { label: 'Team Leader', title: 'Team leader · demonstration', desc: 'Zone velocity · station coordination · sample data',
-    kpis: [['Pick Velocity', '142', '/hr', 'up', '+11'], ['Team On-shift', '9', '', 'up', '-'], ['Queue Depth', '23', '', 'down', '+4'], ['Idle Time', '3.1', '%', 'up', '-0.8%']],
+  lead: { label: 'Team leader', title: 'Team leader · demonstration', desc: 'Zone velocity · station coordination · sample data',
+    kpis: [['Pick velocity', '142', '/hr', 'up', '+11'], ['Team on-shift', '9', '', 'up', '-'], ['Queue depth', '23', '', 'down', '+4'], ['Idle time', '3.1', '%', 'up', '-0.8%']],
     spark: [100, 120, 110, 132, 128, 140, 136, 145, 138, 150, 142, 148] },
-  worker: { label: 'Station Worker', title: 'Station worker · demonstration', desc: 'Next task · guided execution · sample data',
-    kpis: [['Current Task', 'PICK', '', 'up', 'A-14'], ['Items Left', '17', '', 'down', '-'], ['Rate vs Target', '108', '%', 'up', '+8%'], ['Next AMR', '28', 's', 'up', 'inbound']],
+  worker: { label: 'Station worker', title: 'Station worker · demonstration', desc: 'Next task · guided execution · sample data',
+    kpis: [['Current task', 'Pick', '', 'up', 'A-14'], ['Items left', '17', '', 'down', '-'], ['Rate vs target', '108', '%', 'up', '+8%'], ['Next AMR', '28', 's', 'up', 'inbound']],
     spark: [70, 90, 85, 95, 88, 100, 96, 105, 102, 108, 104, 110] },
 }
 const STEPS = [
-  ['Customer Order Ingestion', 'Orders arrive from the ERP and are mapped into the platform schema.'],
-  ['WMS Reconciliation', 'Stock and location data synced from the warehouse management system.'],
-  ['Task Generation', 'Work is decomposed into pick, sort, and transport missions.'],
-  ['Fleet Dispatch', 'Missions routed to available AMRs across vendors via the integration layer.'],
-  ['Live Telemetry Capture', 'Position, SOC, and state streamed over MQTT / WebSocket.'],
-  ['Analytics & Alerting', 'Core engine detects bottlenecks and fires threshold alerts.'],
-  ['What People See', 'The console each role uses, updated as the telemetry lands.'],
+  ['Customer order ingestion', 'Orders arrive from the ERP and are mapped into the platform schema.'],
+  ['WMS reconciliation', 'Stock and location data synced from the warehouse management system.'],
+  ['Task generation', 'Work is decomposed into pick, sort, and transport missions.'],
+  ['Fleet dispatch', 'Missions routed to available AMRs across vendors via the integration layer.'],
+  ['Live telemetry capture', 'Position, SOC, and state streamed over MQTT / WebSocket.'],
+  ['Analytics & alerting', 'Core engine detects bottlenecks and fires threshold alerts.'],
+  ['What people see', 'The console each role uses, updated as the telemetry lands.'],
 ]
 const MATRIX = [
   ['Telemetry sources', 'Isolated per vendor', 'One adapter per vendor'],
@@ -45,18 +45,18 @@ const MATRIX = [
   ['Extensibility', 'Custom per integration', 'Modular API hub'],
 ]
 const PHASES = [
-  ['Technical Alignment', 'Map existing ERP, WMS, and fleet systems to the platform schema.'],
-  ['Integration Design', 'Select REST / SDK / MQTT / WebSocket adapters per source.'],
-  ['Sandbox Deployment', 'Stand up the platform against a mirrored telemetry stream.'],
-  ['Role Configuration', 'Set up what each role sees.'],
+  ['Technical alignment', 'Map existing ERP, WMS, and fleet systems to the platform schema.'],
+  ['Integration design', 'Select REST / SDK / MQTT / WebSocket adapters per source.'],
+  ['Sandbox deployment', 'Stand up the platform against a mirrored telemetry stream.'],
+  ['Role configuration', 'Set up what each role sees.'],
   ['Validation & UAT', 'Verify KPIs, alerts, and latency against SLA targets.'],
-  ['Production Rollout', 'Cut over live fleets with monitored, staged activation.'],
+  ['Production rollout', 'Cut over live fleets with monitored, staged activation.'],
 ]
 const ARCH = [
-  ['Enterprise Utilities & Hardware Fleets', 'ERP, WMS, fleet management and the AMRs themselves.'],
-  ['High-Speed Secure Integration Layer', 'REST, SDK, MQTT and WebSocket adapters, one per source.'],
-  ['Core Platform Engine', 'Aggregation, normalisation, rules and alerts, analytics.'],
-  ['Role-Based Presentation Layer', 'Worker, team leader, ops manager, executive.'],
+  ['Enterprise utilities & hardware fleets', 'ERP, WMS, fleet management and the AMRs themselves.'],
+  ['High-speed secure integration layer', 'REST, SDK, MQTT and WebSocket adapters, one per source.'],
+  ['Core platform engine', 'Aggregation, normalisation, rules and alerts, analytics.'],
+  ['Role-based presentation layer', 'Worker, team leader, ops manager, executive.'],
 ]
 
 /* ---------- 3D warehouse ---------- */
@@ -92,7 +92,7 @@ function Hero() {
       <h1>Mixed fleets, one floor</h1>
       <p className="lead">Your robots come from different vendors. Your floor should not have to care.</p>
       <div className="hero-cta">
-        <a className="btn primary" href="#architecture">Explore Architecture</a>
+        <a className="btn primary" href="#architecture">Explore architecture</a>
         <a className="btn" href="#consoles">Demo consoles</a>
       </div>
     </div>

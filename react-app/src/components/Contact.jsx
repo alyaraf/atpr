@@ -62,7 +62,7 @@ Website: ${f.website}`
         <div className="silo"><span className="ic">◆</span> Enterprise integration <span className="ok">✓ REST · SDK · MQTT</span></div>
         <div className="silo"><span className="ic">◆</span> Sandbox deployment <span className="ok">✓ mirrored stream</span></div>
         <div className="silo"><span className="ic">⌂</span> 124 City Road, London EC1V 2NX, UK</div>
-        <a className="btn primary" style={{ marginTop: 16 }} href="mailto:contact@autonomasolutions.uk?subject=Autonoma%20Solutions%20Inquiry">Email Us →</a></div>
+        <a className="btn primary" style={{ marginTop: 16 }} href="mailto:contact@autonomasolutions.uk?subject=Autonoma%20Solutions%20Inquiry">Email us →</a></div>
       <div className="panel"><h3>Request a proposal</h3><div className="sub">logged · scheduled · answered in 24h</div>
         <form onSubmit={submit}>
           <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
