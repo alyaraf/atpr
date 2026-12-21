@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
-  <title>Autonoma Solutions · Where software meets the physical world</title>
-  <meta name="description" content="Autonoma Solutions engineers connect digital and physical systems: robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
+  <title>Autonoma Solutions · Vehicle fleet management and GPS tracking</title>
+  <meta name="description" content="Autonoma Solutions runs a vehicle fleet management platform (GPS tracking, driver behaviour, fuel and EV energy, maintenance and video) and engineers robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
 
   <!-- SVG-capable browsers take favicon.svg; everything else falls back to the .ico,
        whose 16/32/48 frames are each drawn separately rather than downscaled. -->
@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" />
 
-  <!-- the home page's 3D story opens on a still of its first frame (MainHub.css): fetched now, it is there with
+  <!-- the robotics page's 3D story opens on a still of its first frame (ServicePages.css): fetched now, it is there with
        the first paint rather than once the app has rendered. Reduced-motion visitors get no scene, so no still -->
   <script>
-    if (location.pathname === '/' && matchMedia('(prefers-reduced-motion: no-preference)').matches)
+    if (location.pathname === '/robotics-logistics' && matchMedia('(prefers-reduced-motion: no-preference)').matches)
       document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: innerWidth > 900 ? '/story-wide.webp' : '/story-narrow.webp' }))
   </script>
 
@@ -33,8 +33,8 @@
   <meta name="theme-color" content="#fbfaf3" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Autonoma Solutions · Where software meets the physical world" />
-  <meta property="og:description" content="Four engineering practices under one delivery model: robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
+  <meta property="og:title" content="Autonoma Solutions · Vehicle fleet management and GPS tracking" />
+  <meta property="og:description" content="Vehicle fleet management, plus robotics and smart logistics, mobility and energy systems, software and digital products, and engineering consultancy." />
   <meta property="og:url" content="https://autonomasolutions.uk/" />
   <meta property="og:image" content="https://autonomasolutions.uk/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />

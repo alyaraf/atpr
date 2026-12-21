@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-/* The home page's scroll story: a warehouse modelled and lit in Blender
+/* The robotics page's scroll story: a warehouse modelled and lit in Blender
    (scripts/bake-home.py). Its light is path traced once and baked into a lightmap,
    so a frame costs the GPU a texture lookup per pixel instead of shadow maps and
    lights. Everything that moves is built here. It follows one robot's job through

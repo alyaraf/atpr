@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
-import Section, { LIVE_3D, Capabilities, Matrix } from '../components/Section.jsx'
+import { useState } from 'react'
+import Section, { Capabilities, Matrix } from '../components/Section.jsx'
+import FacilityStory from '../components/FacilityStory.jsx'
 import { WAREHOUSE_INTELLIGENCE } from '../services.js'
 import './ServicePages.css'
 
@@ -59,31 +60,19 @@ const ARCH = [
   ['Role-based presentation layer', 'Worker, team leader, ops manager, executive.'],
 ]
 
-/* ---------- 3D warehouse ---------- */
-function WarehouseCanvas() {
-  const viewportRef = useRef()
+// the scroll story over the baked warehouse (facility.js): one robot's job, one chapter per camera shot
+const STORY = [
+  { label: 'Mission', title: 'An order lands. AMR-07 goes down aisle B for the tote.',
+    text: 'Whoever built the robot, its mission, battery and position sit on one live screen, next to every other fleet in the building.',
+    extra: <a className="btn primary" href="#contact">Book a demo</a> },
+  { label: 'Charging', title: 'Order picked, battery at 18%. It docks to charge.',
+    text: 'Battery state streams in with everything else, so a low robot shows up before it becomes a stalled mission.' },
+  { label: 'Live view', title: 'Every robot, charger and order on one live screen.',
+    text: 'Each vendor gets its own adapter; everything lands in one schema, so the console never cares who made the robot.' },
+  { label: 'Next zone', title: 'Then phase two, designed before it is built.',
+    text: 'More robots, docks or a second vendor get planned against the same model before anything is bought.' },
+]
 
-  /* three.js is ~125kB gzipped of decoration, so it is imported here rather than
-     at the top of the file: reduced-motion visitors never fetch it and get the
-     drawn floor plan in .viewport.flat instead. The canvas and the hover tip are
-     the scene's own, not React's - they outlive this mount so a second visit does
-     not rebuild the scene. */
-  useEffect(() => {
-    if (!LIVE_3D) return
-    let detach, gone = false
-    import('../warehouse.js').then(({ mountWarehouse }) => {
-      if (!gone) detach = mountWarehouse(viewportRef.current)
-    })
-    return () => { gone = true; detach?.() }
-  }, [])
-
-  return (
-    <div className={'viewport' + (LIVE_3D ? '' : ' flat')} ref={viewportRef}>
-      <span className="vp-tag">Warehouse fleet · simulation</span>
-      {LIVE_3D && <span className="vp-hint">drag to orbit · hover a robot</span>}
-    </div>
-  )
-}
 /* ---------- sections ---------- */
 function Hero() {
   return (<header className="wrap"><div className="hero">
@@ -96,7 +85,6 @@ function Hero() {
         <a className="btn" href="#consoles">Demo consoles</a>
       </div>
     </div>
-    <div><WarehouseCanvas /><p className="sim-caption">{LIVE_3D ? 'Illustrative warehouse fleet. Drag to orbit; hover a robot to inspect its simulated state.' : 'Static warehouse floor plan. Animation is disabled to respect your motion preference.'}</p></div>
   </div>
   </header>)
 }
@@ -223,6 +211,7 @@ function WarehouseIntelligence() {
 
 export default function AmrFleet() {
   return (<div className="service-page service-robotics">
+    <FacilityStory script="home" kicker="One robot's job" chapters={STORY} />
     <Hero />
     <Problem /><Consoles /><Architecture /><Modules />
     <div className="wrap workflow-detail"><details className="service-disclosure"><summary>Follow an order through all seven integration steps</summary><Workflow /></details></div>

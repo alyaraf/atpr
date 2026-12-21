@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import Section, { LIVE_3D, Capabilities } from '../components/Section.jsx'
 import Blueprint from '../components/IntegrationDiagram.jsx'
 import Assessment from '../components/Assessment.jsx'
+import FleetConfigurator from '../components/FleetConfigurator.jsx'
 import { byPath } from '../services.js'
 import { ProductWorkbench, DecisionBrief } from '../components/ServiceExamples.jsx'
 import './ServicePages.css'
@@ -73,6 +74,18 @@ function ParkingCanvas() {
 
 /* Distinct openings and demonstrations; shared delivery content stays in services.js. */
 const FEATURE = {
+  'fleet-management': {
+    title: 'Know where every vehicle is, and how it is driven.', label: 'Fleet Management', cta: ['configurator', 'Configure your fleet'], capabilityTitle: 'One platform, every vehicle.', aboutTitle: 'Our platform, our team.',
+    section: (
+      <Section id="configurator">
+        <div className="sec-head">
+          <h2>Configure your fleet.</h2>
+          <p>Pick your vehicles and what you need to see. We will come back with a setup and a price built around it.</p>
+        </div>
+        <FleetConfigurator />
+      </Section>
+    ),
+  },
   'mobility-energy': { title: 'Every departure starts with a charge.', label: 'Mobility & Energy Systems', cta: ['capabilities', 'Explore the system'], hero: <ParkingCanvas />, capabilityTitle: 'The charging estate, end to end.', aboutTitle: 'Built from fleet telemetry.' },
   'software-digital': {
     title: 'Software built around the work.', label: 'Software & Digital Products', opening: <ProductWorkbench />, capabilityTitle: 'What the product needs.', aboutTitle: 'Built to live with existing systems.',

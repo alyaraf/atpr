@@ -7,8 +7,8 @@ import NotFound from './pages/NotFound.jsx'
 import { SERVICES } from './services.js'
 import { LIVE_3D } from './components/Section.jsx'
 
-// AMR is the only route with a 3D scene at the top of the page; the scene splits
-// again inside WarehouseCanvas, so no other route pays for three.js up front.
+// AMR opens on a 3D scroll story; it imports facility.js itself, so no other
+// route pays for three.js up front.
 const AmrFleet = lazy(() => import('./pages/AmrFleet.jsx'))
 
 // ...but a route change then waits on that download, so warm the chunks once the
@@ -17,10 +17,9 @@ function warm() {
   import('./pages/AmrFleet.jsx')
   if (!LIVE_3D) return
   const build = () => {
-    import('./warehouse.js').then(m => m.warmWarehouse())
     import('./parking.js').then(m => m.warmParking())
   }
-  // building those scenes holds the main thread for ~0.5 s, which the home page's own scene needs every
+  // building those scenes holds the main thread for ~0.5 s, which the robotics page's scroll story needs every
   // frame while its story is on screen: there, wait until the story is scrolled past or left
   const story = document.getElementById('story')
   if (!story) return build()

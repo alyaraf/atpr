@@ -5,7 +5,7 @@ import { LIVE_3D } from './Section.jsx'
 /* Chapters scroll over one pinned 3D facility (facility.js), which runs the
    camera script named by `script`. Each chapter is a full screen tall; k is how
    far through them we are, with chapter i centred at k = i + 0.5.
-   chapters: [{ label, title, text, to?, cta? }]. Reduced-motion visitors get
+   chapters: [{ label, title, text, to?, cta?, extra? }]. Reduced-motion visitors get
    the chapters as plain text, without the scene. */
 export default function FacilityStory({ script, kicker, chapters }) {
   const root = useRef(null), stage = useRef(null), bar = useRef(null)
@@ -50,7 +50,10 @@ export default function FacilityStory({ script, kicker, chapters }) {
               <p className="story-num">{num(i)} <span>/ {num(n - 1)}</span></p>
               <h2>{c.title}</h2>
               <p>{c.text}</p>
-              {c.to && <Link to={c.to} className="story-link">{c.cta} <span aria-hidden="true">&rarr;</span></Link>}
+              <div className="story-actions">
+                {c.extra}
+                {c.to && <Link to={c.to} className="story-link">{c.cta} <span aria-hidden="true">&rarr;</span></Link>}
+              </div>
             </div>
           </article>
         ))}

@@ -854,7 +854,6 @@ footer{padding:48px 0 32px}
 .console-bar{padding:16px 24px}
 .kpi .v{font-variant-numeric:tabular-nums}
 .dotstat i{box-shadow:none}
-.sim-caption{font-size:14px;line-height:1.6;color:var(--ink-2);margin-top:16px}
 
 @media(max-width:1100px){
   .wrap{padding-left:32px;padding-right:32px}

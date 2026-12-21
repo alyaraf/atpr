@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import Section from '../components/Section.jsx'
 import EngineeringStudy from '../components/EngineeringStudy.jsx'
-import FacilityStory from '../components/FacilityStory.jsx'
 import { SERVICES, HUB_PURPOSE } from '../services.js'
 import './MainHub.css'
 
@@ -35,43 +34,32 @@ function Hero() {
   return (
     <header className="wrap hub-opening"><div className="hub-hero reveal in">
       <div className="hub-heading">
-        <p className="eyebrow">Industrial systems engineering</p>
-        <h1>Where software meets the physical world.</h1>
+        <p className="eyebrow">Vehicle fleet management</p>
+        <h1>One platform for every vehicle in your fleet.</h1>
       </div>
       <div className="hub-intro">
         <p className="lead">
-          We build the software between industrial hardware and the people running it: robots, chargers,
-          depots, warehouses. Machines that keep running whether or not your deployment went well.
+          Live GPS tracking, driver behaviour, fuel and EV energy, maintenance and video, for fleets in
+          the UK and the Gulf. Alongside it we build robotics, charging and software systems.
         </p>
         <div className="hero-cta">
-          <a className="btn primary" href="#pillars">Explore our solutions</a>
-          <a className="btn" href="#approach">How we work</a>
+          <a className="btn primary" href="#contact">Book a demo</a>
+          <Link className="btn" to="/fleet-management">See the platform</Link>
         </div>
       </div>
     </div><EngineeringStudy /></header>
   )
 }
 
-// the home story follows one robot's job; each chapter is where a service comes in
-const STORY = {
-  'robotics-logistics': 'An order lands. AMR-07 goes down aisle B for the tote.',
-  'mobility-energy': 'Order picked, battery at 18%. It docks to charge.',
-  'software-digital': 'Every robot, charger and order on one live screen.',
-  'engineering-consultancy': 'Then phase two, designed before it is built.',
-}
-
 export default function MainHub() {
   return (<div className="home-page">
-    <FacilityStory script="home" kicker="One order, four services" chapters={SERVICES.map(s => (
-      { label: s.short, title: STORY[s.slug], text: s.blurb, to: '/' + s.slug, cta: 'Explore ' + s.short }))} />
-
     <Hero />
 
     <Section id="pillars">
       <div className="sec-head">
-        <h2>Four services, one delivery model</h2>
+        <h2>Five services, one delivery model</h2>
         <p>
-          Robotics, energy, software, advice. Different verticals, but the work underneath is the same:
+          Vehicles, robotics, energy, software, advice. Different verticals, but the work underneath is the same:
           find out what the existing systems actually say, get them talking, and leave something the
           client can run without us.
         </p>
@@ -96,11 +84,12 @@ export default function MainHub() {
           adapter per fleet API and one schema underneath everything. That schema is the centre of the company.
         </p>
         <p>
-          The other three are the same problem wearing different hardware. A depot of chargers is a fleet
+          The other four are the same problem wearing different hardware. Vehicles on the road are a fleet
+          too, which is what <b>Fleet Management</b> tracks. A depot of chargers is a fleet
           with a different power source, so <b>Mobility &amp; Energy</b> followed. The applications and
           integrations any of it needs became <b>Software &amp; Digital Products</b>. And the question that
           comes before all of it, which vendor to buy at all, is <b>Engineering &amp; Consultancy</b>. One
-          capability, four doors. The same people work across all of them, which is possible mainly because
+          capability, five doors. The same people work across all of them, which is possible mainly because
           there are not many of us yet.
         </p>
         <p>
@@ -131,7 +120,7 @@ export default function MainHub() {
 
     <Section id="approach">
       <div className="sec-head">
-        <h2>What carries across all four</h2>
+        <h2>What carries across all five</h2>
       </div>
       <div className="ladder">
         {CAPABILITIES.map(([t, d], i) => (

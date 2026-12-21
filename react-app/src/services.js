@@ -1,9 +1,38 @@
-/* Single source of truth for the four pillars. Navbar, Footer, MainHub and
+/* Single source of truth for the five pillars. Navbar, Footer, MainHub and
    every spoke page render from this array; each entry routes at '/' + slug.
    Warehouse Intelligence is not a pillar - it is a section of the AMR page,
    so it is exported on its own below. */
 
 export const SERVICES = [
+  {
+    slug: 'fleet-management',
+    sections: [['configurator', 'Configurator'], ['capabilities', 'Capabilities'], ['about', 'About']],
+    name: 'Fleet Management',
+    short: 'Fleet Management',
+    tag: 'Vehicle telematics',
+    blurb: 'Live GPS tracking, driver behaviour, fuel and EV energy, maintenance and video for every vehicle in your fleet.',
+    cardDetails: [['Tracks', 'Location, driving, fuel, EV charge'], ['Markets', 'UK and the Gulf']],
+    contactLead: 'Running vehicles? Tell us the fleet size and what you need to see, and we will set up a demo around it.',
+    about: {
+      lead: 'Our own fleet management platform, built by the team that runs it.',
+      body: [
+        'Most fleets end up with one portal for tracking, another for fuel cards, a third for dash cams and a spreadsheet for servicing. None of them agree on what a trip is. Our platform puts the vehicle, the driver and the trip in one record, so location, driving behaviour, fuel or charge, faults and footage all line up against the same journey.',
+        'We work with fleets in the UK and the Gulf. Electric vehicles sit in the same view as diesel ones, and where a depot also needs its chargers controlled, that is the work of our Mobility & Energy team, on the same data.',
+      ],
+    },
+    hero: {
+      title: 'Fleet Management',
+      lead: 'Live GPS tracking, driver behaviour, fuel and EV energy, maintenance and video, in one platform for every vehicle you run.',
+    },
+    capabilities: [
+      ['Live GPS tracking', 'Real-time location, trip history and geofence alerts for every vehicle on one map.'],
+      ['Driver behaviour', 'Speeding, harsh braking and cornering scored per driver, with driver ID on every trip.'],
+      ['Fuel monitoring', 'Fuel use per vehicle and per route, with alerts on drops that look like theft.'],
+      ['EV energy', 'State of charge and charging sessions for electric vehicles, next to the rest of the fleet.'],
+      ['Maintenance', 'Service reminders and diagnostic fault codes, raised before a fault becomes a breakdown.'],
+      ['Video telematics', 'Dash cams that record incidents and tie the footage to the trip and the driver.'],
+    ],
+  },
   {
     slug: 'robotics-logistics',
     sections: [

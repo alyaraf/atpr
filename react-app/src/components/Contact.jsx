@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import Section from './Section.jsx'
 import { byPath } from '../services.js'
 
-const INTERESTS = ['Robotics & Smart Logistics', 'Warehouse Intelligence', 'Mobility & Energy Systems', 'Software & Digital Products', 'Engineering & Consultancy', 'Something else']
+const INTERESTS = ['Fleet Management', 'Robotics & Smart Logistics', 'Warehouse Intelligence', 'Mobility & Energy Systems', 'Software & Digital Products', 'Engineering & Consultancy', 'Something else']
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT
 /* one contact block for the whole site, so the invitation follows the route -
    the hub and the 404 get the general line */
-const HUB_LEAD = 'Tell us the operational problem. We will say which of the four services fits, or that none of them do.'
+const HUB_LEAD = 'Tell us the operational problem. We will say which of our five services fits, or that none of them do.'
 
 export default function Contact() {
   const lead = byPath[useLocation().pathname]?.contactLead ?? HUB_LEAD
@@ -18,6 +18,16 @@ export default function Contact() {
   const [bot, setBot] = useState('')
   const set = k => e => setF({ ...f, [k]: e.target.value })
   const toggle = o => () => setTags(t => t.includes(o) ? t.filter(x => x !== o) : [...t, o])
+
+  // the fleet configurator hands its summary over as the message
+  useEffect(() => {
+    const prefill = ({ detail: { msg, interest } }) => {
+      setF(f => ({ ...f, msg }))
+      setTags(t => t.includes(interest) ? t : [...t, interest])
+    }
+    addEventListener('contact:prefill', prefill)
+    return () => removeEventListener('contact:prefill', prefill)
+  }, [])
 
   const submit = async e => {
     e.preventDefault()
