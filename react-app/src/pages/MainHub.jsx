@@ -1,139 +1,124 @@
 import { Link } from 'react-router-dom'
 import Section from '../components/Section.jsx'
-import EngineeringStudy from '../components/EngineeringStudy.jsx'
+import FleetConsole from '../components/FleetConsole.jsx'
 import { SERVICES, HUB_PURPOSE } from '../services.js'
 import './MainHub.css'
 
+/* Operations-console home: a dark operator screen up top, then light pages
+   that read like the software's own panels. Classes are oc-* so the older hub
+   rules in index.css do not reach this page. */
 
-const CAPABILITIES = [
-  ['One schema first', 'Every source is flattened into the same shape before an application touches it.'],
-  ['Vendor-neutral integration', 'REST, SDK, MQTT, and WebSocket adapters written per source.'],
-  ['A view per role', 'A picker and a finance director want different things from the same data.'],
-  ['Build and operate', 'The team that scopes the work is the team that ships and runs it.'],
+const PIPELINE = [
+  ['Sources', 'One schema first', 'Robots, vehicles, chargers and enterprise systems, each read through its own adapter.'],
+  ['Adapters', 'Vendor-neutral integration', 'REST, SDK, MQTT and WebSocket, written per source and owned by you.'],
+  ['Views', 'A view per role', 'A picker and a finance director want different things from the same data.'],
+  ['Operate', 'Build and operate', 'The team that scopes the work is the team that ships and runs it.'],
 ]
 
-function ServiceCard({ s }) {
-  return (
-    <Link to={'/' + s.slug} className="hub-card">
-      <div className="hub-title"><span className="category">{s.tag}</span><h3>{s.name}</h3></div>
-      <p>{s.blurb}</p>
-      <dl className="hub-details" aria-label={`${s.name} service details`}>
-        {s.cardDetails.map(([label, value]) => (
-          <div className="hub-detail" key={label}>
-            <dt className="k">{label}</dt>
-            <dd className="v">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <span className="hub-go">Open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg></span>
-    </Link>
-  )
-}
-
-function Hero() {
-  return (
-    <header className="wrap hub-opening"><div className="hub-hero reveal in">
-      <div className="hub-heading">
-        <p className="eyebrow">Vehicle fleet management</p>
-        <h1>One platform for every vehicle in your fleet.</h1>
-      </div>
-      <div className="hub-intro">
-        <p className="lead">
-          Live GPS tracking, driver behaviour, fuel and EV energy, maintenance and video, for fleets in
-          the UK and the Gulf. Alongside it we build robotics, charging and software systems.
-        </p>
-        <div className="hero-cta">
-          <a className="btn primary" href="#contact">Book a demo</a>
-          <Link className="btn" to="/fleet-management">See the platform</Link>
-        </div>
-      </div>
-    </div><EngineeringStudy /></header>
-  )
-}
+const n = i => String(i + 1).padStart(2, '0')
+const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
 
 export default function MainHub() {
   return (<div className="home-page">
-    <Hero />
+    <header className="oc-hero">
+      <div className="wrap oc-hero-in">
+        <div className="oc-copy">
+          <p className="oc-eyebrow">Industrial systems engineering · London</p>
+          <h1>Where software meets the physical world.</h1>
+          <p className="oc-lead">
+            We build the software between industrial hardware and the people running it: robots, vehicles,
+            chargers, depots and warehouses, on one screen.
+          </p>
+          <div className="oc-actions">
+            <a className="btn primary" href="#pillars">See the four services</a>
+            <a className="btn ghost" href="#contact">Talk to an engineer</a>
+          </div>
+        </div>
+        <FleetConsole />
+      </div>
+    </header>
 
     <Section id="pillars">
-      <div className="sec-head">
-        <h2>Five services, one delivery model</h2>
+      <div className="oc-head">
+        <span className="oc-kicker">Services</span>
+        <h2>Four services, one delivery model.</h2>
         <p>
-          Vehicles, robotics, energy, software, advice. Different verticals, but the work underneath is the same:
-          find out what the existing systems actually say, get them talking, and leave something the
-          client can run without us.
+          Different verticals, the same work underneath: find out what the existing systems actually say,
+          get them talking, and leave something the client can run without us.
         </p>
       </div>
-      <div className="hub-grid">{SERVICES.map(s => <ServiceCard key={s.slug} s={s} />)}</div>
+      <div className="oc-modules">
+        {SERVICES.map((s, i) => (
+          <Link key={s.slug} to={'/' + s.slug} className="oc-module">
+            <div className="oc-module-bar"><span>Module {n(i)}</span><span>{s.tag}</span></div>
+            <h3>{s.name}</h3>
+            <p>{s.blurb}</p>
+            <dl>
+              {s.cardDetails.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+            <span className="oc-open">Open<Arrow /></span>
+          </Link>
+        ))}
+      </div>
     </Section>
 
     <Section id="about">
-      <div className="sec-head">
-        <h2>About Autonoma Solutions</h2>
-        <p>
-          We are an engineering company that builds and runs what it recommends. We were founded in 2026
-          and would rather show you how we work than a client list we have not earned yet.
-        </p>
+      <div className="oc-split">
+        <div>
+          <span className="oc-kicker">About</span>
+          <h2>A young company with an old problem.</h2>
+          <p className="oc-sub">Founded in 2026. We would rather show you how we work than a client list we have not earned yet.</p>
+        </div>
+        <div className="oc-prose">
+          <p>
+            Put two robot vendors on the same floor, say a MiR fleet doing transport alongside a Geek+
+            goods-to-person install, and you get two fleet managers, two definitions of a completed mission,
+            and no single view of the building. Fixing that means an adapter per fleet API and one schema
+            underneath everything. That schema is the centre of the company.
+          </p>
+          <p>
+            The rest is the same problem wearing different hardware. Vehicles on the road are a fleet too,
+            which is what <b>Fleet Management</b> tracks. A depot of chargers is a fleet with a different power
+            source, so <b>Mobility &amp; Energy</b> followed. The applications any of it needs became
+            <b> Software &amp; Digital Products</b>. One capability, four doors.
+          </p>
+          <p>
+            Engagements are fixed in scope and date, and the repository is handed to you at the end.
+          </p>
+        </div>
       </div>
-      <article className="narrative">
-        <h3>A young company with an old problem.</h3>
-        <p>
-          The company exists for one recurring problem. Put two robot vendors on the same floor, say a MiR
-          fleet doing transport alongside a Geek+ goods-to-person install, and you get two fleet managers,
-          two definitions of a completed mission, and no single view of the building. Fixing that means an
-          adapter per fleet API and one schema underneath everything. That schema is the centre of the company.
-        </p>
-        <p>
-          The other four are the same problem wearing different hardware. Vehicles on the road are a fleet
-          too, which is what <b>Fleet Management</b> tracks. A depot of chargers is a fleet
-          with a different power source, so <b>Mobility &amp; Energy</b> followed. The applications and
-          integrations any of it needs became <b>Software &amp; Digital Products</b>. And the question that
-          comes before all of it, which vendor to buy at all, is <b>Engineering &amp; Consultancy</b>. One
-          capability, five doors. The same people work across all of them, which is possible mainly because
-          there are not many of us yet.
-        </p>
-        <p>
-          Engagements are fixed in scope and date. The repository is handed to you at the end. And the team
-          that scopes the work is the team that ships it, because at our size it could not be anyone else.
-        </p>
-      </article>
     </Section>
 
     <Section id="purpose">
-      <div className="sec-head">
-        <h2>Mission and vision</h2>
-        <p>{HUB_PURPOSE.lead}</p>
+      <div className="oc-purpose">
+        <div>
+          <span className="oc-kicker">Mission</span>
+          <p className="oc-statement">{HUB_PURPOSE.mission.statement}</p>
+          <ul>{HUB_PURPOSE.mission.points.map(t => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div>
+          <span className="oc-kicker">Vision</span>
+          <p className="oc-statement small">{HUB_PURPOSE.vision.statement}</p>
+          <ul>{HUB_PURPOSE.vision.points.map(t => <li key={t}>{t}</li>)}</ul>
+        </div>
       </div>
-      {/* one wide statement rather than two columns: the mission carries the section
-          and the vision reads as its next clause, so this is the page's only full-width
-          moment and the only section that is not a grid */}
-      <article className="purpose">
-        <p className="sub">Mission · what we do now</p>
-        <h3>{HUB_PURPOSE.mission.statement}</h3>
-        <p className="sub">Vision · where this goes</p>
-        <p className="purpose-next">{HUB_PURPOSE.vision.statement}</p>
-        <ul className="purpose-points">
-          {[...HUB_PURPOSE.mission.points, ...HUB_PURPOSE.vision.points].map(t => <li key={t}>{t}</li>)}
-        </ul>
-      </article>
     </Section>
 
     <Section id="approach">
-      <div className="sec-head">
-        <h2>What carries across all five</h2>
+      <div className="oc-head">
+        <span className="oc-kicker">Approach</span>
+        <h2>What carries across all four.</h2>
+        <p>Every engagement runs the same pipeline, whatever hardware sits at the start of it.</p>
       </div>
-      <div className="ladder">
-        {CAPABILITIES.map(([t, d], i) => (
-          <div className="rung" key={i}>
+      <ol className="oc-pipeline">
+        {PIPELINE.map(([stage, t, d], i) => (
+          <li key={t}>
+            <span className="oc-stage">{n(i)} · {stage}</span>
             <h3>{t}</h3>
             <p>{d}</p>
-          </div>
+          </li>
         ))}
-      </div>
-      <div className="sec-cta">
-        <span>Not sure which service fits the problem?</span>
-        <a className="btn primary" href="#contact">Talk it through &rarr;</a>
-      </div>
+      </ol>
     </Section>
   </div>)
 }

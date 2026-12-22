@@ -1,5 +1,4 @@
 import { useHead, Section } from '../components/Layout.jsx'
-import Drawing from '../components/Drawing.jsx'
 import { Cta } from './Home.jsx'
 import { company } from '../content.js'
 
@@ -15,21 +14,17 @@ export default function About() {
   return (
     <>
       <section className="hero section" aria-labelledby="about-h">
-        <div className="glow tr" aria-hidden="true" />
         <div className="wrap split">
           <div>
-            <p className="label">About / Autonoma Solutions / 01</p>
+            <p className="label">About us</p>
             <h1 id="about-h">An engineering company for the space between machines and software.</h1>
             <p className="lead">{company.oneLine}</p>
           </div>
-          <div className="drawings-stack" aria-hidden="true">
-            <Drawing name="car" />
-            <Drawing name="tipper" />
-          </div>
+          <img className="photo" src="/img/photo-aisle.webp" alt="Two people talking as they walk between warehouse racks" width="1200" height="799" />
         </div>
       </section>
 
-      <Section pale label="About / Mission and vision / 02" glow="bl soft">
+      <Section pale>
         <div className="grid g2" style={{ gap: 40 }}>
           <div className="card white">
             <p className="label" style={{ marginBottom: 12 }}>Mission</p>
@@ -44,19 +39,18 @@ export default function About() {
         </div>
       </Section>
 
-      <Section label="About / How we work / 03" title="How we work">
-        <ol className="steps">
-          {principles.map((p, i) => (
-            <li className="card" key={p.title}>
-              <div className="num">0{i + 1}</div>
+      <Section title="How we work">
+        <ul className="principles">
+          {principles.map((p) => (
+            <li key={p.title}>
               <h3>{p.title}</h3>
               <p>{p.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
-      <Section pale tight label="About / On site / 04">
+      <Section pale tight>
         <div className="split">
           <img className="photo" src="/img/photo-night.webp" alt="A compact excavator working on a lit road site at night" loading="lazy" width="1000" height="667" />
           <div>

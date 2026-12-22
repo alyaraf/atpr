@@ -2,10 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import Section, { LIVE_3D, Capabilities } from '../components/Section.jsx'
 import Blueprint from '../components/IntegrationDiagram.jsx'
-import Assessment from '../components/Assessment.jsx'
 import FleetConfigurator from '../components/FleetConfigurator.jsx'
 import { byPath } from '../services.js'
-import { ProductWorkbench, DecisionBrief } from '../components/ServiceExamples.jsx'
+import { ProductWorkbench } from '../components/ServiceExamples.jsx'
 import './ServicePages.css'
 
 /* One page for every vertical. The layout is shared and everything distinct
@@ -101,28 +100,11 @@ const FEATURE = {
       </Section>
     ),
   },
-  'engineering-consultancy': {
-    title: 'Know what you’re committing to.', label: 'Engineering & Consultancy', opening: <DecisionBrief />, capabilityTitle: 'The decisions we help you make.', deliveryTitle: 'The answer arrives as a document', aboutTitle: 'Advice with the working attached.',
-    cta: ['assessment', 'How we choose'],
-    section: (
-      <Section id="assessment">
-        <div className="sec-head">
-          <h2>Change the priorities.<br />Question the shortlist.</h2>
-          <p>
-            A worked example of the scoring that ends up in a decision pack. The ratings below
-            are invented; the method is not. Move the priorities and the order changes, along
-            with the reason for it.
-          </p>
-        </div>
-        <div className="bleed"><Assessment /></div>
-      </Section>
-    ),
-  },
 }
 
 export default function ServicePage() {
   const s = byPath[useLocation().pathname]
-  const { hero, capabilities, pipeline, about } = s
+  const { hero, capabilities, about } = s
   const feature = FEATURE[s.slug] ?? { cta: ['capabilities', 'What we build'] }
 
   return (<div className={'service-page service-' + s.slug}>
@@ -150,21 +132,7 @@ export default function ServicePage() {
       <Capabilities items={capabilities} />
     </Section>
 
-{pipeline && <Section id="delivery">
-      <div className="sec-head">
-        <h2>{feature.deliveryTitle}</h2>
-      </div>
-      <div className="pipe">
-        {pipeline.map(([t, d], i) => (
-          <div className="step" key={i}>
-            <div className="n">{String(i + 1).padStart(2, '0')}</div>
-            <div className="body"><h3>{t}</h3><p>{d}</p></div>
-          </div>
-        ))}
-      </div>
-    </Section>}
-
-    {s.slug === 'mobility-energy' && <Section id="difference">
+{s.slug === 'mobility-energy' && <Section id="difference">
       <div className="sec-head"><h2>The timetable and the meter both matter.</h2></div>
       <div className="energy-boundaries"><article><h3>The connection is finite.</h3><p>Charging requests share the site supply. Allocation needs to respond as vehicles arrive, leave and finish charging.</p></article><article><h3>Vehicles have a next departure.</h3><p>Charge availability and departure windows belong in the same schedule.</p></article><article><h3>Sessions need a record.</h3><p>Energy, vehicle and charger data need to reconcile with the supplier bill.</p></article></div>
     </Section>}

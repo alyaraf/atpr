@@ -53,14 +53,10 @@ export default function Configurator() {
 
   return (
     <section className="section tight cfg" aria-labelledby="cfg-h">
-      <div className="glow tr soft" aria-hidden="true" />
       <div className="wrap">
         <div className="section-head" style={{ marginBottom: 32 }}>
-          <div>
-            <h1 id="cfg-h" style={{ fontSize: 'clamp(2rem,3.6vw,2.8rem)' }}>Fleet configurator</h1>
-            <p className="lead">Choose a vehicle and what you need to know. We will show where each piece of hardware goes.</p>
-          </div>
-          <p className="label">FLEON / Configurator / 0{c.step}</p>
+          <h1 id="cfg-h" style={{ fontSize: 'clamp(2rem,3.6vw,2.8rem)' }}>Fleet configurator</h1>
+          <p className="lead">Choose a vehicle and what you need to know. We will show where each piece of hardware goes.</p>
         </div>
 
         <Stepper current={c.step} canGo={(i) => i === 1 || Boolean(c.v)} go={go} />
@@ -233,14 +229,14 @@ export function Preview({ vehicleId, selected, animate = true, legend = true }) 
   return (
     <div className={`stage${animate ? '' : ' still'}`}>
       <div className="stage-drawing">
-        <Drawing name={v.drawing} alt={`Line drawing of ${v.name.toLowerCase()}`} />
+        <Drawing name={v.drawing} alt={`Side view of ${v.name.toLowerCase()}`} />
         {items.map((id, i) => {
           const m = moduleById[id]
           const [x, y] = v.points[m.point]
           // ponytail: modules sharing a point sit side by side; fine for the 3 that share one at most
           const dup = (seen[m.point] = (seen[m.point] ?? -1) + 1)
           return (
-            <span key={id} className="marker" aria-hidden="true" style={{ left: `calc(${x * 100}% + ${dup * 26}px)`, top: `${y * 100}%` }}>{i + 1}</span>
+            <span key={id} className="marker" aria-hidden="true" style={{ left: `calc(${x * 100}% + ${dup} * var(--marker-step))`, top: `${y * 100}%` }}>{i + 1}</span>
           )
         })}
       </div>

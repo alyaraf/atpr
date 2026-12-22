@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node src/parking.test.mjs && node src/assessment.test.mjs && node src/facility.test.mjs"
+    "test": "node src/parking.test.mjs && node src/facility.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

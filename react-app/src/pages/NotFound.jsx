@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1>That page does not exist</h1>
         <p className="lead">
           The link may be out of date, or the address mistyped. Everything we publish is
-          reachable from the five service pages below.
+          reachable from the four service pages below.
         </p>
         <div className="hero-cta">
           <Link className="btn primary" to="/">Back to the hub</Link>

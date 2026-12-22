@@ -196,7 +196,6 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;position:relative;z-
 .fld::placeholder{color:var(--ink-3)}
 .fld:focus{outline:none;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
 
-
 /* ============ Mobile ============ */
 @media(max-width:640px){
   .wrap{padding:0 16px}
@@ -392,125 +391,11 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;position:relative;z-
   .bp-node,.bp-node:hover{transition:none;transform:none}
 }
 
-/* ============ Engineering & Consultancy: vendor assessment ============ */
 /* A decision document being worked, not a dashboard: ruled panels, mono labels,
    one accent stepped down across the six criteria, and no colour that is not
    carrying meaning. Controls on the left, weighted result on the right, the
    unweighted evidence table under both. */
 .va{border-top:1px solid var(--line-2)}
-.va-stamp{display:flex;padding:16px 0;border-bottom:1px solid var(--line)}
-.va-stamp span{font-family:var(--mono);font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);
-  border:1px solid color-mix(in srgb,var(--amber) 38%,transparent);border-radius:6px;padding:4px 8px}
-.va-grid{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:clamp(24px,4vw,56px);padding:32px 0;border-bottom:1px solid var(--line)}
-
-.va-phead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.va-phead b{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
-.va-flag{font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);text-align:right}
-.va-pnote{margin:16px 0 24px;font-size:14px;line-height:1.5;color:var(--ink-3);max-width:40ch}
-.va-reset{font:inherit;font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
-  color:var(--accent);background:none;border:0;padding:0}
-.va-reset:disabled{color:var(--ink-3);cursor:default}
-
-/* one criterion: swatch, name, current level, the range, and its scale note */
-.va-crit{padding:16px 0 16px;border-bottom:1px dashed var(--line)}
-.va-crit:last-child{border-bottom:0}
-.va-crit.lit .va-cname{color:var(--accent)}
-.va-clabel{display:flex;align-items:center;gap:8px;cursor:pointer}
-.va-sw{width:9px;height:9px;flex:0 0 auto;border-radius:2px;background:var(--accent)}
-.va-cname{font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink);transition:color .2s}
-.va-clevel{margin-left:auto;font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.va-cscale{display:block;margin-top:8px;font-family:var(--mono);font-size:14px;letter-spacing:.06em;color:var(--ink-3);line-height:1.5}
-.va-range{width:100%;margin:8px 0 4px;accent-color:var(--accent);cursor:pointer;height:20px}
-.va-range::-webkit-slider-runnable-track{height:2px;background:var(--line-2)}
-.va-range::-moz-range-track{height:2px;background:var(--line-2)}
-/* the tick list renders as five stops in Chrome and is ignored in Firefox; the
-   level word above the slider states the same value either way */
-.va-range::-webkit-slider-thumb{margin-top:-7px}
-
-.va-row{padding:24px 0;border-bottom:1px solid var(--line)}
-.va-row:last-of-type{border-bottom:0}
-.va-rhead{display:flex;align-items:baseline;gap:16px}
-.va-rank{font-family:var(--mono);font-size:14px;color:var(--ink-3)}
-.va-vname{font-family:var(--display);font-size:19px;font-weight:650;letter-spacing:-.02em;color:var(--ink-2)}
-.va-row.lead .va-vname{color:var(--ink)}
-.va-row.lead .va-rank{color:var(--accent)}
-.va-score{margin-left:auto;font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ink-2);
-  font-variant-numeric:tabular-nums}
-.va-row.lead .va-score{color:var(--accent)}
-.va-score small{font-size:14px;color:var(--ink-3);letter-spacing:.06em;margin-left:4px}
-
-/* the stacked track: total width is the score, each segment is the weighted
-   contribution of one criterion to it */
-.va-track{display:flex;gap:1px;height:12px;margin:16px 0 8px;background:rgba(255,255,255,.045);border-radius:2px;overflow:hidden}
-.va-track i{background:var(--accent);transition:width .35s var(--spring),opacity .2s}
-.va-track.dim i:not(.on){opacity:.1 !important}
-.va-profile{font-size:16px;line-height:1.5;color:var(--ink-3);max-width:60ch}
-.va-empty{padding:24px 0;font-size:16px;color:var(--amber)}
-
-.va-caption{margin-top:24px;padding-top:16px;border-top:1px solid var(--line-2);font-size:17px;line-height:1.55;color:var(--ink-2);max-width:70ch}
-
-/* Evidence table: raw ratings, unweighted, so the weights above can be argued
-   with while the numbers under them stay put. */
-.va-tablewrap{padding:32px 0}
-.va-table{width:100%;border-collapse:collapse;text-align:left}
-.va-table caption{caption-side:top;text-align:left;padding-bottom:16px;font-family:var(--mono);font-size:14px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);line-height:1.6}
-.va-table thead th{font-family:var(--mono);font-size:14px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--ink-3);padding:8px 16px 8px 0;border-bottom:1px solid var(--line-2)}
-.va-table tbody th{font-weight:500;padding:16px 16px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.va-table tbody th span{font-size:16px;color:var(--ink)}
-.va-table tbody th small{display:block;margin-top:4px;font-family:var(--mono);font-size:14px;letter-spacing:.06em;color:var(--ink-3)}
-.va-table tbody th .va-sw{display:inline-block;margin-right:8px}
-.va-table td{padding:16px 16px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
-.va-table tr.lit td,.va-table tr.lit th{background:color-mix(in srgb,var(--accent) 5%,transparent)}
-.va-table tr.off{color:var(--ink-3)}
-.va-table tfoot th,.va-table tfoot td{padding-top:16px;border-bottom:0;font-family:var(--mono);font-size:14px;color:var(--ink-2)}
-.va-table tfoot b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
-.va-wt{font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.va-mul{font-family:var(--mono);font-size:14px;color:var(--ink-3);margin-left:8px}
-.va-rate{font-family:var(--mono);font-size:14px;color:var(--ink-2);margin-left:8px;font-variant-numeric:tabular-nums}
-.va-dots{display:inline-flex;gap:4px;vertical-align:baseline}
-.va-dots i{width:9px;height:9px;border-radius:2px;border:1px solid var(--line-2)}
-.va-dots i.on{background:var(--accent);border-color:var(--accent)}
-
-.va-assume{padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
-.va-slabel{font-family:var(--mono);font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px}
-.va-assume ul{list-style:none}
-.va-assume li{position:relative;padding-left:24px;font-size:16px;line-height:1.6;color:var(--ink-2)}
-.va-assume li+li{margin-top:8px}
-.va-assume li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:1px;background:var(--accent)}
-
-@media(max-width:900px){
-  /* controls above results; both already sit in that order in the DOM */
-  .va-grid{grid-template-columns:1fr;gap:32px}
-  /* a five-stop control does not need 800px of travel */
-  .va-controls{max-width:560px;padding-bottom:24px;border-bottom:1px solid var(--line)}
-  /* the stamp at the top has scrolled away by now, so this one wraps rather
-     than hiding: a score is never on screen without the disclaimer beside it */
-  .va-phead{flex-wrap:wrap;row-gap:4px}
-  .va-flag{flex:1 0 100%;text-align:left}
-}
-@media(max-width:640px){
-  /* the table becomes one labelled block per criterion rather than four columns
-     squeezed to 80px, so nothing scrolls sideways */
-  .va-table caption{padding-bottom:8px}
-  .va-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .va-table tr{display:block;padding:16px 0;border-bottom:1px solid var(--line)}
-  .va-table tbody th,.va-table td{display:flex;align-items:baseline;gap:8px;padding:0;border:0;white-space:normal}
-  .va-table tbody th{flex-wrap:wrap;margin-bottom:8px}
-  .va-table tbody th small{flex:1 0 100%;margin-top:4px}
-  .va-table td{justify-content:flex-end;padding:4px 0}
-  .va-table td::before{content:attr(data-h);margin-right:auto;font-family:var(--mono);font-size:14px;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-  .va-table tfoot tr{border-bottom:0}
-  .va-table tfoot th{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-  .va-stamp span{white-space:normal;line-height:1.5}
-  .va-score{font-size:18px}
-  .va-caption{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){
-  .va-track i{transition:none}
-}
 
 /* Composition follows content: editorial navigation, narrative, statements,
    indexed capabilities and working technical surfaces share the same tokens. */
@@ -533,14 +418,11 @@ section{scroll-margin-top:80px}
 /* Routine labels are readable sans; protocols and numeric data keep mono. */
 .panel .sub,.narrative .sub,.purpose .sub,.category,.hub-details .k,.hub-go,
 .lbl,.btn.submit,.foot-links h3,.foot-bottom,.mhead>div,.role-desc,
-.bp-zlabel,.bp-meta,.bp-note,.bp-chip b,.va-phead b,.va-reset,.va-flag,
-.va-stamp span,.va-slabel,.va-table caption,.va-table thead th,
-.va-table td::before,.va-table tfoot th{
+.bp-zlabel,.bp-meta,.bp-note,.bp-chip b{
   font-family:var(--sans);font-size:14px;letter-spacing:0;text-transform:none;line-height:1.5
 }
-.bp-desc,.bp-stage p,.va-pnote,.va-profile,.va-assume li,.foot-blurb{font-size:16px}
-.bp-meta,.bp-note,.bp-zlabel,.bp-slabel,.bp-chip span,
-.va-clevel,.va-cscale,.va-table tbody th small,.va-wt{letter-spacing:0;text-transform:none}
+.bp-desc,.bp-stage p,.foot-blurb{font-size:16px}
+.bp-meta,.bp-note,.bp-zlabel,.bp-slabel,.bp-chip span{letter-spacing:0;text-transform:none}
 .foot-links h3,.lbl{font-weight:600;color:var(--ink-2)}
 .role-desc{font-size:16px}
 
@@ -619,8 +501,6 @@ section{scroll-margin-top:80px}
 .bp-stage p{color:var(--ink-2)}
 .bp-status{margin-top:24px}
 .bp-note{color:var(--ink-2);font-size:16px}
-.va-assume{padding:24px 0 0;border:0;border-top:1px solid var(--line-2);border-radius:0;background:none}
-.va-reset{min-height:32px}
 
 /* Contact is a working two-column layout: details beside the compact form. */
 #contact .section-body{border-top:1px solid var(--line-2);padding-top:32px}
@@ -704,9 +584,7 @@ footer{padding:40px 0 24px}
   .bp-zone{padding-bottom:24px}
   .bp-hub{padding:16px 16px 16px 4px}
   .bp-zlabel{flex-wrap:wrap}
-  .va-grid{padding:24px 0;gap:24px}
-  .va-rhead{flex-wrap:wrap;gap:8px}
-  .va-vname{font-size:18px}
+
   .menu-btn{font-size:14px}
   .form-grid{grid-template-columns:1fr 1fr;gap:0 16px}
   .checks{gap:4px}
@@ -736,8 +614,8 @@ footer .brand .mark{width:30px;height:30px}
 .nav-links a{padding-left:16px;padding-right:16px}
 .btn,.hero-cta .btn,.menu-btn,.nav-links a{border-radius:2px}
 .btn{background:transparent;border-color:var(--line-2)}
-.btn.primary{background:var(--accent);color:#fbfaf3}
-.btn.primary:hover{background:#0a2f5c;color:#fbfaf3}
+.btn.primary{background:var(--brand);color:#fbfaf3}
+.btn.primary:hover{background:var(--accent);color:#fbfaf3}
 h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.2}
 .hero h1,.hub-hero h1,.svc-hero h1{font-size:clamp(34px,3.9vw,52px);line-height:1.05;letter-spacing:-.045em;font-weight:700}
 .hub-hero h1 span{display:block}
@@ -827,10 +705,6 @@ footer{padding:48px 0 32px}
 .bp-chip span{font-size:12px}
 .bp-status{border-color:var(--line-2);font-size:16px;min-height:3.5em}
 .bp-note{font-size:14px;max-width:78ch}
-.va-stamp span{border:0;border-radius:0;padding:0;color:var(--ink-2)}
-.va-track{background:var(--line)}
-.va-clevel,.va-cscale,.va-table tbody th small{font-family:var(--sans)}
-.va-reset{min-height:44px}
 
 /* Dark is reserved for the example consoles - those are screens. The simulations
    are drawings, so they sit on paper like every other figure on the page. */
@@ -912,8 +786,7 @@ footer{padding:48px 0 32px}
   .tabs:not(.two) .tab.active{color:white}
   .vp-hint{display:none}
   .console-bar{padding:16px}
-  .va-clevel{font-size:13px}
-  .va-cname{font-size:15px}
+
 }
 @media(max-width:360px){
   .nav-in{gap:8px}

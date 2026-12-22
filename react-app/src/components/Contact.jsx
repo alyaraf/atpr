@@ -3,11 +3,11 @@ import { useLocation } from 'react-router-dom'
 import Section from './Section.jsx'
 import { byPath } from '../services.js'
 
-const INTERESTS = ['Fleet Management', 'Robotics & Smart Logistics', 'Warehouse Intelligence', 'Mobility & Energy Systems', 'Software & Digital Products', 'Engineering & Consultancy', 'Something else']
+const INTERESTS = ['Robotics & Smart Logistics', 'Warehouse Intelligence', 'Mobility & Energy Systems', 'Software & Digital Products', 'Fleet Management', 'Something else']
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT
 /* one contact block for the whole site, so the invitation follows the route -
    the hub and the 404 get the general line */
-const HUB_LEAD = 'Tell us the operational problem. We will say which of our five services fits, or that none of them do.'
+const HUB_LEAD = 'Tell us the operational problem. We will say which of our four services fits, or that none of them do.'
 
 export default function Contact() {
   const lead = byPath[useLocation().pathname]?.contactLead ?? HUB_LEAD

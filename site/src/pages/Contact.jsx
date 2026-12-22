@@ -12,10 +12,10 @@ const FIELDS = [
 ]
 
 export default function Contact() {
-  useHead({ title: 'Contact | Autonoma Solutions', description: `Tell us what is on the floor. Email ${company.email} or write to ${company.address}.` })
+  useHead({ title: 'Contact | Autonoma Solutions', description: `Tell us what you run today. Email ${company.email} or write to ${company.address}.` })
   const form = useEnquiry(FIELDS, () => ({ source: 'contact' }))
   return (
-    <Section label="Contact / 01" title="Tell us what is on the floor" intro="Machines, chargers, robots and the systems around them. Tell us what you run and what you cannot see, and we will reply." glow="tr" headingLevel={1}>
+    <Section title="Tell us what you run today" intro="Tell us about your vehicles, chargers, robots and systems, and what you cannot see today. We will reply by email." headingLevel={1}>
       <div className="split" style={{ alignItems: 'start' }}>
         <div className="card white">
           {form.state === 'sent' ? (
@@ -48,6 +48,7 @@ export default function Contact() {
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Office</h2>
             <p>{company.legal}<br />{company.address}</p>
           </div>
+          <img className="photo" src="/img/photo-london.webp" alt="The City of London seen across the Thames in evening light" width="1000" height="667" loading="lazy" />
         </div>
       </div>
     </Section>

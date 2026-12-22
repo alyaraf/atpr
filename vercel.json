@@ -22,7 +22,12 @@
     },
     {
       "source": "/consultancy",
-      "destination": "/engineering-consultancy",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/engineering-consultancy",
+      "destination": "/",
       "permanent": true
     }
   ],

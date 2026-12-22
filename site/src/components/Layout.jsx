@@ -27,20 +27,16 @@ export function useHead({ title, description }) {
   }, [title, description, pathname])
 }
 
-/** A section with the breadcrumb label at top right and optional corner glow. */
-export function Section({ label, title, intro, pale, glow, tight, children, id, headingLevel = 2 }) {
+/** A page section with an optional heading and intro. */
+export function Section({ title, intro, pale, tight, children, id, headingLevel = 2 }) {
   const H = `h${headingLevel}`
   return (
     <section className={`section${pale ? ' pale' : ''}${tight ? ' tight' : ''}`} id={id} aria-labelledby={id ? `${id}-h` : undefined}>
-      {glow && <div className={`glow ${glow}`} aria-hidden="true" />}
       <div className="wrap">
-        {(title || label) && (
+        {title && (
           <div className="section-head">
-            <div>
-              {title && <H id={id ? `${id}-h` : undefined}>{title}</H>}
-              {intro && <p className="lead">{intro}</p>}
-            </div>
-            {label && <p className="label">{label}</p>}
+            <H id={id ? `${id}-h` : undefined}>{title}</H>
+            {intro && <p className="lead">{intro}</p>}
           </div>
         )}
         {children}
@@ -105,7 +101,6 @@ function Nav() {
           </li>
           <li><NavLink to="/configurator">Fleet configurator</NavLink></li>
           <li><NavLink to="/about">About</NavLink></li>
-          <li><NavLink to="/contact">Contact</NavLink></li>
           <li><Link to="/contact" className="btn">Contact us</Link></li>
         </ul>
       </nav>
@@ -156,8 +151,12 @@ function Footer() {
 }
 
 export default function Layout() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    const at = hash && document.getElementById(hash.slice(1))
+    if (at) at.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>

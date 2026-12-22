@@ -25,14 +25,3 @@ export function ProductWorkbench() {
     <figcaption>Interactive interface study. Select a task to inspect its route, state and next step.</figcaption>
   </figure>
 }
-
-export function DecisionBrief() {
-  return <figure className="decision-brief" aria-label="Illustrative decision pack excerpt">
-    <div className="brief-top"><span>Autonoma / advisory</span><span>Example document</span></div>
-    <div className="brief-title"><span>Decision note / 01</span><h2>A second fleet.<br />One operating model.</h2><p>Scope: integrating another robot vendor into an existing warehouse.</p></div>
-    <div className="brief-row"><span>Decision to make</span><p>Extend the incumbent platform or introduce a shared integration layer.</p></div>
-    <div className="brief-row"><span>Evidence needed</span><p>API access, mission-state coverage, failure behaviour and the cost of operating both fleets.</p></div>
-    <div className="brief-callout"><span>Before committing</span><strong>Prove the task handoff in a sandbox.</strong><p>Carry unresolved interface assumptions into the risk register.</p></div>
-    <figcaption>Illustrative excerpt · a real recommendation follows site discovery and vendor verification.</figcaption>
-  </figure>
-}

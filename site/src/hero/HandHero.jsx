@@ -54,18 +54,17 @@ export default function HandHero() {
     return stop
   }, [reduced, active, scrub])
 
-  // Scrolling plays the same press: in over the first part of the hero, touch at the bottom of it.
+  // On phones scrolling plays the same press. On desktop the fingertip is soon under the header, so the timed loop just carries on.
   useEffect(() => {
     if (reduced) return
     let raf = 0
     let touched = false
-    const pinned = window.matchMedia('(min-width: 901px)')
+    const wide = window.matchMedia('(min-width: 901px)')
     const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
     const frame = () => {
       raf = 0
-      // desktop pins the hero for 60vh of scroll (see .hero in styles.css); phones just scroll past
-      const range = pinned.matches ? window.innerHeight * 0.6 : stage.current.offsetHeight * 0.55
-      const p = Math.min(1, window.scrollY / range)
+      if (wide.matches) { setScrub(false); return }
+      const p = Math.min(1, window.scrollY / (stage.current.offsetHeight * 0.55))
       if (p < 0.01) { setScrub(false); setPress(0); touched = false; setTouch((t) => ({ ...t, on: false })); return }
       setScrub(true)
       setPress(smooth(0.05, 0.4, p))

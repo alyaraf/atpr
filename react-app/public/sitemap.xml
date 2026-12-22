@@ -2,8 +2,8 @@
 <!-- Five routes, hand-listed. Four services plus the hub is not worth generating. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://autonomasolutions.uk/</loc><priority>1.0</priority></url>
-  <url><loc>https://autonomasolutions.uk/amr-fleet</loc><priority>0.9</priority></url>
-  <url><loc>https://autonomasolutions.uk/ev-systems</loc><priority>0.8</priority></url>
-  <url><loc>https://autonomasolutions.uk/app-services</loc><priority>0.8</priority></url>
-  <url><loc>https://autonomasolutions.uk/consultancy</loc><priority>0.8</priority></url>
+  <url><loc>https://autonomasolutions.uk/robotics-logistics</loc><priority>0.9</priority></url>
+  <url><loc>https://autonomasolutions.uk/mobility-energy</loc><priority>0.8</priority></url>
+  <url><loc>https://autonomasolutions.uk/software-digital</loc><priority>0.8</priority></url>
+  <url><loc>https://autonomasolutions.uk/fleet-management</loc><priority>0.8</priority></url>
 </urlset>

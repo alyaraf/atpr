@@ -13,7 +13,6 @@ export default function WarehouseView() {
     <figure className="wh">
       <div className="viewport" ref={host} role="img" aria-label="Simulated warehouse: 24 robots from four fleets drive the aisles between rows of racking.">
         <span className="vp-tag">Warehouse fleet · simulation</span>
-        <span className="vp-hint" aria-hidden="true">drag to orbit · hover a robot</span>
       </div>
       <figcaption className="sim-caption">Illustrative warehouse fleet. Drag to orbit; hover a robot to see its simulated position, task and battery.</figcaption>
     </figure>
