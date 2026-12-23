@@ -14,7 +14,7 @@ export const company = {
 /**
  * @typedef {{
  *   slug: string, short: string, name: string, menu: string, icon: string,
- *   title: string, description: string, crumb: string, headline: string, lead: string,
+ *   title: string, description: string, crumb: string, headline: string, metal: string, lead: string,
  *   story: { label?: string, title: string, text: string }[],
  *   map?: { id: string, text: string, warn?: boolean, x: number, y: number }[],
  *   faqs: { q: string, a: string }[]
@@ -34,6 +34,7 @@ export const services = [
       'One live view of every robot on the warehouse floor, whoever built it, with robot trips matched to tote scans so you can see where orders wait.',
     crumb: 'Robotics & smart logistics',
     headline: 'One live view of every robot on the floor, whoever built it.',
+    metal: 'every robot',
     lead:
       'Warehouses with robots from several suppliers usually have a separate screen for each one. We put position, battery and missions on a single screen and match them with the scans at your packing stations.',
     faqs: [
@@ -53,6 +54,7 @@ export const services = [
       'We build web, mobile and AI software for other companies, and make products of our own: FLEON for fleets, AIVIU for hiring and Jahiz for order alerts.',
     crumb: 'Software & digital products',
     headline: 'We build web, mobile and AI software for other companies.',
+    metal: 'AI software',
     lead:
       'We also make three products of our own: FLEON for fleets, AIVIU for hiring and Jahiz for restaurants. Scroll down to see them, along with a booking app we built for a client.',
     // Captions for the laptop scene (components/OneAnswer.jsx). The numbers live in ledger.js.
@@ -81,6 +83,7 @@ export const services = [
       'Chargers, battery telemetry and depot energy as one system: know whether a bus is charging or just plugged in, and whether it will be ready for its next route.',
     crumb: 'Mobility & energy',
     headline: 'Is the bus charging, or just plugged in?',
+    metal: 'just plugged in',
     lead:
       'We connect chargers, vehicle battery data and depot energy, so the people planning tomorrow’s routes know the night before which vehicles will be ready.',
     // Captions for the depot scene (components/DepotNight.jsx).
@@ -107,6 +110,7 @@ export const services = [
       'FLEON puts cars, buses, excavators, trucks and tankers on one map, reading engine data through a read-only CAN device and turning it into alerts with evidence.',
     crumb: 'FLEON',
     headline: 'Every vehicle and machine on one map, with the engine data behind it.',
+    metal: 'one map',
     lead:
       'FLEON is our fleet management system. A small device in each vehicle reads the engine data, so dispatchers can see where everything is, what condition it is in and what needs attention before the shift starts.',
     // Captions for the road scene (components/RoadTrip.jsx)

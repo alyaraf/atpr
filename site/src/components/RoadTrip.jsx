@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Metal } from './Layout.jsx'
 import { Link } from 'react-router-dom'
 import SkipStory from './SkipStory.jsx'
 import { driveAt, chapterAt, END, QUARRY, FUEL_DEPOT, TUNNEL } from '../road.js'
@@ -43,7 +44,7 @@ export default function RoadTrip({ service: s }) {
         <div className="wrap road-top">
           <div className="captions">
             <div className={`${on(0)} wide`}>
-              <h1 id="svc-h">{s.headline}</h1>
+              <h1 id="svc-h"><Metal text={s.headline} phrase={s.metal} /></h1>
               <p>{s.lead}</p>
               <div className="btns">
                 <Link className="btn" to="/contact">Contact us</Link>

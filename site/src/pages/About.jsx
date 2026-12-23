@@ -24,14 +24,14 @@ export default function About() {
         </div>
       </section>
 
-      <Section pale>
+      <Section>
         <div className="grid g2" style={{ gap: 40 }}>
-          <div className="card white">
+          <div className="card card-tint">
             <p className="label" style={{ marginBottom: 12 }}>Mission</p>
             <h2 style={{ fontSize: '1.6rem' }}>Take the integration tax out of industrial operations.</h2>
             <p>So the people running a site can act on what their own systems already know, without waiting for someone to join the spreadsheets.</p>
           </div>
-          <div className="card white">
+          <div className="card card-tint">
             <p className="label" style={{ marginBottom: 12 }}>Vision</p>
             <h2 style={{ fontSize: '1.6rem' }}>Operators own their data outright.</h2>
             <p>And they can change a vehicle, robot or charger vendor without rewriting the software stack around it.</p>

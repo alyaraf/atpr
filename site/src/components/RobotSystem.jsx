@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Metal } from './Layout.jsx'
 import { Link } from 'react-router-dom'
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -19,7 +20,7 @@ export default function RobotSystem({ service: s }) {
       <section className="section system" aria-labelledby="svc-h">
         <div className="wrap">
           <div>
-            <h1 id="svc-h">{s.headline}</h1>
+            <h1 id="svc-h"><Metal text={s.headline} phrase={s.metal} /></h1>
             <p className="lead">{s.lead}</p>
             <div className="btns">
               <Link className="btn" to="/contact">Contact us</Link>

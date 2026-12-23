@@ -27,6 +27,12 @@ export function useHead({ title, description }) {
   }, [title, description, pathname])
 }
 
+/** Text with one phrase in the metallic brand blue. Use it on one phrase per page, never on section headings. */
+export function Metal({ text, phrase }) {
+  const [before, after] = text.split(phrase)
+  return <>{before}<span className="metal">{phrase}</span>{after}</>
+}
+
 /** A page section with an optional heading and intro. */
 export function Section({ title, intro, pale, tight, children, id, headingLevel = 2 }) {
   const H = `h${headingLevel}`

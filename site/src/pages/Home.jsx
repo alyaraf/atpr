@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useHead, Section } from '../components/Layout.jsx'
+import { useHead, Section, Metal } from '../components/Layout.jsx'
 import BandPhoto from '../components/BandPhoto.jsx'
 import HandHero from '../hero/HandHero.jsx'
 import { company, services, fieldQuestions, serviceBySlug } from '../content.js'
@@ -30,7 +30,7 @@ export default function Home() {
         <div className="wrap split">
           <div>
             <p className="label">Industrial systems engineering, London</p>
-            <h1 id="hero-h">We connect industrial hardware to the people who run it.</h1>
+            <h1 id="hero-h"><Metal text="We connect industrial hardware to the people who run it." phrase="industrial hardware" /></h1>
             <p className="lead">
               Vehicles, chargers and warehouse robots, joined to the software your teams use every day. We build it, then we can run it.
             </p>
@@ -63,7 +63,7 @@ export default function Home() {
       <Section id="services" title="What we build and run" intro="Four services, one way of working. Three start from the equipment you already have. The fourth is software for any business, including products of our own.">
         <div className="grid g2">
           {services.map((s) => (
-            <Link key={s.slug} to={`/${s.slug}`} className="card card-link service-card">
+            <Link key={s.slug} to={`/${s.slug}`} className="card card-tint card-link service-card">
               <div className="media">
                 <img src={cardArt[s.slug]} alt="" loading="lazy" />
               </div>
@@ -90,7 +90,7 @@ export default function Home() {
       <Section title="Questions we help you answer">
         <div className="grid g3">
           {fieldQuestions.map((f) => (
-            <Link key={f.q} to={`/${f.slug}`} className="card card-link">
+            <Link key={f.q} to={`/${f.slug}`} className="card card-tint card-link">
               <span className="reading">{f.reading}</span>
               <h3 style={{ marginTop: 18 }}>{f.q}</h3>
               <span className="more">{serviceBySlug[f.slug].name} →</span>

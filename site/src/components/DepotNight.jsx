@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Metal } from './Layout.jsx'
 import { Link } from 'react-router-dom'
 import SkipStory from './SkipStory.jsx'
 import { buses, night, unmanaged, stateAt, timeAt, chapterAt, clock, LIMIT, END } from '../depot.js'
@@ -67,7 +68,7 @@ export default function DepotNight({ service: s }) {
         <div className="wrap night-top">
           <div className="captions">
             <div className={on(0)}>
-              <h1 id="svc-h">{s.headline}</h1>
+              <h1 id="svc-h"><Metal text={s.headline} phrase={s.metal} /></h1>
               <p>{s.lead}</p>
               <div className="btns"><Link className="btn" to="/contact">Contact us</Link><SkipStory /></div>
             </div>

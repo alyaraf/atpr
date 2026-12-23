@@ -17,7 +17,7 @@ export default function Contact() {
   return (
     <Section title="Tell us what you run today" intro="Tell us about your vehicles, chargers, robots and systems, and what you cannot see today. We will reply by email." headingLevel={1}>
       <div className="split" style={{ alignItems: 'start' }}>
-        <div className="card white">
+        <div className="card card-tint">
           {form.state === 'sent' ? (
             <div className="success" role="status" style={{ paddingLeft: 16 }}>
               <h2 style={{ fontSize: '1.5rem' }}>Thank you. Your message is with us.</h2>
@@ -38,12 +38,12 @@ export default function Contact() {
           )}
         </div>
         <div className="grid" style={{ gap: 20 }}>
-          <div className="card feature">
+          <div className="card card-tint feature">
             <Icon name="mail" />
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Email</h2>
             <p><a href={`mailto:${company.email}`}>{company.email}</a></p>
           </div>
-          <div className="card feature">
+          <div className="card card-tint feature">
             <Icon name="building" />
             <h2 style={{ fontSize: '1.1rem', margin: 0 }}>Office</h2>
             <p>{company.legal}<br />{company.address}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const NAV = 76 // sticky header height, same as .nav .wrap
+const NAV = 60 // sticky header height, same as .nav .wrap
 export const clamp = (x) => Math.min(1, Math.max(0, x))
 /** Only touches the DOM when the text really changed. */
 export const setText = (node, v) => { if (node.textContent !== v) node.textContent = v }
