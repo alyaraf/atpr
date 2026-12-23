@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm ci --prefix react-app",
-  "buildCommand": "npm run build --prefix react-app",
-  "outputDirectory": "react-app/dist",
+  "installCommand": "npm ci --prefix site",
+  "buildCommand": "npm run build --prefix site",
+  "outputDirectory": "site/dist",
   "redirects": [
     {
       "source": "/amr-fleet",

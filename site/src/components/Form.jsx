@@ -1,15 +1,10 @@
 import { useRef, useState } from 'react'
+import { sheetRow } from '../enquiry.js'
 
-/**
- * STUB: replace with the real backend call. Nothing is sent anywhere yet.
- * When wiring it up, send only to Autonoma's own endpoint, and only after the consent box is ticked.
- * @param {Record<string, string>} data
- */
+/** Adds the enquiry to our Google Sheet. The address is VITE_FORM_ENDPOINT, set in Vercel; without it the form reports a failure. */
 export async function submitEnquiry(data) {
-  // ponytail: no backend yet; resolve after a short delay so the success state can be seen.
-  console.info('[enquiry stub] not sent', data)
-  await new Promise((r) => setTimeout(r, 500))
-  return { ok: true }
+  const r = await fetch(import.meta.env.VITE_FORM_ENDPOINT, { method: 'POST', body: new URLSearchParams(sheetRow(data)) })
+  if (!r.ok || !(await r.json()).ok) throw new Error(`enquiry not saved: ${r.status}`)
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -48,7 +43,7 @@ export function useEnquiry(fields, extra = () => ({})) {
     if (first) { formRef.current?.querySelector(`#f-${first}`)?.focus(); return }
     setState('sending')
     try {
-      await submitEnquiry({ ...values, ...extra() })
+      await submitEnquiry({ ...values, url: window.location.href, ...extra() })
       setState('sent')
     } catch {
       setState('failed')

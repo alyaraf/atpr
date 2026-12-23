@@ -4,6 +4,7 @@ import { useHead } from '../components/Layout.jsx'
 import FleonLogo from '../components/FleonLogo.jsx'
 import Icon from '../components/Icon.jsx'
 import Drawing from '../components/Drawing.jsx'
+import { company } from '../content.js'
 import { Field, Consent, useEnquiry } from '../components/Form.jsx'
 import {
   vehicles, modules, needs, plans, fleetSizes, regions, vehicleById, moduleById, fits, calloutText,
@@ -321,7 +322,13 @@ function StepEnquiry({ c }) {
     { name: 'region', label: 'Location', type: 'select', required: true },
     { name: 'consent', label: 'Consent', type: 'checkbox', required: true },
   ]
-  const form = useEnquiry(FIELDS, () => ({ source: 'configurator', vehicle: c.v, plan: c.plan, modules: c.m.join(','), url: window.location.href }))
+  const form = useEnquiry(FIELDS, () => ({
+    source: 'configurator',
+    vehicle: v.name,
+    plan: plans[c.plan]?.name,
+    modules: c.m.map((id) => moduleById[id].name).join(', '),
+    needs: c.n.map((id) => needs.find((n) => n.id === id).label).join(', '),
+  }))
   const summary = (
     <dl className="summary">
       <dt>Vehicle</dt><dd>{v.name}</dd>
@@ -356,7 +363,7 @@ function StepEnquiry({ c }) {
           </div>
           <Field label="Notes" name="notes" type="textarea" form={form} />
           <Consent form={form} />
-          {form.state === 'failed' && <p className="err" role="alert">That did not send. Please try again.</p>}
+          {form.state === 'failed' && <p className="err" role="alert">That did not send. Please email {company.email} instead.</p>}
           <div><button className="btn" disabled={form.state === 'sending'}>{form.state === 'sending' ? 'Sending…' : 'Send enquiry'}</button></div>
         </form>
       </div>

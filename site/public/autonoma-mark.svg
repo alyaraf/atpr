@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="256" height="256">
+  <title>Autonoma Solutions — mark (light grounds)</title>
+  <!-- Telemetry Loop. Solid run = physical layer, drawn in ink. Dashed run = data
+       stream, drawn in the site accent. Node = current state. Knockout is a true
+       transparent hole, so the paper shows through rather than a painted gap. -->
+  <mask id="knock">
+    <rect width="32" height="32" fill="#fff"/>
+    <circle cx="26.95" cy="5.05" r="4.5" fill="#000"/>
+  </mask>
+  <g mask="url(#knock)" fill="none" stroke-width="3" stroke-linecap="butt">
+    <path d="M16 3 L10 3 A7 7 0 0 0 3 10 L3 22 A7 7 0 0 0 10 29 L22 29 A7 7 0 0 0 29 22 L29 16"
+          stroke="#252E2B"/>
+    <path d="M16 3 L22 3 A7 7 0 0 1 29 10 L29 16"
+          stroke="#17675F" stroke-dasharray="3 2.75"/>
+  </g>
+  <circle cx="26.95" cy="5.05" r="3" fill="#17675F"/>
+</svg>
