@@ -1,5 +1,5 @@
 // Draws the software page's scene: into the laptop, then the same tiles rebuild themselves as one app after another.
-import { buses, SOURCES, READY, ORDERS, CALLED, WORD, WORD_SIZE, ZOOM_IN, OPEN, MERGE, CHECK, TO_INTERVIEW, TALK, TO_ORDERS, CALL, TO_CALENDAR, ARABIC, ZOOM_OUT } from './ledger.js'
+import { buses, SOURCES, READY, ORDERS, CALLED, WORD, WORD_SIZE, ZOOM_IN, OPEN, MERGE, CHECK, PICK, TO_SHELVES, LOAD, DRIVE, TO_INTERVIEW, TALK, TO_ORDERS, CALL, ZOOM_OUT } from './ledger.js'
 import { clamp } from './scrollScene.js'
 
 // The laptop and phone use the coordinates of /img/screens.svg, 1270 by 630
@@ -21,7 +21,6 @@ const wave = (t, i) => ease(clamp(t * 1.6 - (i / 41) * 0.6))
 
 /** Speech drawn as 42 bars; 0 to 1. */
 const loud = (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.83) * Math.cos(i * 0.29 + 0.4))
-const arabicDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
 
 export function mountLedger(view) {
   const canvas = view.querySelector('canvas'), frame = view.querySelector('.desk-box')
@@ -167,10 +166,10 @@ export function mountLedger(view) {
     else { ctx.fillStyle = C.pale; ctx.fillRect(0, 0, W, H) }
     const b = mixR(inset(rest, rest.w * 0.025), box, z) // what the screen shows
 
-    const open = ease(seg(p, OPEN)), check = ease(seg(p, CHECK)), mergeT = seg(p, MERGE), talk = seg(p, TALK), call = ease(seg(p, CALL)), arabic = ease(seg(p, ARABIC))
+    const open = ease(seg(p, OPEN)), check = ease(seg(p, CHECK)), mergeT = seg(p, MERGE), talk = seg(p, TALK), call = ease(seg(p, CALL))
     const one = ease(clamp((mergeT - 0.45) / 0.4)) // the single panel fades in under the lists as they land
     // how far each app has taken over from the one before; its panel fades in early, the tiles land later
-    const legs = [TO_INTERVIEW, TO_ORDERS, TO_CALENDAR, ZOOM_OUT].map((range) => seg(p, range))
+    const legs = [TO_SHELVES, TO_INTERVIEW, TO_ORDERS, ZOOM_OUT].map((range) => seg(p, range))
     const shown = legs.map((t) => ease(clamp(t * 2.2 - 0.3))), solo = shown.map((v, i) => v * (1 - (shown[i + 1] ?? 0)))
 
     // --- layouts, worked out from the box so they hold at any size
@@ -183,23 +182,30 @@ export function mountLedger(view) {
     const pad = b.w * 0.028, sheetHead = Math.min(sheet.h * 0.24, b.w * 0.18)
     const sheetCell = (i) => cell({ x: sheet.x + pad, y: sheet.y + sheetHead, w: sheet.w - 2 * pad, h: sheet.h - sheetHead - pad }, 7, 6, i, b.w * 0.011)
 
+    // Warehouse Intelligence: three zones of two shelves, and a robot that takes the picked box away along the floor
+    const load = ease(seg(p, LOAD)), drive = ease(seg(p, DRIVE)), floorY = sheet.y + sheet.h - pad
+    const rackY = sheet.y + sheet.h * 0.27, rackH = floorY - sheet.h * 0.17 - rackY, tagW = Math.max(56, b.w * 0.11)
+    const shelf = (row) => rackY + ((row + 1) * rackH) / 6 - (row % 2 ? rackH * 0.03 : 0)
+    const boxW = (sheet.w - 2 * pad - tagW) / 7, boxMax = (rackH / 6) * 0.78
+    const stowed = (i) => { const h = boxMax * (0.66 + 0.34 * Math.abs(Math.sin(i * 2.3))); return { x: sheet.x + pad + tagW + (i % 7) * boxW + boxW * 0.09, y: shelf(Math.floor(i / 7)) - h - 1, w: boxW * 0.82, h } }
+    const robotW = boxW * 1.25, robotH = robotW * 0.27
+    const robot = { x: mix(stowed(PICK.tile).x - boxW * 0.2, sheet.x + sheet.w - pad - robotW, drive), y: floorY - robotH * 1.25, w: robotW, h: robotH }
+    const stock = (i) => { const r = stowed(i); return i === PICK.tile ? mixR(r, { ...r, x: robot.x + (robotW - r.w) / 2, y: robot.y - r.h - 1 }, load) : r }
+
     // AIVIU: a question, the answer as sound, its rating
     const talkHead = sheet.h * 0.3, barsH = sheet.h * 0.26
     const bar = (i) => { const w = (sheet.w - 2 * pad) / 42, h = barsH * loud(i); return { x: sheet.x + pad + i * w + w * 0.18, y: sheet.y + talkHead + (barsH - h) / 2, w: w * 0.64, h } }
 
-    // Jahiz: a tablet on the counter and the customer's phone in front of it
+    // Jahizz: a tablet on the counter and the customer's phone in front of it
     const tw = b.w * 0.86, th = Math.min(b.h * 0.86, tw * 0.74), tablet = { x: b.x, y: b.y + (b.h - th) / 2 - b.h * 0.03, w: tw, h: th }
     const tp = tw * 0.045, colW = (tw * 0.84 - 2 * tp) / 2, boardTop = tablet.y + th * 0.25, boardH = th * 0.67
     const slot = (col, i) => cell({ x: tablet.x + tp + col * (colW + tp * 0.6), y: boardTop, w: colW, h: boardH }, 2, 3, i, tw * 0.014)
     const ticket = (n) => { const from = n < 6 ? slot(0, n) : slot(1, n - 6); return n === CALLED ? mixR(from, slot(1, 5), call) : from }
 
-    // the phone comes in from the side, becomes the booking app, then goes back beside the laptop
+    // the phone comes in from the side, then goes back beside the laptop
     const handH = Math.min(th * 0.86, b.w * 0.56), handW = (handH * PHONE.w) / PHONE.h
     const hand = { x: b.x + b.w - handW, y: Math.min(b.y + b.h - handH, tablet.y + th * 0.26), w: handW, h: handH }
-    const bigH = Math.min(b.h, b.w * 1.25), bigW = (bigH * PHONE.w) / PHONE.h
-    const book = { x: b.x + (b.w - bigW) / 2, y: b.y + (b.h - bigH) / 2, w: bigW, h: bigH }
-    const phone = legs[3] > 0 ? mixR(book, artTo(rest)(PHONE), back) : mixR({ ...hand, x: mix(W + 10, hand.x, ease(legs[1])) }, book, ease(legs[2]))
-    const day = (i) => { const c = cell({ x: phone.x + phone.w * 0.1, y: phone.y + phone.h * 0.29, w: phone.w * 0.8, h: phone.h * 0.42 }, 7, 6, i, phone.w * 0.012); const mirror = cell({ x: phone.x + phone.w * 0.1, y: c.y, w: phone.w * 0.8, h: 0 }, 7, 1, 6 - (i % 7), phone.w * 0.012); return { ...c, x: mix(c.x, mirror.x, ease(clamp(seg(p, ARABIC) * 1.8 - Math.floor(i / 7) * 0.16))) } }
+    const phone = legs[3] > 0 ? mixR(hand, artTo(rest)(PHONE), back) : { ...hand, x: mix(W + 10, hand.x, ease(legs[2])) }
 
     // the last word, centred on the laptop's glass
     const px = Math.min((b.w * 0.8) / WORD_SIZE[0], (b.h * 0.5) / WORD_SIZE[1])
@@ -245,6 +251,24 @@ export function mountLedger(view) {
 
     alpha(solo[0], () => {
       panel(sheet)
+      const x = sheet.x + pad
+      text('Next pick', x, sheet.y + sheet.h * 0.08, small, C.mid, { weight: 400 })
+      big(PICK.place, x, sheet.y + sheet.h * 0.155, title, C.navy)
+      text(PICK.item, x, sheet.y + sheet.h * 0.215, small, C.navy, { weight: 400 })
+      ctx.fillStyle = C.sky
+      for (let row = 0; row < 6; row++) {
+        if (row % 2 === 0) text(`Zone ${'ABC'[row / 2]}`, x, shelf(row) + small * 0.35, small, C.mid)
+        ctx.fillStyle = C.sky; ctx.fillRect(x + tagW, shelf(row), sheet.w - 2 * pad - tagW, 2)
+      }
+      ctx.fillStyle = C.line; ctx.fillRect(x, floorY, sheet.w - 2 * pad, 1)
+      for (const u of [0.24, 0.76]) { ctx.beginPath(); ctx.arc(robot.x + robotW * u, floorY - robotH * 0.25, robotH * 0.25, 0, 7); ctx.fillStyle = C.navy; ctx.fill() }
+      fill(robot, robotH * 0.3, C.navy)
+      text(PICK.robot, robot.x + robotW / 2, robot.y + robotH * 0.72, Math.min(small, robotH * 0.62), '#fff', { align: 'center' })
+      alpha(load * (1 - drive), () => text('Sent with robot ' + PICK.robot, x, floorY - robotH * 0.5, small, C.navy))
+    })
+
+    alpha(solo[1], () => {
+      panel(sheet)
       const x = sheet.x + pad, line2 = sheet.y + talkHead + barsH + sheet.h * 0.13, n = sheet.h * 0.1
       text('Interview, question 1 of 6', x, sheet.y + sheet.h * 0.1, small, C.mid, { weight: 400 })
       big('Tell me about a hard customer.', x, sheet.y + sheet.h * 0.2, title, C.navy)
@@ -261,7 +285,7 @@ export function mountLedger(view) {
       })
     })
 
-    alpha(solo[1], () => {
+    alpha(solo[2], () => {
       slab(tablet, tw * 0.034, tw * 0.004, tw * 0.021)
       lens(tablet.x + tw / 2, tablet.y + tw * 0.0145, tw * 0.0042)
       const f = Math.min(17, tw * 0.036)
@@ -272,7 +296,7 @@ export function mountLedger(view) {
       })
     })
 
-    // --- the tiles themselves    // --- the buses themselves
+    // --- the tiles themselves
     const drawBus = (bus) => {
       const i = bus.id - 201, m = wave(mergeT, i)
       const c = sheetCell(i), card = clamp((m - 0.55) / 0.45), radius = Math.min(6, c.w * 0.1)
@@ -305,21 +329,18 @@ export function mountLedger(view) {
     // What tile i is in each app: where it sits, its corner, its colour and what is written on it.
     const looks = [
       (i) => ({ r: sheetCell(i), q: 6, c: '#fff' }),
+      (i) => ({ r: stock(i), q: 3, c: i === PICK.tile ? C.loop : C['pale-blue'] }),
       (i) => { const r = bar(i); return { r, q: r.w / 2, c: i / 41 < talk ? C.loop : C['pale-blue'] } },
       (i) => {
         const n = i % ORDERS.length, r = ticket(n), ready = n > 5 || (n === CALLED && call > 0.5)
         return { r, q: 6, c: ready ? C.loop : C.pale, ink: ready ? '#fff' : C.navy, label: String(ORDERS[n]), size: Math.min(r.w * 0.3, r.h * 0.42) }
-      },
-      (i) => {
-        const r = day(i), d = i - 1, inMonth = d >= 1 && d <= 30, picked = d === 17
-        return { r, q: r.w * 0.24, c: picked ? C.loop : inMonth ? C.pale : '#fff', ink: picked ? '#fff' : C.navy, label: !inMonth ? '' : arabic > 0.5 ? arabicDigits(d) : String(d), size: r.w * 0.42 }
       },
       (i) => ({ r: letter(i), q: px * 0.12, c: C.loop }),
     ]
     const leg = legs.findLastIndex((t) => t > 0)
     const drawTile = (i) => {
       const t = wave(legs[leg], i), a = looks[leg](i), z = looks[leg + 1](i)
-      if (leg === 1 && t === 1 && i >= ORDERS.length) return // spare tiles are stacked under the first ones
+      if (leg === 2 && t === 1 && i >= ORDERS.length) return // spare tiles are stacked under the first ones
       const r = mixR(a.r, z.r, t), q = mix(a.q, z.q, t)
       fill(r, q, t < 1 ? a.c : z.c)
       if (t > 0 && t < 1) alpha(t, () => fill(r, q, z.c))
@@ -329,14 +350,11 @@ export function mountLedger(view) {
     }
     if (leg < 0) for (const bus of buses) drawBus(bus)
 
-    // The phone is under the calendar tiles but over the order board.
-    const calendarOn = leg >= 2
-    const tiles = () => { if (leg >= 0) for (let i = 41; i >= 0; i--) drawTile(i) }
-    if (!calendarOn) tiles()
-    if (leg >= 1) {
+    if (leg >= 0) for (let i = 41; i >= 0; i--) drawTile(i)
+    if (leg >= 2) {
       handset(phone)
       const f = phone.w * 0.082, x = phone.x + phone.w * 0.1, mid = phone.x + phone.w / 2
-      alpha(leg === 1 ? 1 : solo[1], () => {
+      alpha(leg === 2 ? 1 : solo[2], () => {
         const card = { x: phone.x + phone.w * 0.09, y: phone.y + phone.h * 0.32, w: phone.w * 0.82, h: phone.h * 0.32 }
         fill(card, phone.w * 0.06, call > 0.5 ? C.loop : C.pale)
         const ink = call > 0.5 ? '#fff' : C.navy
@@ -346,21 +364,8 @@ export function mountLedger(view) {
         const ring = seg(p, [CALL[0] + 0.012, CALL[1] + 0.02])
         if (ring > 0 && ring < 1) alpha(1 - ring, () => line(inset(phone, -phone.w * 0.16 * ring), phone.w * 0.2, C.sky, 3))
       })
-      alpha(solo[2], () => {
-        const say = (en, ar, y, size, c, center) => {
-          const at = center ? [mid, mid] : [x, phone.x + phone.w * 0.9], how = (align) => ({ weight: 700, align: center ? 'center' : align })
-          alpha(1 - arabic * 2, () => text(en, at[0], y, size, c, how('left')))
-          alpha(arabic * 2 - 1, () => text(ar, at[1], y, size, c, how('right')))
-        }
-        say('Book a visit', 'احجز زيارة', phone.y + phone.h * 0.18, f * 1.35, C.navy)
-        say('Choose a day', 'اختر اليوم', phone.y + phone.h * 0.245, f * 0.95, C.mid)
-        const button = { x, y: phone.y + phone.h * 0.78, w: phone.w * 0.8, h: phone.h * 0.09 }
-        fill(button, 6, C.loop)
-        say('Book', 'احجز', button.y + button.h * 0.64, f, '#fff', true)
-      })
       if (leg === 3) alpha(shown[3], () => lockScreen(phone))
     }
-    if (calendarOn) tiles()
 
     // the phone waits beside the laptop with nothing useful on it
     if (z < 1 && leg < 0) { const r = artTo(glass)(PHONE); handset(r); lockScreen(r) }

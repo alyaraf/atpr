@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buses, SOURCES, READY, ORDERS, CALLED, WORD, WORD_SIZE, CHAPTERS, chapterAt, CHECK, TALK, CALL, ARABIC } from './ledger.js'
+import { buses, SOURCES, READY, ORDERS, CALLED, WORD, WORD_SIZE, CHAPTERS, chapterAt, CHECK, DRIVE, TALK, CALL, PICK } from './ledger.js'
 import { serviceBySlug } from './content.js'
 
 const { story } = serviceBySlug['software-digital']
@@ -13,7 +13,8 @@ test('the bus numbers come from the records and match the captions', () => {
   assert.deepEqual([count((b) => b.sold), count((b) => b.repair)], [2, 3])
   for (const { total } of SOURCES) assert.ok(story[0].text.includes(total))
   assert.ok(story[1].title.includes(READY))
-  assert.ok(story[3].text.includes(ORDERS[CALLED]))
+  assert.ok(PICK.tile < buses.length)
+  assert.ok(story[4].text.includes(ORDERS[CALLED]))
 })
 
 test('every tile has its own square in the last word', () => {
@@ -26,12 +27,11 @@ test('captions line up with the scene', () => {
   assert.equal(story.length, CHAPTERS.length - 1)
   assert.equal(chapterAt(1), CHAPTERS.length - 1)
   // each caption is up while its own app is on the screen
-  const shows = [[CHECK[1], 2], [TALK[1], 3], [CALL[1], 4], [ARABIC[1], 5]]
+  const shows = [[CHECK[1], 2], [DRIVE[1], 3], [TALK[1], 4], [CALL[1], 5]]
   for (const [p, i] of shows) assert.equal(chapterAt(p), i)
 })
 
-test('work for a client is not presented as our own product', () => {
-  assert.equal(story.filter((c) => c.label === 'Built for a client').length, 1)
+test('client work stays off the site', () => {
   const copy = JSON.stringify(serviceBySlug) + readFileSync(new URL('./components/endings.jsx', import.meta.url), 'utf8')
-  assert.ok(!copy.includes('AIWA'), 'the client has not approved being named')
+  assert.ok(!/AIWA|beauty|booking app|for a client/i.test(copy), 'the client app was taken off the site')
 })

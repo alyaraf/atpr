@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- The company film, 1920 x 1080 (960 x 540 at 2x), 41 s, no sound. The words come from the site; the product scenes are the loops in
+     this folder, drawn inside frames. To watch it while editing: npm run dev, then http://localhost:5190/video/film.html -->
+<html lang="en"><head><meta charset="utf-8"><title>Autonoma Solutions film</title>
+<style>
+@font-face { font-family:'Bricolage Grotesque'; src:url('../public/fonts/BricolageGrotesque-Bold.ttf'); font-weight:700; }
+:root { --navy:#0a2f5c; --loop:#1a72b0; --indigo:#2b4596; --mid:#375d9e; }
+* { box-sizing:border-box; margin:0; }
+body { width:960px; height:540px; overflow:hidden; background:#fff; color:var(--navy); font:400 19px/1.45 'Segoe UI',sans-serif; -webkit-font-smoothing:antialiased; }
+section { position:absolute; inset:0; overflow:hidden; background:linear-gradient(#fff, #eaf4ff); }
+h1, h2 { font:700 46px/1.1 'Bricolage Grotesque'; letter-spacing:-.02em; }
+h2 { font-size:37px; }
+.ln { display:block; overflow:hidden; padding-bottom:.14em; margin-bottom:-.14em; } .ln > span { display:block; }
+.metal { background:linear-gradient(0deg, var(--navy) 14.5%, var(--loop) 27.7%, var(--indigo) 37.5%, var(--navy) 51%, var(--loop) 66.5%, var(--indigo) 76%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.photo::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(6,29,58,.86), rgba(6,29,58,.5) 55%, rgba(6,29,58,.05)); }
+.photo .text { color:#fff; z-index:1; }
+.text { position:absolute; left:64px; }
+.sub { margin-top:16px; color:var(--mid); max-width:330px; } .photo .sub { color:#fff; max-width:440px; }
+.name { font-weight:600; color:var(--loop); margin-bottom:10px; }
+.dev { position:absolute; overflow:hidden; background:#fff; border:1px solid #d3e0ee; border-radius:16px; box-shadow:0 24px 50px -14px rgba(10,47,92,.32); }
+iframe { border:0; display:block; transform-origin:0 0; }
+.note { position:absolute; font-size:12.5px; color:var(--mid); }
+#tip circle { fill:none; stroke:var(--loop); }
+</style></head><body>
+<section>
+  <div class="text" style="top:158px"><h1><span class="ln"><span>We connect</span></span><span class="ln"><span class="metal">industrial hardware</span></span><span class="ln"><span>to the people who run it.</span></span></h1></div>
+  <div id="hand" style="position:absolute;right:58px;top:46px;width:352px;height:528px"><img src="../public/img/hand.webp" width="352" alt=""><svg id="tip" viewBox="0 0 200 200" width="200" style="position:absolute;left:16px;top:-45px;overflow:visible"><circle cx="100" cy="100"/><circle cx="100" cy="100"/></svg></div>
+</section>
+<section class="photo"><img src="../public/img/photo-picker.webp" alt=""><div class="text" style="top:176px"><h1><span class="ln"><span>Machines already</span></span><span class="ln"><span>know a lot.</span></span></h1><h2 style="margin-top:18px;font-size:29px"><span class="ln"><span>Most of it never reaches a decision.</span></span></h2></div></section>
+<section>
+  <div class="text" style="top:142px;width:420px"><img src="fleon.svg" height="38" alt="" class="up" style="margin-bottom:24px"><h2><span class="ln"><span>Every vehicle</span></span><span class="ln"><span>and machine</span></span><span class="ln"><span>on one map</span></span></h2><p class="sub up">A read-only device in each vehicle reads its CAN bus data.</p></div>
+  <div class="dev" style="right:72px;top:26px;width:400px;height:488px"><iframe src="fleon.html?still" width="540" height="660" style="transform:scale(.7393)"></iframe></div>
+</section>
+<section>
+  <div class="text" style="left:104px;top:30px"><h2><span class="ln"><span>Every robot on one live view, whoever built it</span></span></h2></div>
+  <div class="dev" style="left:104px;top:98px;width:752px;height:405px"><canvas id="robots" width="1280" height="690" style="width:752px;display:block"></canvas></div>
+  <p class="note" style="left:104px;top:510px">Our own system, recorded with simulated robots</p>
+</section>
+<section>
+  <div class="text" style="left:48px;top:142px;width:310px"><p class="name up">Warehouse Intelligence</p><h2 style="font-size:34px"><span class="ln"><span>Every pick,</span></span><span class="ln"><span>robot and zone</span></span><span class="ln"><span>in one system</span></span></h2><p class="sub up" style="max-width:260px">Our warehouse management system, for people and robots.</p></div>
+  <div class="dev" style="right:36px;top:71px;width:592px;height:399px"><iframe src="warehouse.html?still" width="800" height="540" style="transform:scale(.74)"></iframe></div>
+</section>
+<section class="photo"><img src="../public/img/photo-depot.webp" alt=""><div class="text" style="top:168px"><h1><span class="ln"><span>Is the bus charging,</span></span><span class="ln"><span>or just plugged in?</span></span></h1><p class="sub up">We connect chargers, batteries and depot energy, so planners know the night before.</p></div></section>
+<section>
+  <div class="text" style="top:128px;width:300px;left:48px"><h2><span class="ln"><span>And software</span></span><span class="ln"><span>for any</span></span><span class="ln"><span>business</span></span></h2><p class="sub up"><b>AIVIU</b> interviews every job applicant.</p><p class="sub up" style="margin-top:10px"><b>Jahizz</b> tells customers when their order is ready.</p></div>
+  <div class="dev" style="left:342px;top:88px;width:290px;height:354px"><iframe src="aiviu.html?still" width="540" height="660" style="transform:scale(.5371)"></iframe></div>
+  <div class="dev" style="left:650px;top:88px;width:290px;height:354px"><iframe src="jahizz.html?still" width="540" height="660" style="transform:scale(.5371)"></iframe></div>
+</section>
+<section style="text-align:center">
+  <img src="../public/logo/colour.svg" width="470" alt="" class="up" style="position:absolute;left:245px;top:170px">
+  <h2 style="position:absolute;left:0;right:0;top:272px;font-size:30px"><span class="ln"><span>Where software meets the physical world.</span></span></h2>
+  <p class="up" style="position:absolute;left:0;right:0;top:336px;font-size:21px;font-weight:600;color:var(--loop)">autonomasolutions.uk</p>
+</section>
+<script src="loop.js"></script>
+<script>
+const SIZE = [960, 540], LENGTH = 41, STILL = 23, CUTS = [0, 4.2, 8.4, 14.6, 19.2, 27.2, 31.4, 36.6, 41]
+// which part of each loop is shown: [film time, loop time] rows, played at the speed between them. A repeated film time is a jump.
+const PLAY = [
+  [2, 0, [[8.4, .3], [11.4, 3.6], [11.4, 9.5], [14.6, 12.9]]],
+  [4, 0, [[19.2, 1.2], [20.6, 2.6], [20.6, 5.2], [22.6, 6.95], [22.6, 9.6], [24.8, 12.6], [24.8, 14], [27.2, 16.2]]],
+  [6, 0, [[31.4, 8.4], [36.6, 13.4]]],
+  [6, 1, [[31.4, 9.3], [36.6, 14.5]]],
+]
+const scenes = all('section'), video = Object.assign(document.createElement('video'), { muted: true, preload: 'auto' })
+const seek = (s) => new Promise((done) => { if (Math.abs(video.currentTime - s) < .001) return done(); video.onseeked = done; video.currentTime = s })
+async function draw(t) {
+  t = Math.min(LENGTH - .001, Math.max(0, t % LENGTH))
+  const n = CUTS.findLastIndex((c) => t >= c)
+  scenes.forEach((s, i) => {
+    const a = CUTS[i], on = i === n || (i === n - 1 && t < CUTS[n] + .7)
+    s.style.visibility = on ? 'visible' : 'hidden'
+    if (!on) return
+    // each scene slides over the one before it, which moves a little the same way
+    const x = i ? 1 - io(a, a + .7, t) : 0, leave = i === n ? 0 : io(CUTS[n], CUTS[n] + .7, t)
+    s.style.transform = `translateX(${x * 960 - leave * 220}px)`
+    all('.ln > span', s).forEach((l, k) => { l.style.transform = `translateY(${(1 - out(a + .4 + k * .13, a + 1.2 + k * .13, t)) * 115}%)` })
+    all('.up', s).forEach((u, k) => { const v = out(a + .75 + k * .2, a + 1.5 + k * .2, t); u.style.opacity = v; u.style.transform = `translateY(${(1 - v) * 16}px)` })
+    all('.dev', s).forEach((d, k) => { d.style.transform = `translateY(${(1 - out(a + .25 + k * .15, a + 1.3 + k * .15, t)) * 70}px)` })
+    if (s.classList.contains('photo')) s.firstElementChild.style.transform = `scale(${1.02 + .012 * (t - a)})`
+  })
+  const h = out(.2, 1.5, t); $('hand').style.transform = `translateY(${(1 - h) * 130 - 10 * Math.sin(Math.PI * lin(1.4, 2.1, t))}px)`
+  all('#tip circle').forEach((c, i) => { const v = lin(1.75 + i * .35, 3.3 + i * .35, t); c.setAttribute('r', 8 + 82 * (1 - (1 - v) ** 3)); c.setAttribute('stroke-width', 3); c.style.opacity = v > 0 ? 1 - v : 0 })
+  for (const [scene, frame, rows] of PLAY) {
+    if (scenes[scene].style.visibility === 'hidden') continue
+    let k = rows.findLastIndex((r) => t >= r[0]); k = Math.min(rows.length - 2, Math.max(0, k))
+    all('iframe', scenes[scene])[frame].contentWindow.draw(mix(rows[k][1], rows[k + 1][1], lin(rows[k][0], rows[k + 1][0], t)))
+  }
+  if (scenes[3].style.visibility !== 'hidden') { await seek(2 + t - CUTS[3]); $('robots').getContext('2d').drawImage(video, 0, 0, 1280, 690) }
+}
+const loaded = async () => {
+  video.src = URL.createObjectURL(await (await fetch('../public/video/robots-3d.mp4')).blob())
+  await new Promise((r) => { video.oncanplaythrough = r })
+  if (document.readyState !== 'complete') await new Promise((r) => { onload = r })
+  await Promise.all(all('iframe').map((f) => f.contentWindow.ready))
+}
+start(['700 46px "Bricolage Grotesque"'], () => {})
+window.ready = Promise.all([window.ready, loaded()])
+</script></body></html>

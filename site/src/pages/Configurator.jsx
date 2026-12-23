@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useHead } from '../components/Layout.jsx'
+import FleonLogo from '../components/FleonLogo.jsx'
 import Icon from '../components/Icon.jsx'
 import Drawing from '../components/Drawing.jsx'
 import { Field, Consent, useEnquiry } from '../components/Form.jsx'
@@ -55,6 +56,7 @@ export default function Configurator() {
     <section className="section tight cfg" aria-labelledby="cfg-h">
       <div className="wrap">
         <div className="section-head" style={{ marginBottom: 32 }}>
+          <FleonLogo />
           <h1 id="cfg-h" style={{ fontSize: 'clamp(2rem,3.6vw,2.8rem)' }}>Fleet configurator</h1>
           <p className="lead">Choose a vehicle and what you need to know. We will show where each piece of hardware goes.</p>
         </div>
@@ -293,7 +295,7 @@ function StepOutcomes({ c }) {
                 <div>
                   <h3>AI analysis</h3>
                   <p className="answer">Alerts that explain themselves: evidence, likely cause, confidence and a suggested action.</p>
-                  <dl><dt>Fitted</dt><dd>Nothing extra. It works on the engine data you already collect.</dd></dl>
+                  <dl><dt>Fitted</dt><dd>Nothing extra. It works on the vehicle data you already collect.</dd></dl>
                 </div>
               </li>
             )}

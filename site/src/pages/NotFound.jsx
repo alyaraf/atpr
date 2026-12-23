@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useHead } from '../components/Layout.jsx'
-import Drawing from '../components/Drawing.jsx'
 
 export default function NotFound() {
   useHead({ title: 'Page not found | Autonoma Solutions', description: 'This page does not exist.' })
@@ -16,7 +15,7 @@ export default function NotFound() {
             <Link className="btn secondary" to="/contact">Contact us</Link>
           </div>
         </div>
-        <Drawing name="site" />
+        <img src="/logo/mark-colour.svg" alt="" width="320" height="320" style={{ justifySelf: 'center' }} />
       </div>
     </section>
   )

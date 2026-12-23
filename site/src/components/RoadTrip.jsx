@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Metal } from './Layout.jsx'
 import { Link } from 'react-router-dom'
+import FleonLogo from './FleonLogo.jsx'
 import SkipStory from './SkipStory.jsx'
 import { driveAt, chapterAt, END, QUARRY, FUEL_DEPOT, TUNNEL } from '../road.js'
 import { useScrollScene, setText } from '../scrollScene.js'
@@ -44,12 +45,15 @@ export default function RoadTrip({ service: s }) {
         <div className="wrap road-top">
           <div className="captions">
             <div className={`${on(0)} wide`}>
-              <h1 id="svc-h"><Metal text={s.headline} phrase={s.metal} /></h1>
-              <p>{s.lead}</p>
-              <div className="btns">
-                <Link className="btn" to="/contact">Contact us</Link>
-                <Link className="btn secondary" to="/configurator">Open the fleet configurator</Link>
-                <SkipStory />
+              <FleonLogo />
+              <div>
+                <h1 id="svc-h"><Metal text={s.headline} phrase={s.metal} /></h1>
+                <p>{s.lead}</p>
+                <div className="btns">
+                  <Link className="btn" to="/contact">Contact us</Link>
+                  <Link className="btn secondary" to="/configurator">Open the fleet configurator</Link>
+                  <SkipStory />
+                </div>
               </div>
             </div>
             {s.story.map((c, i) => (
@@ -86,7 +90,7 @@ export default function RoadTrip({ service: s }) {
             <i className="wheel" style={{ left: '75.6%' }} />
           </div>
           <div className="device">
-            <img src="/img/fleon-device.webp" alt="" width="353" height="312" />
+            <img src="/img/fleon-device.webp" alt="" width="720" height="800" />
             <span>Read-only CAN, GNSS, IMU</span>
           </div>
         </div>

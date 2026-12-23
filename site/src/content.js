@@ -24,12 +24,50 @@ export const company = {
 /** @type {Service[]} */
 export const services = [
   {
+    slug: 'fleet-management',
+    short: 'FLEON',
+    name: 'FLEON',
+    menu: 'Our fleet management system for cars, buses, trucks and plant.',
+    icon: 'map',
+    title: 'FLEON fleet management system | Autonoma Solutions',
+    description:
+      'FLEON puts cars, buses, excavators, trucks and tankers on one map, reading all available CAN bus signals through a read-only device and turning them into alerts with evidence.',
+    crumb: 'FLEON',
+    headline: 'Every vehicle and machine on one map, with its CAN bus data behind it.',
+    metal: 'one map',
+    lead:
+      'FLEON is our fleet management system. A small device in each vehicle reads all the available CAN bus signals, not just the engine, so dispatchers can see where everything is, what condition it is in and what needs attention before the shift starts.',
+    // Captions for the road scene (components/RoadTrip.jsx)
+    story: [
+      { title: 'The device reads all available CAN bus signals', text: 'Engine, hydraulics, transmission, fuel, battery and fault codes, over SAE J1939 and UDS. It adds position and motion, and it is read-only, so it sends no commands to the vehicle.' },
+      { title: 'EXC-12 has had the same hydraulic fault three times', text: 'Pressure, coolant temperature and fuel use come from the machine itself, so the workshop can plan from engine hours and fault codes as well as the calendar.' },
+      { title: 'TNK-04 is overheating, so the job goes to another tanker', text: 'Dispatchers assign work from the map, where they can see which unit is closest, fuelled and fit to go.' },
+      { title: 'With no signal in the tunnel, the device stores its readings', text: 'They stay on the device until the 4G connection comes back.' },
+      { title: 'Back in coverage, the stored readings upload', text: 'They go over encrypted 4G and fill the gap in the trip history.' },
+      { title: 'The whole fleet on one map', text: 'Open an alert to see the reading behind it. FLEON also scores braking, idling and speeding for each driver, and updates the devices over the air.' },
+    ],
+    // Units on the map at the end of the scene. x and y are percentages of the map area.
+    map: [
+      { id: 'EXC-12', text: 'Hydraulic fault, 3rd time', warn: true, x: 4, y: 12 },
+      { id: 'TRK-31', text: 'Fuel 9%, 40 km to go', warn: true, x: 54, y: 4 },
+      { id: 'TNK-04', text: 'Coolant 104 °C', warn: true, x: 12, y: 42 },
+      { id: 'EXC-07', text: 'Service due in 20 h', x: 58, y: 34 },
+      { id: 'LDR-05', text: 'Workshop 2,310 h, engine 2,402 h', x: 2, y: 74 },
+      { id: 'BUS-18', text: 'On route, on time', x: 60, y: 66 },
+    ],
+    faqs: [
+      { q: 'Can the device affect how the vehicle drives?', a: 'No. It reads the CAN bus and never sends commands on it, so the vehicle behaves exactly as it did before fitting.' },
+      { q: 'Will it work with our mix of makes and models?', a: 'Send us the list. We check each model against our compatibility database, and test any that are not in it before we quote.' },
+      { q: 'Are reports available in Arabic?', a: 'Yes. Reports and work orders come in Arabic and English, and each user chooses their language.' },
+    ],
+  },
+  {
     slug: 'robotics-logistics',
     short: 'Robotics',
-    name: 'Warehouse robots',
+    name: 'Warehouse Intelligence',
     menu: 'One live view of every robot on the floor.',
     icon: 'robot',
-    title: 'Warehouse robots (Robotics & Smart Logistics) | Autonoma Solutions',
+    title: 'Warehouse Intelligence (Robotics & Smart Logistics) | Autonoma Solutions',
     description:
       'One live view of every robot on the warehouse floor, whoever built it, with robot trips matched to tote scans so you can see where orders wait.',
     crumb: 'Robotics & smart logistics',
@@ -51,19 +89,19 @@ export const services = [
     icon: 'code',
     title: 'Software development (Software & Digital Products) | Autonoma Solutions',
     description:
-      'We build web, mobile and AI software for other companies, and make products of our own: FLEON for fleets, AIVIU for hiring and Jahiz for order alerts.',
+      'We build web, mobile and AI software for other companies, and make products of our own: FLEON for fleets, Warehouse Intelligence for warehouses, AIVIU for hiring and Jahizz for restaurants and cafés.',
     crumb: 'Software & digital products',
     headline: 'We build web, mobile and AI software for other companies.',
     metal: 'AI software',
     lead:
-      'We also make three products of our own: FLEON for fleets, AIVIU for hiring and Jahiz for restaurants. Scroll down to see them, along with a booking app we built for a client.',
+      'We also make four products of our own: FLEON for fleets, Warehouse Intelligence for warehouses, AIVIU for hiring and Jahizz for restaurants and cafés. Scroll down to see each one.',
     // Captions for the laptop scene (components/OneAnswer.jsx). The numbers live in ledger.js.
     story: [
       { label: 'Our product: FLEON', title: 'How many buses can run tomorrow?', text: 'The fleet register says 42, FLEON heard from 39 today and the workshop says 36, because each one is counting something different.' },
       { label: 'Our product: FLEON', title: 'Joining the three lists gives 37', text: '0217, B-217 and 217/1 turn out to be the same bus. With the lists joined, we can also see that two buses have been sold and three are in repair.' },
+      { label: 'Our product: Warehouse Intelligence', title: 'The next pick goes to a robot', text: 'Our warehouse management system shows each worker the zone, the shelf and the quantity. They scan the items and send them with a robot that is free.' },
       { label: 'Our product: AIVIU', title: 'AI runs the first interview', text: 'AIVIU is a job board that gives every applicant the same assessment and interview. The report shows each rating with the answer it came from, and the employer makes the decision.' },
-      { label: 'Our product: Jahiz', title: 'Customers get an alert when their order is ready', text: 'They scan a code at the counter, and their phone tells them when staff mark order 118 as ready. Jahiz works alongside the till a restaurant already has.' },
-      { label: 'Built for a client', title: 'A beauty booking app for a client in Egypt', text: 'It runs on Android and iOS, in English and Arabic. We designed and built it, and the client owns it.' },
+      { label: 'Our product: Jahizz', title: 'Customers get an alert when their order is ready', text: 'They scan a code at the counter, and their phone tells them when staff mark order 118 as ready. Jahizz works alongside the till a restaurant already has.' },
       { label: 'Your project', title: 'The next one could be yours', text: 'At the end of the project you own the code, the infrastructure scripts and the documentation.' },
     ],
     faqs: [
@@ -97,44 +135,6 @@ export const services = [
     faqs: [
       { q: 'Do our chargers need to be replaced?', a: 'Not if they support OCPP. We connect to them as they are and check older protocol versions during the pilot.' },
       { q: 'Can this cover a mix of diesel and electric vehicles?', a: 'Yes. It works with FLEON, our fleet system, so diesel and electric vehicles appear on the same map.' },
-    ],
-  },
-  {
-    slug: 'fleet-management',
-    short: 'FLEON',
-    name: 'Fleet management systems',
-    menu: 'Cars, buses, trucks, tankers and plant on one map.',
-    icon: 'map',
-    title: 'Fleet management systems (FLEON) | Autonoma Solutions',
-    description:
-      'FLEON puts cars, buses, excavators, trucks and tankers on one map, reading engine data through a read-only CAN device and turning it into alerts with evidence.',
-    crumb: 'FLEON',
-    headline: 'Every vehicle and machine on one map, with the engine data behind it.',
-    metal: 'one map',
-    lead:
-      'FLEON is our fleet management system. A small device in each vehicle reads the engine data, so dispatchers can see where everything is, what condition it is in and what needs attention before the shift starts.',
-    // Captions for the road scene (components/RoadTrip.jsx)
-    story: [
-      { title: 'The device reads engine data from the CAN bus', text: 'It supports SAE J1939 and UDS, and adds position and motion. It is read-only, so it sends no commands to the vehicle.' },
-      { title: 'EXC-12 has had the same hydraulic fault three times', text: 'Pressure, coolant temperature and fuel use come from the machine itself, so the workshop can plan from engine hours and fault codes as well as the calendar.' },
-      { title: 'TNK-04 is overheating, so the job goes to another tanker', text: 'Dispatchers assign work from the map, where they can see which unit is closest, fuelled and fit to go.' },
-      { title: 'With no signal in the tunnel, the device stores its readings', text: 'They stay on the device until the 4G connection comes back.' },
-      { title: 'Back in coverage, the stored readings upload', text: 'They go over encrypted 4G and fill the gap in the trip history.' },
-      { title: 'The whole fleet on one map', text: 'Open an alert to see the reading behind it. FLEON also scores braking, idling and speeding for each driver, and updates the devices over the air.' },
-    ],
-    // Units on the map at the end of the scene. x and y are percentages of the map area.
-    map: [
-      { id: 'EXC-12', text: 'Hydraulic fault, 3rd time', warn: true, x: 4, y: 12 },
-      { id: 'TRK-31', text: 'Fuel 9%, 40 km to go', warn: true, x: 54, y: 4 },
-      { id: 'TNK-04', text: 'Coolant 104 °C', warn: true, x: 12, y: 42 },
-      { id: 'EXC-07', text: 'Service due in 20 h', x: 58, y: 34 },
-      { id: 'LDR-05', text: 'Workshop 2,310 h, engine 2,402 h', x: 2, y: 74 },
-      { id: 'BUS-18', text: 'On route, on time', x: 60, y: 66 },
-    ],
-    faqs: [
-      { q: 'Can the device affect how the vehicle drives?', a: 'No. It reads the CAN bus and never sends commands on it, so the vehicle behaves exactly as it did before fitting.' },
-      { q: 'Will it work with our mix of makes and models?', a: 'Send us the list. We check each model against our compatibility database, and test any that are not in it before we quote.' },
-      { q: 'Are reports available in Arabic?', a: 'Yes. Reports and work orders come in Arabic and English, and each user chooses their language.' },
     ],
   },
 ]

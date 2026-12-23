@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- The Jahizz loop on the software page, 540 x 660 at 2x. Open this file to watch it; render.mjs turns it into a video.
+     Screens, wording and colours follow the Jahizz staff board, customer page, stamp card and owner portal of December 2026. -->
+<html lang="en"><head><meta charset="utf-8"><title>Jahizz loop</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@800&family=DM+Mono:wght@500&family=Readex+Pro:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+:root { --blue:#445bff; --deep:#2b3cc9; --tint:#e3e7ff; --mint:#b9ff66; --ink:#14151b; --ink-2:#23252e; --ink-3:#33363f; --line:#dce2ea; --t2:#3a4560; --ok:#e6facb; --ok-ink:#2d5a12; }
+* { box-sizing:border-box; margin:0; }
+body { width:540px; height:660px; overflow:hidden; background:#fff; color:var(--ink); font:400 15px/1.4 'Readex Pro',sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+.d { font-family:'Baloo Bhaijaan 2',sans-serif; font-weight:800; line-height:1; letter-spacing:-.02em; }
+header { position:absolute; inset:22px 28px auto; display:flex; justify-content:space-between; align-items:center; }
+.lock { display:flex; align-items:center; gap:9px; } .word { font-size:29px; letter-spacing:-.03em; line-height:.8; padding-top:.2em; }
+.word i { position:relative; font-style:normal; } .word i::after { content:''; position:absolute; left:50%; top:.27em; width:.19em; height:.19em; margin-left:-.095em; border-radius:50%; background:var(--mint); box-shadow:0 0 0 .025em var(--ink); }
+.pill { font-size:12.5px; font-weight:500; color:var(--t2); background:#f0f3fa; border-radius:99px; padding:5px 12px; }
+.cap { position:absolute; left:28px; right:28px; top:73px; font-size:27px; white-space:nowrap; }
+.scene { position:absolute; inset:124px 28px 28px; }
+.box { position:absolute; border-radius:24px; } .col { background:#fff; border:1px solid var(--line); border-top:5px solid var(--blue); }
+.pad { left:0; top:0; width:226px; height:508px; background:var(--ink); padding:18px; color:#fff; }
+.disp { height:66px; border:3px solid var(--ink-3); border-radius:18px; background:var(--ink-2); display:grid; place-items:center; font-size:42px; margin:10px 0 12px; }
+.keys { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; } .key { height:65px; border-radius:16px; background:#fff; color:var(--ink); display:grid; place-items:center; font-size:26px; } .key.fn { background:var(--ink-3); color:#fff; font-size:18px; }
+.go { height:60px; border-radius:99px; display:flex; align-items:center; justify-content:center; gap:9px; font-weight:700; font-size:18px; background:var(--mint); color:var(--ink); }
+.head { display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; padding:14px 16px 10px; } .n { min-width:28px; height:25px; border-radius:99px; display:grid; place-items:center; font-size:14px; background:var(--tint); color:var(--deep); }
+.card { position:absolute; left:10px; right:10px; border:1px solid var(--line); border-radius:20px; padding:11px 13px 13px; background:#fff; }
+.top { display:flex; justify-content:space-between; align-items:center; } .num { font-size:43px; color:var(--blue); } .time { font:500 17px 'DM Mono',monospace; color:var(--t2); }
+.chip { display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 10px; border-radius:99px; font-size:12.5px; font-weight:600; margin:5px 0 10px; background:var(--ok); color:var(--ok-ink); } .chip.wait { background:var(--tint); color:var(--t2); }
+.card .go { height:50px; font-size:17px; }
+.green { background:var(--mint); border-color:var(--mint); } .green .num { color:var(--ink); } .green .time { color:var(--ink); }
+.ticks { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; margin:8px 0 12px; } .ticks i { width:24px; height:6px; border-radius:9px; background:rgba(20,21,27,.18); } .ticks span { margin-left:5px; }
+.phone { position:absolute; left:246px; top:0; width:238px; height:508px; border-radius:38px; background:var(--ink); padding:8px; } .glass { position:relative; width:100%; height:100%; border-radius:31px; overflow:hidden; background:#f8fafc; } .view { position:absolute; inset:0; background:#f8fafc; isolation:isolate; }
+.venue { position:absolute; left:15px; top:17px; display:flex; gap:9px; align-items:center; color:#fff; font-size:13px; font-weight:600; line-height:1.25; } .venue small { font-size:11px; font-weight:400; display:block; } .y { width:33px; height:33px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 2.5px var(--mint); display:grid; place-items:center; color:var(--mint); font-size:15px; font-weight:700; }
+.hero { position:absolute; inset:0 0 auto; background:linear-gradient(160deg,#445bff,#2b3cc9); border-radius:0 0 26px 26px; color:#fff; overflow:hidden; } .hero::after { content:''; position:absolute; width:190px; height:190px; border:2px solid rgba(255,255,255,.18); border-radius:50%; right:-50px; top:-20px; }
+.over { position:absolute; left:12px; right:12px; background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 26px rgba(20,21,27,.1); }
+.field { margin:12px; height:62px; border:3px solid var(--mint); outline:2px solid var(--blue); border-radius:16px; display:grid; place-items:center; font-size:31px; }
+.steps { display:flex; padding:14px 6px 11px; } .steps div { flex:1; position:relative; display:grid; justify-items:center; gap:5px; font-size:9.5px; font-weight:500; } .steps div::before { content:''; width:17px; height:17px; border-radius:50%; background:#fff; border:3px solid #c6cfe0; z-index:1; } .steps div + div::after { content:''; position:absolute; top:7.5px; right:50%; width:100%; height:2.5px; background:var(--line); } .steps .done::before { background:var(--blue); border-color:var(--blue); } .steps .done + div::after { background:var(--blue); } .steps .now::before { background:var(--mint); border-color:var(--ink); }
+.ring { position:absolute; left:111px; top:151px; width:150px; height:150px; margin:-75px 0 0 -75px; border:2.5px solid var(--mint); border-radius:50%; }
+.stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:13px; margin:17px 0 18px; } .st { aspect-ratio:1; border-radius:50%; border:2px dashed rgba(255,255,255,.6); position:relative; } .st b { position:absolute; inset:-2px; border-radius:50%; border:2px solid #fff; background:#6f81ff; display:grid; place-items:center; }
+.kpi { position:absolute; width:236px; height:88px; border-radius:16px; background:#f4f6fa; padding:12px 15px; font-size:13px; color:var(--t2); } .kpi .d { font-size:29px; color:var(--ink); margin:4px 0 1px; } .kpi em { font-style:normal; font-weight:600; font-size:12.5px; color:#1f7a3c; }
+.bars { display:flex; gap:9px; height:126px; align-items:flex-end; margin-top:8px; } .bars div { flex:1; text-align:center; font-size:11px; color:#4a5470; } .bars i { display:block; background:#c7cfff; border-radius:6px 6px 2px 2px; margin:3px 0 4px; transform-origin:50% 100%; } .bars .peak { background:var(--blue); }
+.br { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid #e8ecf3; font-size:14px; } .br span:nth-child(2) { margin-left:auto; margin-right:18px; } .good { background:#e3f7e9; color:#1f7a3c; border-radius:99px; font-size:12px; font-weight:600; padding:2px 10px; }
+#mouse { position:absolute; left:0; top:0; width:32px; height:32px; margin:-16px; border-radius:50%; background:rgba(20,21,27,.28); border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.3); z-index:9; }
+</style></head><body>
+<header><span class="lock"><svg width="35" viewBox="0 0 100 100"><rect width="100" height="100" rx="22.4" fill="#445bff"/><circle cx="63" cy="24" r="17" fill="none" stroke="#b9ff66" stroke-width="3.5" opacity=".45"/><circle cx="63" cy="24" r="9.5" fill="#b9ff66"/><path d="M63 46V62A17 17 0 0 1 29 62" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/></svg><span class="d word">jah<i>ı</i>zz</span></span><span class="pill">Sample data</span></header>
+<p class="d cap">Staff type the receipt number</p><p class="d cap">The customer scans a code</p><p class="d cap">Press Ready and their phone rings</p><p class="d cap">Every order adds a stamp</p><p class="d cap">The owner sees every branch</p>
+
+<section class="scene" id="s1">
+  <div class="box pad" id="pad"><p style="color:var(--mint);font-weight:600;font-size:14px">Receipt number</p><div class="d disp" id="disp"></div><div class="keys d" id="keys"></div><div class="go" id="add" style="margin-top:13px">+&ensp;Add</div></div>
+  <div class="box col" id="list" style="left:242px;top:0;width:242px;height:508px"><p class="head">Waiting <span class="n" id="count">2</span></p>
+    <div class="card" id="new" style="top:56px"><div class="top"><span class="d num">118</span><span class="time" id="age"></span></div><span class="chip wait">Waiting for customer</span><div class="go">Ready</div></div>
+    <div class="card" id="old1"><div class="top"><span class="d num">117</span><span class="time">1:20</span></div><span class="chip">Linked · 1 phone</span><div class="go">Ready</div></div>
+    <div class="card" id="old2"><div class="top"><span class="d num">116</span><span class="time">2:55</span></div><span class="chip">Linked · 1 phone</span><div class="go">Ready</div></div></div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="box" id="sign" style="left:0;top:76px;width:226px;height:330px;background:var(--mint);padding:22px;text-align:center"><p class="d" style="font-size:25px;line-height:1.05;margin-bottom:15px">Scan for an alert when it’s ready</p><div style="background:#fff;border-radius:18px;padding:15px"><svg id="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#14151b"/></svg></div><p style="font-weight:600;font-size:14px;margin-top:13px">No app to install</p><div id="scan" style="position:absolute;left:30px;right:30px;height:3px;border-radius:9px;background:var(--blue);top:92px"></div></div>
+</section>
+<section class="scene" id="s3">
+  <div class="box col" id="desk" style="left:0;top:76px;width:226px;height:330px;overflow:hidden"><p class="head" id="deskhead">Waiting <span class="n">1</span></p><p class="head" id="deskready" style="position:absolute;left:0;top:0">Ready <span class="n" style="background:var(--mint);color:var(--ink)">1</span></p>
+    <div class="card" id="w118" style="top:62px"><div class="top"><span class="d num">118</span><span class="time" id="age3"></span></div><span class="chip">Linked · 1 phone</span><div class="go" id="ready">Ready</div></div>
+    <div class="card green" id="r118" style="top:62px"><div class="top"><span class="d num">118</span><span class="time" id="since"></span></div><p class="ticks" id="ticks"><i></i><i></i><i></i><span></span></p><div class="go" style="background:var(--ink);color:var(--mint)">Done</div></div>
+    <p id="onway" style="position:absolute;left:10px;right:10px;top:234px;background:var(--ok);color:var(--ok-ink);border-radius:16px;padding:12px;text-align:center;font-weight:700">Customer is on the way</p></div>
+</section>
+<div style="position:absolute;inset:124px 28px 28px" id="hold"><div class="phone" id="phone"><div class="glass">
+  <div class="view" id="vEntry"><div class="hero" style="height:180px"><p class="d" style="position:absolute;left:15px;top:78px;font-size:21.5px;line-height:1.1">Enter the number on<br>your <span style="color:var(--mint)">receipt</span></p></div><div class="over" style="top:150px"><div class="field d" id="field"></div></div><div class="go" id="cont" style="position:absolute;left:12px;right:12px;top:268px;background:var(--ink);color:var(--mint)">Continue</div></div>
+  <div class="view" id="vWait"><div class="hero" style="height:240px;text-align:center"><span style="display:inline-block;background:var(--mint);color:var(--ink);font-weight:600;font-size:13px;border-radius:99px;padding:7px 14px;margin-top:76px">Being prepared</span><p class="d" style="font-size:66px;margin-top:9px">118</p></div><div class="over steps" style="top:216px"><div class="done">Placed</div><div class="now">Preparing</div><div>Ready</div><div>Pick up</div></div><div class="over" style="top:304px;box-shadow:none;padding:14px 15px"><p style="font-weight:600">Alerts on</p><p style="font-size:12.5px;color:#4a5470;margin-top:3px">We’ll alert this phone when it’s ready.</p></div><div style="position:absolute;left:12px;right:12px;bottom:22px;height:62px;border-radius:18px;background:var(--blue);color:#fff;padding:12px 16px;font-weight:600;font-size:14px;line-height:1.35">My loyalty card<br><span style="font-weight:400;font-size:12.5px">7 of 9 stamps</span></div></div>
+  <div class="view" id="vReady" style="background:radial-gradient(circle at 50% 30%,#2b3580,#14151b 62%);color:#fff;text-align:center"><i class="ring"></i><i class="ring"></i><svg id="tick" viewBox="0 0 100 100" width="104" style="position:absolute;left:59px;top:99px"><g fill="#b9ff66"><rect x="9" y="9" width="82" height="82" rx="20"/><rect x="9" y="9" width="82" height="82" rx="20" transform="rotate(45 50 50)"/></g><path d="M34 51 45 62 67 39" fill="none" stroke="#14151b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="d" style="position:absolute;left:0;right:0;top:232px;font-size:24px">Your order is ready</p><p class="d" style="position:absolute;left:0;right:0;top:262px;font-size:82px;color:var(--mint)">118</p><p style="position:absolute;left:0;right:0;top:356px;font-size:13px;color:#c9d0e0">Please go to the pickup counter</p><div class="go" id="omw" style="position:absolute;left:12px;right:12px;bottom:24px;height:56px"></div></div>
+  <div class="venue"><span class="y">Y</span><span>Your Café<small>Zamalek</small></span></div>
+</div></div></div>
+
+<section class="scene" id="s4">
+  <div class="box" id="loy" style="left:0;top:0;width:484px;height:318px;background:var(--blue);color:#fff;padding:22px 25px"><p style="font-weight:700;font-size:18px">Your Café</p><div class="stamps" id="stamps"></div><p style="display:flex;justify-content:space-between;font-weight:600;font-size:16px"><span id="left"></span><span>A free coffee</span></p></div>
+  <div class="box" id="hist" style="left:0;top:334px;width:484px;height:174px;border:1px solid var(--line);padding:18px 23px"><p style="font-weight:700;margin-bottom:7px">Recent activity</p><p class="br" id="plus" style="border:0"><span>+1 stamp, order 118</span><span></span><span style="color:#4a5470">now</span></p><p class="br"><span>+1 stamp</span><span></span><span style="color:#4a5470">19 Dec</span></p><p class="br"><span>+1 stamp</span><span></span><span style="color:#4a5470">15 Dec</span></p></div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="kpi" style="left:0;top:0">Orders today<p class="d" id="orders"></p><em>12% more</em></div><div class="kpi" style="left:248px;top:0">Average wait<p class="d">6 min 12 s</p><em>1 min 23 s faster</em></div>
+  <div class="box" id="chart" style="left:0;top:100px;width:484px;height:214px;border:1px solid var(--line);padding:15px 20px"><p style="font-weight:600;font-size:16px">Orders by hour</p><div class="bars" id="bars"></div></div>
+  <div class="box" id="branches" style="left:0;top:326px;width:484px;height:182px;border:1px solid var(--line);padding:15px 20px"><p style="font-weight:600;font-size:16px;margin-bottom:8px">Branches</p><p class="br"><b>Zamalek</b><span>64 orders</span><span class="good">Running well</span></p><p class="br"><b>Maadi</b><span>51 orders</span><span class="good">Running well</span></p><p class="br"><b>New Cairo</b><span>39 orders</span><span class="good">Running well</span></p></div>
+</section>
+<div id="mouse"></div>
+<script src="loop.js"></script>
+<script>
+const LENGTH = 24, STILL = 12.1, CUTS = [0, 4.4, 9.2, 14.8, 19, 24]
+$('qr').firstChild.setAttribute('d', 'M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM20 12h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1z')
+$('keys').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map((k) => `<div class="key${typeof k === 'string' ? ' fn' : ''}" id="k${k}">${k}</div>`).join('')
+const CUP = '<svg viewBox="0 0 24 24" width="52%" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zm13 1h2a2 2 0 0 1 0 4h-2M7 3v2m4-2v2"/></svg>'
+$('stamps').innerHTML = Array.from({ length: 9 }, () => `<div class="st"><b>${CUP}</b></div>`).join('')
+const HOURS = [9, 16, 21, 18, 14, 22, 27, 17, 10]
+$('bars').innerHTML = HOURS.map((n, i) => `<div>${n}<i class="${n === 27 ? 'peak' : ''}" style="height:${n * 3}px"></i>${8 + i}:00</div>`).join('')
+const at = {}
+const TAPS = [[.9, 'k1'], [1.25, 'k1'], [1.7, 'k8'], [2.35, 'add']]
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+function draw(t) {
+  t = ((t % LENGTH) + LENGTH) % LENGTH
+  cut(t)
+  // 1. the number goes in and the order joins the list
+  enter($('pad'), t, .05); enter($('list'), t, .15)
+  $('disp').textContent = t < 2.4 ? '118'.slice(0, TAPS.filter(([a], i) => i < 3 && t >= a).length) || '–' : '–'
+  for (const id of ['k1', 'k8', 'add']) $(id).style.transform = `scale(${Math.min(...TAPS.filter((x) => x[1] === id).map((x) => press(t, x[0])))})`
+  const j = io(2.4, 2.9, t)
+  show($('new'), out(2.6, 3, t), (1 - j) * -20)
+  $('old1').style.top = `${mix(56, 224, j)}px`; $('old2').style.top = `${mix(224, 392, j)}px`; $('old2').style.opacity = 1
+  $('list').style.overflow = 'hidden'
+  $('count').textContent = t < 2.6 ? 2 : 3; $('age').textContent = clock(Math.max(0, t - 2.6))
+  // 2. the customer links a phone. The phone stays for scene 3.
+  enter($('sign'), t, 4.45)
+  const s = lin(5, 6, t); $('scan').style.top = `${mix(92, 262, .5 - .5 * Math.cos(s * Math.PI * 2))}px`; $('scan').style.opacity = s > 0 && s < 1 ? 1 : 0
+  $('hold').style.visibility = t >= 4.4 && t < 14.8 ? 'visible' : 'hidden'
+  $('hold').style.opacity = 1 - io(14.5, 14.8, t)
+  const p = out(4.7, 5.3, t); $('phone').style.opacity = t >= 4.4 && t < 14.8 ? p : 0
+  const buzz = lin(10.75, 10.8, t) * (1 - lin(11.5, 11.6, t)) * Math.sin(t * 75) * 3
+  $('phone').style.transform = `translate(${buzz}px, ${(1 - p) * 40}px)`
+  const waiting = out(7.6, 8, t), rung = out(10.7, 10.95, t)
+  $('vEntry').style.opacity = 1; $('vWait').style.opacity = waiting; $('vReady').style.opacity = rung
+  const typed = '118'.slice(0, t < 6.3 ? 0 : t < 6.55 ? 1 : t < 6.8 ? 2 : 3)
+  $('field').textContent = typed || 'Order no.'; $('field').style.color = typed ? '' : '#7a8299'; $('field').style.fontSize = typed ? '' : '19px'
+  $('cont').style.transform = `scale(${press(t, 7.4)})`
+  // 3. ready
+  enter($('desk'), t, 9.25)
+  const done = out(10.55, 10.9, t)
+  $('ready').style.transform = `scale(${press(t, 10.4)})`
+  show($('w118'), 1 - done); show($('r118'), done, 0, mix(.96, 1, done))
+  $('deskhead').style.opacity = 1 - done; $('deskready').style.opacity = done
+  $('desk').style.borderTopColor = done > .5 ? '#b9ff66' : ''
+  $('age3').textContent = clock(220 + Math.max(0, t - 9.2)); $('since').textContent = clock(Math.max(0, t - 10.6))
+  const step = t < 11 ? 1 : t < 11.8 ? 2 : 3
+  all('i', $('ticks')).forEach((e, i) => { e.style.background = i < step ? '#14151b' : '' }); $('ticks').lastChild.textContent = ['Sent', 'Delivered', 'Opened'][step - 1]
+  all('.ring').forEach((r, i) => { const q = (((t - 10.7 + i * .7) % 1.4) + 1.4) % 1.4 / 1.4; r.style.transform = `scale(${mix(.7, 1.9, q)})`; r.style.opacity = t < 13 ? (1 - q) * .8 : 0 })
+  $('tick').style.transform = `scale(${mix(.3, 1, out(10.75, 11.3, t))})`
+  const omw = t >= 12.95
+  $('omw').textContent = omw ? 'Team told' : 'I’m on my way'; $('omw').style.background = omw ? '#33363f' : ''; $('omw').style.color = omw ? '#fff' : ''; $('omw').style.transform = `scale(${press(t, 12.9)})`
+  enter($('onway'), t, 13.15, 12)
+  // 4. the stamp card
+  enter($('loy'), t, 14.88); enter($('hist'), t, 15.05, 26)
+  all('.st b').forEach((b, i) => { const x = i < 7 ? out(15.1 + i * .07, 15.5 + i * .07, t) : i === 7 ? lin(16.4, 16.75, t) : 0; b.style.opacity = i === 7 ? Math.min(1, x * 3) : x; b.style.transform = `scale(${i === 7 ? mix(2, 1, 1 - (1 - x) ** 3) : mix(.6, 1, x)})`; if (i === 7) { b.style.background = '#b9ff66'; b.firstChild.style.stroke = '#14151b' } })
+  $('left').textContent = `${t < 16.7 ? 7 : 8} of 9 stamps`
+  const h = io(16.7, 17.1, t); $('plus').style.height = `${h * 38}px`; $('plus').style.padding = `${h * 8}px 0`; $('plus').style.opacity = h; $('plus').style.overflow = 'hidden'
+  // 5. the owner's overview
+  all('.kpi').forEach((k, i) => enter(k, t, 19.08 + i * .08))
+  $('orders').textContent = Math.round(154 * out(19.2, 20.3, t))
+  enter($('chart'), t, 19.25); enter($('branches'), t, 19.45)
+  all('.bars i').forEach((b, i) => { b.style.transform = `scaleY(${out(19.5 + i * .06, 20.3 + i * .06, t)})` })
+  all('.br', $('branches')).forEach((b, i) => enter(b, t, 20 + i * .12, 8))
+  pointer(t, [[.5, 200, 640], [.9, ...at.k1], [1.3, ...at.k1], [1.7, ...at.k8], [1.9, ...at.k8], [2.35, ...at.add], [6.9, 470, 600], [7.35, ...at.cont], [7.8, ...at.cont], [9.8, 180, 600], [10.35, ...at.ready], [10.8, ...at.ready], [12.3, 440, 660], [12.85, ...at.omw], [13.3, ...at.omw]], [[.5, 2.75], [6.9, 7.75], [9.8, 10.8], [12.3, 13.3]])
+}
+start(['800 27px "Baloo Bhaijaan 2"', '500 17px "DM Mono"', ...[400, 500, 600, 700].map((w) => `${w} 15px "Readex Pro"`)], () => { for (const id of ['k1', 'k8', 'add', 'cont', 'ready', 'omw']) at[id] = point(id) })
+</script></body></html>

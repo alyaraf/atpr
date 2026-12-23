@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- The Warehouse Intelligence loop on the software page, 800 x 540 at 2x. Open it to watch it; render.mjs turns it into a video.
+     The pictures in screens/ are captures of the real app on its demo data (see site/PHOTOS.md). Only the camera and the pointer are added. -->
+<html lang="en"><head><meta charset="utf-8"><title>Warehouse Intelligence loop</title>
+<style>
+@font-face { font-family:'Bricolage Grotesque'; src:url('../public/fonts/BricolageGrotesque-Bold.ttf'); font-weight:700; }
+* { box-sizing:border-box; margin:0; }
+body { width:800px; height:540px; overflow:hidden; background:#fff; color:#0a2f5c; -webkit-font-smoothing:antialiased; }
+.cap { position:absolute; left:28px; top:15px; font:700 25px/1.25 'Bricolage Grotesque'; letter-spacing:-.015em; white-space:nowrap; }
+.pill { position:absolute; right:28px; top:19px; font:600 13px/1.4 'Segoe UI',sans-serif; color:#51657f; background:#e8f2fb; border-radius:99px; padding:4px 12px; }
+#window { position:absolute; left:28px; top:62px; width:744px; height:465px; overflow:hidden; border:1px solid #d3e0ee; border-radius:12px; box-shadow:0 8px 24px rgba(10,47,92,.08); }
+#cam { position:absolute; width:1280px; height:800px; transform-origin:0 0; }
+#cam img { position:absolute; inset:0; width:1280px; height:800px; }
+#mouse { position:absolute; left:0; top:0; width:24px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+</style></head><body>
+<p class="cap">Each worker sees the next pick</p><p class="cap">They scan the items</p><p class="cap">A free robot takes the batch</p><p class="cap">Managers see which zones are busy</p><p class="cap">Orders, alerts and stock on one screen</p>
+<span class="pill">Sample data</span>
+<div id="window"><div id="cam"></div><svg id="mouse" viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.1 2.7 6.2 3-1.3-2.7-6.1h6z" fill="#0a2f5c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+<script src="loop.js"></script>
+<script>
+const SIZE = [800, 540], LENGTH = 23, STILL = 2.6, CUTS = [0, 4.6, 9, 14, 18.2, 23]
+// [time it appears, picture]. The buttons are where Playwright found them in the app.
+const SHOTS = [[0, 'w1'], [4.6, 'w2'], [5.7, 'w3'], [6.9, 'w4'], [9, 'w5'], [11.4, 'w6'], [14, 'd1'], [18.2, 'o1']]
+const SCAN = [1035, 601], RECORD = [815, 170], ASSIGN = [797, 223], SEND = [795, 395]
+// the camera: [time, centre x, centre y, zoom]
+const CAM = [[0, 640, 400, 1], [.7, 640, 400, 1], [1.8, 405, 345, 1.6], [3, 405, 345, 1.6], [4, 860, 545, 1.6], [4.7, 860, 545, 1.6], [5.4, 640, 260, 1.65], [11.5, 640, 260, 1.65], [12.1, 427, 270, 1.5], [12.9, 427, 270, 1.5], [13.6, 860, 330, 1.5], [14, 860, 330, 1.5], [14.001, 376, 280, 1.62], [18.2, 376, 280, 1.7], [18.201, 640, 400, 1], [20.2, 640, 400, 1], [21.2, 427, 500, 1.5], [23, 427, 500, 1.5]]
+const MOUSE = [[3.3, 700, 470], [4.3, ...SCAN], [5.8, ...SCAN], [6.6, ...RECORD], [7.3, ...RECORD], [8.3, ...ASSIGN], [9.9, ...ASSIGN], [10.9, ...SEND]]
+$('cam').innerHTML = SHOTS.map(([, n]) => `<img src="screens/${n}.webp">`).join('')
+function draw(t) {
+  t = ((t % LENGTH) + LENGTH) % LENGTH
+  cut(t)
+  all('#cam img').forEach((im, i) => { const [a] = SHOTS[i], b = SHOTS[i + 1]?.[0] ?? LENGTH + 1; im.style.opacity = i ? lin(a, a + .14, t) : 1; im.style.visibility = t >= a && t < b + .2 ? 'visible' : 'hidden' })
+  let k = CAM.findIndex((c) => c[0] > t); k = k < 0 ? CAM.length - 1 : k
+  const [p, q] = [CAM[k - 1], CAM[k]], m = q[0] - p[0] > 3 ? lin(p[0], q[0], t) : io(p[0], q[0], t)
+  const s = 742 / 1280 * mix(p[3], q[3], m), w = 742, h = 463
+  // never show past the edge of the screen
+  const x = Math.min(0, Math.max(w - 1280 * s, w / 2 - mix(p[1], q[1], m) * s)), y = Math.min(0, Math.max(h - 800 * s, h / 2 - mix(p[2], q[2], m) * s))
+  $('cam').style.transform = `translate(${x}px, ${y}px) scale(${s})`
+  pointer(t, MOUSE, [[3.3, 11.75]])
+  const at = $('mouse').style.transform.match(/-?[\d.]+(?=px)/g).map(Number), click = Math.min(...[4.4, 6.75, 8.75, 11.25].map((c) => press(t, c)))
+  $('mouse').style.transform = `translate(${x + at[0] * s - 5}px, ${y + at[1] * s - 3}px) scale(${1 - (1 - click) * 5})`
+}
+start(['700 25px "Bricolage Grotesque"'], () => {})
+</script></body></html>

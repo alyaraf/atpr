@@ -1,7 +1,10 @@
 // What follows the scroll scene on each service page. The four are laid out differently on purpose; only the questions are shared.
 import { Link } from 'react-router-dom'
+import FleonLogo from './FleonLogo.jsx'
 import Drawing from './Drawing.jsx'
 import BandPhoto from './BandPhoto.jsx'
+import DeviceView from './DeviceView.jsx'
+import LoopVideo from './LoopVideo.jsx'
 import { minuteAt, clock, PICKED, STOPPED, ARRIVED, SCANNED, UNPLUGGED, DOCKED, ALERT_MIN } from '../floor.js'
 import { buses, clock as nightClock, FAULT_FIXED } from '../depot.js'
 
@@ -18,7 +21,7 @@ const HowLink = () => <Link to="/#how">how a project runs</Link>
 /* ---------- fleet: the device, one alert, the configurator ---------- */
 
 const SPEC = [
-  ['Reads', 'Engine data from the CAN bus, over SAE J1939 and UDS'],
+  ['Reads', 'All available CAN bus signals, over SAE J1939 and UDS: engine, hydraulics, transmission, fuel, battery, emissions and fault codes'],
   ['Adds', 'Position (GNSS) and motion (IMU)'],
   ['Sends to the vehicle', 'Nothing, it is read-only'],
   ['Connection', 'Encrypted 4G'],
@@ -26,12 +29,33 @@ const SPEC = [
   ['Updates', 'Over the air'],
 ]
 
+// each vehicle's length in metres, so the row is drawn to one scale
+const LINE_UP = [['car', 4.6], ['van', 6], ['bus', 12], ['tipper', 8.6], ['tanker', 11], ['excavator', 9.5], ['loader', 8.3]]
+
+// the marked vehicles in photo-highway, in pixels of the picture
+const TRACKED = [[777, 118], [543, 283], [310, 580]]
+
 function Fleet({ service: s }) {
   return (
     <>
+      <section className="section any-fleet">
+        <div className="wrap">
+          <div className="any-fleet-text">
+            <h2>Whatever is in your fleet, we can manage it</h2>
+            <div>
+              <p>Cars, vans, buses, trucks, tankers, trailers and heavy machines, whether they run on petrol, diesel or electricity. They all go into the same system. Choose yours to see what FLEON can tell you about each one.</p>
+              <Link className="btn" to="/configurator">Open the fleet configurator</Link>
+            </div>
+          </div>
+          <div className="line-up" aria-hidden="true">
+            {LINE_UP.map(([name, metres]) => <span key={name} style={{ '--m': metres }}><Drawing name={name} /></span>)}
+          </div>
+        </div>
+      </section>
+
       <section className="section">
         <div className="wrap device-spec">
-          <img src="/img/fleon-device.webp" alt="The FLEON device opened up, showing the case, the circuit board and the seal" width="353" height="312" loading="lazy" />
+          <DeviceView />
           <div>
             <h2>The device</h2>
             <table>
@@ -41,18 +65,40 @@ function Fleet({ service: s }) {
         </div>
       </section>
 
+      <section className="section warning">
+        <div className="wrap">
+          <div>
+            <h2>From a warning to a finished repair</h2>
+            <p>Each machine has a health score out of 100 and an estimated chance of breaking down in the next 7, 30 and 90 days. Open the score and you see what lowered it, and by how much.</p>
+            <p>One click turns the warning into a work order. The technician does the job from a phone and says whether the problem was real, so you can see how often the warnings are right.</p>
+          </div>
+          <LoopVideo src="/video/fleon.mp4" poster="/img/fleon-still.webp" width="1080" height="1320"
+            label="How FLEON works, with sample data: a wheel loader turns red on the live map, its coolant runs hotter than normal for that machine, FLEON shows its health and the reasons, one click opens a work order, and a report shows the whole fleet" />
+        </div>
+      </section>
+
       <section className="section hours">
         <div className="wrap">
-          <h2>Two records of the same loader</h2>
+          <h2>How many vehicles are due for a service?</h2>
           <div className="hours-pair">
-            <p><b>2,310 h</b>in the workshop record</p>
-            <p><b>2,402 h</b>on the engine</p>
+            <p><b>3</b>in the workshop records</p>
+            <p><b>7</b>by the vehicles’ own readings</p>
           </div>
           <div className="hours-text">
-            <img className="photo" src="/img/photo-loader.webp" alt="A wheel loader crossing a dusty quarry floor" width="1200" height="800" loading="lazy" />
+            <div className="tracked">
+              <img className="photo" src="/img/photo-highway.webp" alt="A motorway crossing a railway, seen from above, with rings marking three of the vehicles" width="1200" height="866" loading="lazy" />
+              <svg viewBox="0 0 1200 866" aria-hidden="true">
+                {TRACKED.map(([x, y]) => (
+                  <g key={x} transform={`translate(${x} ${y})`}>
+                    <circle r="58" />
+                    <path d="M-37 -21A43 43 0 0 1 21 -37M37 21A43 43 0 0 1 -21 37" />
+                  </g>
+                ))}
+              </svg>
+            </div>
             <div>
-            <p>LDR-05 is due a service at 2,400 hours. The workshop is planning it for 90 hours from now, because its record has not been updated since the last job. The engine has already passed it.</p>
-            <p>FLEON compares the two and raises an alert that shows both numbers, the likely cause, how confident it is and what it suggests. Your team decides what to do about it.</p>
+            <p>In this fleet of 42, four vehicles have passed their service and nobody has planned it. The workshop records were last updated at the previous job, and the vehicles have kept working since. It happens with trucks, buses, vans and heavy machines, whether you count kilometres or engine hours.</p>
+            <p>FLEON reads the distance and engine hours from each vehicle and compares them with your records. When they disagree, it raises an alert that shows both numbers, the likely cause, how confident it is and what it suggests. Your team decides what to do about it.</p>
             <p className="muted">Example with simulated data.</p>
             </div>
           </div>
@@ -204,39 +250,65 @@ const BUILDS = [
 function Software({ service: s }) {
   return (
     <>
-      <section className="section pale aiviu">
+      <section className="section fleon">
+        <div className="wrap">
+          <LoopVideo src="/video/fleon.mp4" poster="/img/fleon-still.webp" width="1080" height="1320"
+            label="How FLEON works, with sample data: a wheel loader turns red on the live map, its coolant runs hotter than normal for that machine, FLEON shows its health and the reasons, one click opens a work order, and a report shows the whole fleet" />
+          <div>
+            <h2><FleonLogo onView /></h2>
+            <p className="lead">Fleet management that reads the vehicle itself.</p>
+            <p>A device in each vehicle reports where it is and how its engine is doing. FLEON compares every machine with its own normal, and when something drifts it shows the reasons before the workshop gets the job.</p>
+            <Link className="btn" to="/fleet-management">See how FLEON works</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section pale stock">
+        <div className="wrap">
+          <div className="top">
+            <div>
+              <h2>Warehouse Intelligence</h2>
+              <p className="lead">Our warehouse management system, for people and robots.</p>
+            </div>
+            <div>
+              <p>Each worker sees the next pick, with its zone, shelf and quantity. They scan the items and send them with a robot that is free. Team leaders see late tasks and alerts, and managers see stock, orders and how busy each zone is.</p>
+              <p>It also works out how long your stock will last and what to reorder. If you already have a warehouse system, we can connect your robots to that one.</p>
+              <Link className="btn" to="/robotics-logistics">See how it works with robots</Link>
+            </div>
+          </div>
+          <LoopVideo src="/video/warehouse.mp4" poster="/img/warehouse-still.webp" width="1600" height="1080"
+            label="Warehouse Intelligence screens, with sample data: a worker’s next pick in Zone B, the item being scanned, the batch assigned to robot R02, then the traffic in every zone and the manager’s view of orders, alerts and stock accuracy" />
+        </div>
+      </section>
+
+      <section className="section aiviu">
         <div className="wrap">
           <div>
             <h2>AIVIU</h2>
             <p className="lead">A job board that interviews every applicant.</p>
-            <p>An employer posts a role and sets how difficult the assessment should be. Applicants who pass go straight to an interview with an AI, and the employer gets a report like this one.</p>
+            <p>An employer posts a role and sets how difficult the assessment should be. Applicants who pass go straight to an interview with an AI, and the employer gets a report on each one.</p>
             <p>Every rating is shown with the answer it came from, so a person can check it and disagree with it.</p>
             <a className="btn" href="https://aiviu.autonomasolutions.uk" target="_blank" rel="noreferrer">Visit AIVIU</a>
           </div>
-          <img src="/img/app-aiviu.webp" alt="A sample AIVIU interview report: an overall rating of 83, ratings by area, and one question with the applicant’s answer and how it was rated" width="1081" height="1327" loading="lazy" />
+          <LoopVideo src="/video/aiviu.mp4" poster="/img/aiviu-still.webp" width="1080" height="1320"
+            label="How AIVIU works, with sample data: a job post is written, an applicant passes an assessment and answers an AI interviewer, each answer is rated in a report, and the hiring manager moves the applicant to the next round" />
         </div>
       </section>
 
-      <section className="section jahiz">
-        <div className="wrap">
-          <img src="/img/app-jahiz.webp" alt="The Jahiz staff board on a tablet: a number pad on the left, waiting orders in the middle and ready orders on the right" width="2048" height="1060" loading="lazy" />
-          <h2>Jahiz</h2>
-          <p className="lead">The board staff use at the counter of a restaurant or café.</p>
-          <p>Staff type the receipt number and press Ready when the order is done. Customers who scanned the code get an alert on their own phone, in Arabic or English, without installing anything. For everyone else the board reminds staff to call the number out.</p>
-        </div>
-      </section>
-
-      <section className="section others">
+      <section className="section pale jahizz">
         <div className="wrap">
           <div>
-            <h2>A booking app for a client</h2>
-            <p className="big">Customers in Egypt use it to find a beauty provider, book a visit and follow it until it is finished.</p>
-            <p>We designed and built the Android and iOS apps and the admin dashboard, in Arabic and English. The product belongs to the client, so we don’t name it or show its screens here.</p>
+            <h2>Jahizz</h2>
+            <p className="lead">Order alerts and a loyalty card for restaurants and cafés.</p>
+            <p>Staff type the receipt number and press Ready when the order is done. Customers who scanned the code get an alert on their own phone, in Arabic or English, without installing anything. The same page keeps their loyalty card and adds a stamp for each order.</p>
+            <p>The owner has a portal with the orders and waiting times of every branch.</p>
           </div>
-          <div>
-            <h2>FLEON</h2>
-            <p>Our fleet management system, with its own device in each vehicle. It has <Link to="/fleet-management">a page of its own</Link>.</p>
-          </div>
+          <figure>
+            <img src="/img/app-jahizz.webp" alt="The Jahizz owner portal: today’s orders, the average wait, orders by hour and the orders waiting to be collected now" width="2048" height="1107" loading="lazy" />
+            <figcaption>The owner portal, with sample data</figcaption>
+          </figure>
+          <LoopVideo src="/video/jahizz.mp4" poster="/img/jahizz-still.webp" width="1080" height="1320"
+            label="How Jahizz works, with sample data: staff type a receipt number, the customer scans a code, their phone rings when staff press Ready, the order adds a stamp to their loyalty card, and the owner sees every branch" />
         </div>
       </section>
 

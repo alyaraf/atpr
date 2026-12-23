@@ -1,4 +1,4 @@
-// The software page's scene. The same 42 tiles are a depot's buses, then an interview, orders, a calendar and a word.
+// The software page's scene. The same 42 tiles are a depot's buses, then boxes on shelves, an interview, orders and a word.
 
 const SOLD = [205, 231], REPAIR = [212, 224, 238]
 const LEFT_OPEN = 217 // repaired and back on route, but the workshop never closed the job
@@ -29,20 +29,23 @@ export const READY = buses.filter((b) => b.ready).length
 export const ORDERS = [118, 119, 120, 121, 122, 123, 112, 113, 115, 116, 117]
 export const CALLED = 0
 
+// The box a worker picks: which tile it is, and what the screen says about it.
+export const PICK = { tile: 23, place: 'Zone B · Shelf S3', item: 'Pick 2 x SKU-SP-1001', robot: 'R02' }
+
 /** The last word, one tile per square. */
 const LETTERS = { Y: '101101010010010', O: '010101101101010', U: '101101101101011', R: '110101110101101', S: '011100010001110' }
 export const WORD = [...'YOURS'].flatMap((c, n) => [...LETTERS[c]].flatMap((on, i) => (+on ? [{ x: n * 4 + (i % 3), y: Math.floor(i / 3) }] : [])))
 export const WORD_SIZE = [19, 5]
 
 // Scene timing, 0 to 1
-export const ZOOM_IN = [0.05, 0.13], OPEN = [0.145, 0.21], MERGE = [0.24, 0.33], CHECK = [0.345, 0.39]
-export const TO_INTERVIEW = [0.43, 0.505], TALK = [0.49, 0.565]
-export const TO_ORDERS = [0.585, 0.655], CALL = [0.685, 0.715]
-export const TO_CALENDAR = [0.735, 0.805], ARABIC = [0.83, 0.86]
-export const ZOOM_OUT = [0.885, 0.965]
+export const ZOOM_IN = [0.05, 0.13], OPEN = [0.143, 0.207], MERGE = [0.236, 0.329], CHECK = [0.342, 0.388]
+export const TO_SHELVES = [0.426, 0.502], LOAD = [0.518, 0.545], DRIVE = [0.545, 0.58]
+export const TO_INTERVIEW = [0.582, 0.658], TALK = [0.641, 0.717]
+export const TO_ORDERS = [0.738, 0.806], CALL = [0.835, 0.865]
+export const ZOOM_OUT = [0.886, 0.966]
 
 // Where each caption starts: the headline, then `story` in content.js.
-export const CHAPTERS = [0, 0.055, 0.24, 0.43, 0.585, 0.735, 0.885]
+export const CHAPTERS = [0, 0.055, 0.236, 0.426, 0.582, 0.738, 0.886]
 export const chapterAt = (p) => CHAPTERS.findLastIndex((c) => p >= c)
 
 /** The laptop's frame is passing across the page, so captions step aside. */

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useHead, Section, Metal } from '../components/Layout.jsx'
 import BandPhoto from '../components/BandPhoto.jsx'
+import FleonLogo from '../components/FleonLogo.jsx'
 import HandHero from '../hero/HandHero.jsx'
 import { company, services, fieldQuestions, serviceBySlug } from '../content.js'
 
@@ -16,7 +17,7 @@ const cardArt = {
   'robotics-logistics': '/img/photo-robot.webp',
   'mobility-energy': '/img/photo-ebus.webp',
   'fleet-management': '/img/photo-trucks.webp',
-  'software-digital': '/img/photo-laptop.webp',
+  'software-digital': '/img/photo-appdesign.webp',
 }
 
 export default function Home() {
@@ -67,7 +68,7 @@ export default function Home() {
               <div className="media">
                 <img src={cardArt[s.slug]} alt="" loading="lazy" />
               </div>
-              <h3>{s.name}</h3>
+              <h3>{s.name === 'FLEON' ? <FleonLogo /> : s.name}</h3>
               <p>{s.menu}</p>
               <span className="more" aria-hidden="true">Read more →</span>
             </Link>
